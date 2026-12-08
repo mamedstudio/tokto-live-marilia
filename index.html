@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Liquida Centro Marília • ACIM + Tokto Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060b14;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.2); }
+    }
+    .dot-live { animation: pulse-live 1.3s infinite; }
+    @keyframes float-up {
+      0% { transform: translateY(0) scale(0.85); opacity: 1; }
+      100% { transform: translateY(-110px) scale(1.3); opacity: 0; }
+    }
+    .reaction-bubble {
+      position: absolute;
+      right: 18px;
+      bottom: 58px;
+      animation: float-up 1.5s ease-out forwards;
+      pointer-events: none;
+      z-index: 25;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
+
+  <!-- Container Mobile-First igual ao mockup -->
+  <div class="w-full max-w-[430px] bg-slate-50 min-h-screen sm:min-h-[860px] sm:rounded-[34px] flex flex-col shadow-2xl border border-slate-800 relative overflow-hidden">
+
+    <!-- HEADER ESCURO CO-BRANDED ACIM + TOKTO -->
+    <header class="px-3.5 py-2.5 bg-[#0b131e] text-white flex items-center justify-between border-b border-slate-800/80 z-20 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-white text-base shrink-0 shadow">
+          T
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> AO VIVO
+            </span>
+            <h1 class="text-[13px] font-extrabold text-white truncate">Liquida Centro Marília</h1>
+          </div>
+          <p class="text-[11px] text-slate-300 truncate mt-0.5">
+            ACIM + Tokto • <span class="text-emerald-400 font-bold" id="viewer-count">541</span> assistindo em Marília
+          </p>
+        </div>
+      </div>
+
+      <button onclick="toggleDirectorModal()" class="shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
+        <span>🎛️</span> Mesa de Corte
+      </button>
+    </header>
+
+    <!-- PALCO DE VÍDEO AO VIVO COM FOTO REAL DA LOJA + CHAT FLUTUANTE -->
+    <section class="relative w-full h-[330px] bg-slate-900 overflow-hidden shrink-0" id="video-stage">
+      <!--
+        PARA TRANSMISSÃO REAL NO YOUTUBE LIVE:
+        Descomente o iframe abaixo e remova a div #simulated-store-live:
+        <iframe class="w-full h-full" src="https://www.youtube.com/embed/SEU_ID_DA_LIVE?autoplay=1&mute=1&playsinline=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      -->
+      <div id="simulated-store-live" class="w-full h-full relative">
+        <img
+          id="live-bg-img"
+          src="https://www.onidisplay.com/wp-content/uploads/2026/08/Double-Rail_Apparel_Racks-1.webp"
+          alt="Interior da loja em Marília"
+          class="w-full h-full object-cover object-center brightness-90"
+        />
+        <!-- Gradiente escuro para leitura perfeita do chat e selos -->
+        <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/80"></div>
+
+        <!-- Pílulas superiores do vídeo -->
+        <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="live-store-pill">Boutique Bella Rua • Rua São Luiz, 412</span>
+            </div>
+            <div>
+              <span id="live-banner-pill" class="inline-flex items-center gap-1 bg-orange-600/95 text-white text-[11px] font-extrabold px-3 py-1 rounded-lg shadow">
+                🎙️ AO VIVO na Rua São Luiz: Últimas peças com subsídio ACIM!
+              </span>
+            </div>
+          </div>
+
+          <button onclick="toggleMute()" id="mute-btn" class="w-9 h-9 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow">
+            🔊
+          </button>
+        </div>
+
+        <!-- Chat Flutuante + Botões de Reação no Canto Direito -->
+        <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+          <div id="live-chat-box" class="space-y-1.5 max-w-[76%]">
+            <div class="bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-xl text-[11px] text-white shadow">
+              <span class="font-extrabold text-sky-400">Beatriz A.:</span> Corre que tá acabando o estoque!
+            </div>
+            <div class="bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-xl text-[11px] text-white shadow">
+              <span class="font-extrabold text-amber-400">Rafael T.:</span> Muito melhor que pagar frete de 20 reais!
+            </div>
+            <div class="bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-xl text-[11px] text-white shadow">
+              <span class="font-extrabold text-emerald-400">Patrícia L.:</span> Já peguei o cupom vizinho pro café!
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2 shrink-0">
+            <button onclick="spawnReaction('🔥')" class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">
+              🔥
+            </button>
+            <button onclick="spawnReaction('❤️')" class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">
+              ❤️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAIXA CLARA: OFERTAS RELÂMPAGO + CRONÔMETRO -->
+    <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
+      <div>
+        <h2 class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1">
+          ⚡ Ofertas Relâmpago • Retirada Hoje
+        </h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">
+          Subsídio Fundo Coletivo ACIM/Tokto • Limite <strong class="text-slate-700">1 un./CPF</strong>
+        </p>
+      </div>
+      <div id="countdown-timer" class="bg-orange-50 border border-orange-200 text-orange-600 font-mono font-extrabold text-xs px-2.5 py-1.5 rounded-lg">
+        07:10
+      </div>
+    </div>
+
+    <!-- LISTA DE CARDS BRANCOS DE OFERTAS -->
+    <main class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-100/80 no-scrollbar pb-20" id="offers-container">
+      <!-- Preenchido via JS -->
+    </main>
+
+    <!-- RODAPÉ DE CONFIANÇA -->
+    <footer class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+      <span>🔒 Pix Escrow • Repasse 48h</span>
+      <span class="font-bold text-emerald-700">Duplo QR Code SEFAZ (LC 214)</span>
+    </footer>
+
+    <!-- GAVETA 1: CHECKOUT PIX 1-CLIQUE -->
+    <div id="checkout-drawer" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden flex items-end justify-center">
+      <div class="w-full max-w-[430px] bg-white text-slate-900 rounded-t-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Checkout Rápido CupomClic</span>
+            <h3 id="chk-title" class="text-base font-extrabold text-slate-900 mt-1">Produto</h3>
+            <p id="chk-store" class="text-xs text-slate-500">Loja • Endereço</p>
+          </div>
+          <button onclick="closeCheckout()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-slate-500">Total no Pix (Frete Zero)</p>
+            <p id="chk-price" class="text-2xl font-black text-emerald-600">R$ 0,00</p>
+          </div>
+          <div class="text-right text-[11px]">
+            <p class="font-bold text-slate-700">Retirada no balcão</p>
+            <p class="text-orange-600 font-semibold">Trava: 1 un. / CPF</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Nome Completo</label>
+            <input id="inp-name" type="text" value="Mariana Oliveira" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">CPF (Nota Fiscal)</label>
+              <input id="inp-cpf" type="text" value="389.412.898-04" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">WhatsApp</label>
+              <input id="inp-phone" type="text" value="(14) 99742-1108" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+        </div>
+
+        <button onclick="confirmPixPayment()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+          💠 Gerar &amp; Pagar Pix Instantâneo
+        </button>
+      </div>
+    </div>
+
+    <!-- GAVETA 2: VOUCHER TOKTO + CUPOM VIZINHO + SIMULADOR DUPLO QR CODE -->
+    <div id="voucher-drawer" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end justify-center">
+      <div class="w-full max-w-[430px] bg-slate-900 text-white rounded-t-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto border-t border-slate-700">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-400">
+            ✅ PIX CONFIRMADO EM ESCROW
+          </span>
+          <button onclick="closeVoucher()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
+        </div>
+
+        <!-- QR Code 1: Voucher Tokto -->
+        <div class="bg-white text-slate-900 rounded-2xl p-4 text-center space-y-2 shadow-lg">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-orange-600">QR Code 1 • Voucher de Retirada Tokto</p>
+          <div class="w-32 h-32 mx-auto bg-slate-900 rounded-xl p-2.5 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full fill-white">
+              <rect x="10" y="10" width="25" height="25" rx="3"/>
+              <rect x="15" y="15" width="15" height="15" fill="#0f172a"/>
+              <rect x="65" y="10" width="25" height="25" rx="3"/>
+              <rect x="70" y="15" width="15" height="15" fill="#0f172a"/>
+              <rect x="10" y="65" width="25" height="25" rx="3"/>
+              <rect x="15" y="70" width="15" height="15" fill="#0f172a"/>
+              <rect x="42" y="12" width="8" height="8"/>
+              <rect x="42" y="28" width="14" height="8"/>
+              <rect x="12" y="45" width="16" height="8"/>
+              <rect x="38" y="42" width="24" height="16" rx="2"/>
+              <rect x="70" y="45" width="18" height="8"/>
+              <rect x="45" y="68" width="10" height="20"/>
+              <rect x="65" y="65" width="25" height="10"/>
+              <rect x="65" y="80" width="12" height="10"/>
+              <rect x="82" y="80" width="8" height="10"/>
+            </svg>
+          </div>
+          <p id="vch-buyer" class="text-xs font-extrabold text-slate-800">Comprador • CPF</p>
+          <p id="vch-item" class="text-[11px] text-slate-600">Produto • Loja</p>
+        </div>
+
+        <!-- Gatilho Cupom Vizinho -->
+        <div class="bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/40 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">🎟️ CUPOM VIZINHO DESTRAVADO!</span>
+            <span class="text-[11px] font-mono bg-black/50 px-2 py-0.5 rounded text-amber-200">01:59:42</span>
+          </div>
+          <p class="text-xs text-slate-200 mt-1">
+            Você ganhou <strong>R$ 15,00 OFF</strong> para usar hoje na <strong>Cafeteria &amp; Empório São Luiz</strong> (a 80m desta loja).
+          </p>
+        </div>
+
+        <!-- Simulador de Balcão (Duplo QR Code SEFAZ) -->
+        <div class="border-t border-slate-800 pt-3">
+          <button id="btn-sefaz" onclick="simulateSefazValidation()" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow transition">
+            📲 Simular Leitura no Caixa: QR Code 2 (NFC-e / SEFAZ)
+          </button>
+
+          <div id="sefaz-result" class="hidden mt-3 bg-slate-950 border border-emerald-500/40 rounded-xl p-3.5 space-y-1.5 text-xs">
+            <p class="font-extrabold text-emerald-400">✅ CONFERÊNCIA DUPLO QR CODE APROVADA</p>
+            <ul class="space-y-1 text-slate-300 text-[11px]">
+              <li>• CNPJ emitente da NFC-e bate com a loja? <strong class="text-emerald-400">Sim</strong></li>
+              <li>• CPF na nota fiscal é o mesmo do comprador? <strong class="text-emerald-400">Sim</strong></li>
+              <li>• Valor total da nota (<span id="sefaz-val">R$ 0,00</span>) confere? <strong class="text-emerald-400">Sim</strong></li>
+              <li>• Autorização SEFAZ (<code>cStat=100</code>) válida? <strong class="text-emerald-400">Sim</strong></li>
+            </ul>
+            <div class="mt-2 pt-2 border-t border-slate-800 text-emerald-300 font-bold text-[11px]">
+              💸 Dados batem — Repasse Pix Out (85% loja) agendado em 48h!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL MESA DE CORTE (PAINEL DO APRESENTADOR) -->
+    <div id="director-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-amber-400">🎛️ Mesa de Corte • Ao Vivo</h3>
+          <button onclick="toggleDirectorModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-400">Troque qual loja está ao vivo e em destaque no topo para todos os clientes:</p>
+        <div id="director-list" class="space-y-2"></div>
+        <button onclick="resetStocks()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">
+          🔄 Repor Estoques para Nova Demo
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const initialOffers = [
+      {
+        id: 1,
+        store: "Boutique Bella Rua",
+        address: "Rua São Luiz, 412",
+        title: "Blazer Alfaiataria Linho Premium",
+        oldPrice: 120.00,
+        price: 60.00,
+        subsidy: "Subsídio ACIM/Tokto: -R$ 20,00",
+        stock: 3,
+        maxStock: 10,
+        pinned: true,
+        image: "https://imgproxy.johnhenric.com/preset:sharp/resize:fit:1250/gravity:nowe/quality:80/aHR0cHM6Ly9qb2huaGVucmljLmNlbnRyYWNkbi5uZXQvY2xpZW50L2R5bmFtaWMvaW1hZ2VzLzMyNjVfMjczMGZkZTI5Ni1hMDI5OTMtMTktaW5mbHVlbmNlci0yLW9yaWdpbmFsLmpwZw==",
+        liveBanner: "🎙️ AO VIVO na Rua São Luiz: Últimas peças com subsídio ACIM!"
+      },
+      {
+        id: 2,
+        store: "Farmácia Magistral Marília",
+        address: "Av. Sampaio Vidal, 290",
+        title: "Kit Colágeno Verisol + Vitamina C (60 caps)",
+        oldPrice: 110.00,
+        price: 55.00,
+        subsidy: "Subsídio Fundo Coletivo: -R$ 15,00",
+        stock: 5,
+        maxStock: 10,
+        pinned: false,
+        image: "https://cpimg.tistatic.com/06291867/b/4/Calcium-Vitamin-C-Capsule.jpg",
+        liveBanner: "🎙️ AO VIVO na Sampaio Vidal: Saúde & Bem-estar com desconto!"
+      },
+      {
+        id: 3,
+        store: "Empório & Padaria Central",
+        address: "Rua 4 de Abril, 510",
+        title: "Kit Café Especial Torra Fresca + Bolo Artesanal",
+        oldPrice: 68.00,
+        price: 34.00,
+        subsidy: "Cupom Vizinho Ativo",
+        stock: 8,
+        maxStock: 10,
+        pinned: false,
+        image: "http://www.artisancoffeeco.com/cdn/shop/files/ulitmate_coffee_bag_24.png?v=1786704836",
+        liveBanner: "🎙️ AO VIVO na 4 de Abril: Café fresco esperando sua retirada!"
+      }
+    ];
+
+    let offers = JSON.parse(JSON.stringify(initialOffers));
+    let selectedOffer = null;
+    let isMuted = false;
+
+    function formatBRL(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function renderOffers() {
+      const container = document.getElementById('offers-container');
+      const sorted = [...offers].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      container.innerHTML = sorted.map(item => {
+        const soldOut = item.stock <= 0;
+        const pct = Math.round((item.stock / item.maxStock) * 100);
+        return `
+          <div class="bg-white rounded-2xl p-3.5 transition shadow-sm ${item.pinned ? 'border-2 border-orange-500 ring-4 ring-orange-500/10' : 'border border-slate-200'}">
+            ${item.pinned ? `
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="inline-flex items-center gap-1 bg-orange-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                  🔥 EM DESTAQUE AO VIVO
+                </span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  ${item.subsidy}
+                </span>
+              </div>
+            ` : ''}
+
+            <div class="flex gap-3">
+              <!-- Foto do Produto com Selo 1/CPF -->
+              <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />
+                <span class="absolute bottom-1 left-1 bg-slate-900/90 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">
+                  1/CPF
+                </span>
+              </div>
+
+              <!-- Info da Loja, Produto e Preço -->
+              <div class="flex-1 min-w-0">
+                <p class="text-[11px] font-bold text-emerald-700 truncate">🏪 ${item.store}</p>
+                <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">${item.title}</h3>
+                <div class="flex items-baseline gap-1.5 mt-1.5">
+                  <span class="text-xs text-slate-400 line-through">${formatBRL(item.oldPrice)}</span>
+                  <span class="text-lg font-black text-emerald-600">${formatBRL(item.price)}</span>
+                  <span class="text-[11px] text-slate-500 font-medium">no Pix</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de Escassez + Botão Verde Comprar Agora -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div class="flex-1">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-bold ${soldOut ? 'text-red-600' : 'text-orange-600'}">
+                    ${soldOut ? 'ESGOTADO' : `Restam ${item.stock} de ${item.maxStock} un.`}
+                  </span>
+                  <span class="text-slate-400 font-semibold">${pct}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full ${soldOut ? 'bg-red-500' : 'bg-orange-500'} transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <button
+                onclick="openCheckout(${item.id})"
+                ${soldOut ? 'disabled' : ''}
+                class="shrink-0 px-3.5 py-2.5 rounded-xl font-extrabold text-xs transition ${
+                  soldOut
+                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    : 'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md shadow-emerald-600/20'
+                }">
+                ${soldOut ? 'Encerrado' : '💠 Comprar Agora • Pix 1 Clique'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCheckout(id) {
+      selectedOffer = offers.find(o => o.id === id);
+      if (!selectedOffer || selectedOffer.stock <= 0) return;
+      document.getElementById('chk-title').innerText = selectedOffer.title;
+      document.getElementById('chk-store').innerText = `${selectedOffer.store} • ${selectedOffer.address}`;
+      document.getElementById('chk-price').innerText = formatBRL(selectedOffer.price);
+      document.getElementById('checkout-drawer').classList.remove('hidden');
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkout-drawer').classList.add('hidden');
+    }
+
+    function confirmPixPayment() {
+      if (!selectedOffer) return;
+      selectedOffer.stock = Math.max(0, selectedOffer.stock - 1);
+      renderOffers();
+      closeCheckout();
+
+      const name = document.getElementById('inp-name').value || 'Cliente Marília';
+      const cpf = document.getElementById('inp-cpf').value || '000.000.000-00';
+
+      document.getElementById('vch-buyer').innerText = `${name} • CPF ${cpf}`;
+      document.getElementById('vch-item').innerText = `${selectedOffer.title} (${formatBRL(selectedOffer.price)})`;
+      document.getElementById('sefaz-val').innerText = formatBRL(selectedOffer.price);
+      document.getElementById('sefaz-result').classList.add('hidden');
+      document.getElementById('btn-sefaz').classList.remove('hidden');
+      document.getElementById('voucher-drawer').classList.remove('hidden');
+    }
+
+    function closeVoucher() {
+      document.getElementById('voucher-drawer').classList.add('hidden');
+    }
+
+    function simulateSefazValidation() {
+      document.getElementById('btn-sefaz').classList.add('hidden');
+      document.getElementById('sefaz-result').classList.remove('hidden');
+    }
+
+    function toggleDirectorModal() {
+      const modal = document.getElementById('director-modal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        const list = document.getElementById('director-list');
+        list.innerHTML = offers.map(o => `
+          <button onclick="pinOffer(${o.id})" class="w-full text-left p-2.5 rounded-xl border text-xs flex items-center justify-between ${o.pinned ? 'bg-orange-500/20 border-orange-500 text-white font-bold' : 'bg-slate-950 border-slate-800 text-slate-300'}">
+            <span class="truncate pr-2">${o.store} — ${o.title}</span>
+            <span class="shrink-0 text-[10px] px-2 py-0.5 rounded bg-slate-800">${o.pinned ? 'NO AR' : 'Destacar'}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function pinOffer(id) {
+      offers.forEach(o => o.pinned = (o.id === id));
+      const active = offers.find(o => o.id === id);
+      if (active) {
+        document.getElementById('live-store-pill').innerText = `${active.store} • ${active.address}`;
+        document.getElementById('live-banner-pill').innerText = active.liveBanner;
+      }
+      renderOffers();
+      toggleDirectorModal();
+    }
+
+    function resetStocks() {
+      offers = JSON.parse(JSON.stringify(initialOffers));
+      renderOffers();
+      toggleDirectorModal();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊';
+    }
+
+    function spawnReaction(emoji) {
+      const stage = document.getElementById('video-stage');
+      const el = document.createElement('div');
+      el.className = 'reaction-bubble text-2xl';
+      el.innerText = emoji;
+      el.style.right = (18 + Math.random() * 24) + 'px';
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+
+    // Cronômetro regressivo vivo (começando em 07:10)
+    let secondsLeft = 7 * 60 + 10;
+    setInterval(() => {
+      if (secondsLeft > 0) secondsLeft--;
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const s = String(secondsLeft % 60).padStart(2, '0');
+      document.getElementById('countdown-timer').innerText = `${m}:${s}`;
+    }, 1000);
+
+    renderOffers();
+  </script>
+</body>
+</html>
