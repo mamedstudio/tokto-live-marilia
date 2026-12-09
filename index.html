@@ -14,6 +14,8 @@
     .dot-live { animation: pulse-live 1.3s infinite; }
     @keyframes float-up { 0%{transform:translateY(0) scale(.85);opacity:1;} 100%{transform:translateY(-110px) scale(1.3);opacity:0;} }
     .reaction-bubble { position:absolute; right:18px; bottom:150px; animation:float-up 1.5s ease-out forwards; pointer-events:none; z-index:25; }
+    @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .chat-msg { animation: chat-in 0.25s ease-out; }
 
     /* Crop vertical para esconder título e controles do YouTube atrás da tarja */
     #yt-player { position:absolute; left:0; right:0; top:-58px; height:calc(100% + 116px); z-index:0; }
@@ -22,7 +24,7 @@
     .yt-input:focus { outline:none; box-shadow:0 0 0 2px rgba(245,158,11,.5); }
     .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px); background:#059669; color:#fff; padding:10px 20px; border-radius:12px; font-size:13px; font-weight:700; z-index:200; transition:transform .3s ease; box-shadow:0 10px 25px rgba(0,0,0,.3); }
     .toast.show { transform:translateX(-50%) translateY(0); }
-    #chat-box { max-height:96px; overflow-y:auto; }
+    #chat-box { max-height:104px; overflow-y:auto; scroll-behavior:smooth; }
     #cupom-drawer { transform: translateY(100%); transition: transform 0.3s ease; }
     #cupom-drawer.open { transform: translateY(0); }
     #director-modal { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -77,11 +79,16 @@
 
     <div class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
       <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">💬 Comentários ao vivo</p>
-      <div id="chat-box" class="space-y-1.5 no-scrollbar">
+      <div id="chat-box" class="space-y-1.5 no-scrollbar mb-2">
         <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white"><span class="font-extrabold text-sky-400">Beatriz A.:</span> Corre que tá acabando o estoque!</div>
         <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white"><span class="font-extrabold text-amber-400">Rafael T.:</span> Muito melhor que pagar frete de 20 reais!</div>
         <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white"><span class="font-extrabold text-emerald-400">Patrícia L.:</span> Já peguei o cupom vizinho pro café!</div>
       </div>
+      <form id="chat-form" onsubmit="sendChatMessage(event)" class="flex items-center gap-1.5">
+        <input id="chat-name" type="text" maxlength="20" placeholder="Seu nome" class="w-24 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+        <input id="chat-input" type="text" maxlength="140" placeholder="Escreva um comentário..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" required />
+        <button type="submit" class="shrink-0 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-[11px] px-3 py-1.5 rounded-xl transition">Enviar</button>
+      </form>
     </div>
 
     <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
@@ -160,7 +167,7 @@
       {
         id: 2, store: "Boutique Bella Rua",
         address: "Rua São Luiz, 412 • Marília/SP",
-        youtubeId: "5fVPqfUqrgo", // Troque pelo ID real da Loja 2
+        youtubeId: "5fVPqfUqrgo",
         offers: [
           { id: 201, title: "Blazer Alfaiataria Linho", oldPrice: 120, price: 60, subsidy: "50% OFF", stock: 3, maxStock: 10, image: "", cupomCode: "blazer01" }
         ]
@@ -168,7 +175,7 @@
       {
         id: 3, store: "Farmácia Magistral",
         address: "Av. Sampaio Vidal, 290 • Marília/SP",
-        youtubeId: "5fVPqfUqrgo", // Troque pelo ID real da Loja 3
+        youtubeId: "5fVPqfUqrgo",
         offers: [
           { id: 301, title: "Kit Colágeno Verisol", oldPrice: 110, price: 55, subsidy: "50% OFF", stock: 5, maxStock: 10, image: "", cupomCode: "colageno01" }
         ]
@@ -213,7 +220,6 @@
     function formatBRL(v) { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function buildCupomUrl(o) { return `${CUPOM_BASE}/${o.cupomCode}`; }
 
-    // Lê tanto JSON quanto HTML com og:image (preview de WhatsApp)
     async function fetchCupom(code) {
       if (!code) return null;
       const urls = [OWN_FN + encodeURIComponent(code), DIRECT_API + encodeURIComponent(code)];
@@ -498,7 +504,6 @@
       }));
     }
 
-    // Bug corrigido: agora troca de loja automaticamente se o cupom for de outra loja
     function presentOffer(offerId) {
       const f = findOffer(offerId); if (!f) return;
       if (f.store.id !== activeStoreId) {
@@ -511,7 +516,6 @@
       setTimeout(() => toggleDirectorModal(), 350);
     }
 
-    // Bug corrigido: agora repõe o estoque de verdade sem sobrescrever com o localStorage antigo
     function resetStocks() {
       stores.forEach(s => s.offers.forEach(o => { o.stock = o.maxStock; }));
       shownOfferIds = [];
@@ -558,7 +562,6 @@
             if (pendingId) { setLiveVideo(pendingId); pendingId = null; }
             if (isMuted) ytPlayer.mute();
           },
-          // Bug corrigido: apenas exibe o overlay de contingência sem destruir o player
           onError: function () {
             document.getElementById('yt-offline').classList.remove('hidden');
           }
@@ -573,6 +576,68 @@
       const s = String(secondsLeft % 60).padStart(2, '0');
       document.getElementById('countdown-timer').innerText = `${m}:${s}`;
     }, 1000);
+
+    // === CHAT SIMULADO (mensagens fictícias subindo + envio local sem gravar) ===
+    const CHAT_COLORS = ["text-sky-400", "text-amber-400", "text-emerald-400", "text-rose-400", "text-violet-400", "text-orange-400"];
+    const DEMO_MESSAGES = [
+      { author: "Lucas M.", text: "Acabei de pagar no Pix! Passo aí no Centro buscar daqui a pouco 🙌" },
+      { author: "Camila S.", text: "Esse preço com subsídio da ACIM tá surreal!" },
+      { author: "João Pedro", text: "Posso retirar até que horas hoje na loja?" },
+      { author: "Fernanda R.", text: "Peguei o meu! Ainda bem que consegui antes de esgotar 🔥" },
+      { author: "Rodrigo V.", text: "Muito bom comprar direto das lojas de Marília sem frete" },
+      { author: "Juliana C.", text: "Qual é a próxima loja que vai entrar ao vivo?" },
+      { author: "Marcos A.", text: "Já garanti a churrasqueira pro churrasco de sábado 😂" },
+      { author: "Tatiane O.", text: "Adorei que libera o Cupom Vizinho depois da retirada!" },
+      { author: "Diego F.", text: "Tô aqui na Sampaio Vidal, já vou passar lá retirar" },
+      { author: "Amanda P.", text: "O desconto tá valendo muito a pena, paguei em 10 segundos no Pix" },
+      { author: "Carlos H.", text: "Mostra o acabamento de pertinho de novo por favor!" },
+      { author: "Renata B.", text: "Show essa iniciativa do comércio local 👏👏" }
+    ];
+
+    const chatBox = document.getElementById('chat-box');
+    const chatNameInput = document.getElementById('chat-name');
+    const chatInput = document.getElementById('chat-input');
+    let demoIdx = 0;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function pickColor(name) {
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+      return CHAT_COLORS[Math.abs(hash) % CHAT_COLORS.length];
+    }
+
+    function appendChatMessage(author, text, highlight = false) {
+      const div = document.createElement('div');
+      div.className = `chat-msg px-3 py-1.5 rounded-xl text-[11px] text-white ${highlight ? 'bg-amber-500/20 border border-amber-500/40' : 'bg-slate-800/70'}`;
+      div.innerHTML = `<span class="font-extrabold ${pickColor(author)}">${escapeHtml(author)}:</span> ${escapeHtml(text)}`;
+      chatBox.appendChild(div);
+      // Mantém no máximo 25 mensagens na memória da tela
+      while (chatBox.children.length > 25) chatBox.removeChild(chatBox.firstChild);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const author = (chatNameInput.value.trim() || 'Você').slice(0, 20);
+      const text = chatInput.value.trim().slice(0, 140);
+      if (!text) return;
+      appendChatMessage(author, text, true);
+      chatInput.value = '';
+    }
+
+    function scheduleNextDemoMsg() {
+      const delay = 3500 + Math.random() * 3000;
+      setTimeout(() => {
+        const msg = DEMO_MESSAGES[demoIdx % DEMO_MESSAGES.length];
+        demoIdx++;
+        appendChatMessage(msg.author, msg.text, false);
+        scheduleNextDemoMsg();
+      }, delay);
+    }
+    scheduleNextDemoMsg();
 
     renderLive();
     getActiveStore().offers.forEach(o => loadOfferImage(o, false).then(got => {
