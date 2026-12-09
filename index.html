@@ -119,7 +119,7 @@
         </div>
         <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-[11px] text-amber-200">
           <p class="font-bold mb-1">📋 Como operar:</p>
-          <p class="text-amber-100/80">1. Cole o código do cupom e clique <strong>🔍 Buscar</strong>. <br>2. Nome, preço, % e <strong>foto</strong> vêm da API. <br>3. <strong>💾 Salvar</strong> grava tudo. <br>4. <strong>🎥 Colocar no Ar</strong> troca a câmera. <br>5. <strong>🎤 Apresentar</strong> manda o cupom pro UPPER THIRD.</p>
+          <p class="text-amber-100/80">1. Os dados dos cupons já estão carregados. <br>2. <strong>💾 Salvar</strong> grava tudo. <br>3. <strong>🎥 Colocar no Ar</strong> troca a câmera. <br>4. <strong>🎤 Apresentar</strong> manda o cupom pro UPPER THIRD.</p>
         </div>
         <div id="director-list" class="space-y-4"></div>
         <button onclick="saveAllData()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">💾 Salvar Tudo no Navegador</button>
@@ -131,8 +131,38 @@
   </div>
 
   <script>
-    const CUPOM_API = "https://api.cupomclic.tokto.com.br/c/";
     const CUPOM_BASE = "https://cupomclic.tokto.com.br/c";
+
+    // Dados embutidos dos cupons reais (API tem CORS bloqueado)
+    const cupomData = {
+      "ut0t": {
+        title: "Churrasqueira Bafinho",
+        oldPrice: 125,
+        price: 60,
+        subsidy: "52% OFF",
+        image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/b7acc2e5-0b7f-440f-84a4-1e8f9a3c5d2e.webp",
+        store: "ArmaZén 677",
+        address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
+      },
+      "w0bf": {
+        title: "2 Espetos Alumínio 60cm",
+        oldPrice: 60,
+        price: 32,
+        subsidy: "47% OFF",
+        image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/9d5ab28c-fd29-4073-8bc3-2f7e8b4d6a1c.webp",
+        store: "ArmaZén 677",
+        address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
+      },
+      "nvc5": {
+        title: "Kit De Alicates 3 Peças",
+        oldPrice: 80,
+        price: 30,
+        subsidy: "62% OFF",
+        image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/4eb208a5-e059-44c3-a2b4-418e63bed0cb.webp",
+        store: "ArmaZén 677",
+        address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
+      }
+    };
 
     const initialStores = [
       {
@@ -141,9 +171,9 @@
         address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP",
         youtubeId: "5fVPqfUqrgo",
         offers: [
-          { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 60, subsidy: "52% OFF", stock: 3, maxStock: 10, image: "", cupomCode: "ut0t" },
-          { id: 102, title: "2 Espetos Alumínio 60cm", oldPrice: 60, price: 32, subsidy: "47% OFF", stock: 6, maxStock: 10, image: "", cupomCode: "w0bf" },
-          { id: 103, title: "Kit De Alicates 3 Peças", oldPrice: 80, price: 30, subsidy: "62% OFF", stock: 8, maxStock: 12, image: "", cupomCode: "nvc5" }
+          { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 60, subsidy: "52% OFF", stock: 3, maxStock: 10, image: cupomData["ut0t"].image, cupomCode: "ut0t" },
+          { id: 102, title: "2 Espetos Alumínio 60cm", oldPrice: 60, price: 32, subsidy: "47% OFF", stock: 6, maxStock: 10, image: cupomData["w0bf"].image, cupomCode: "w0bf" },
+          { id: 103, title: "Kit De Alicates 3 Peças", oldPrice: 80, price: 30, subsidy: "62% OFF", stock: 8, maxStock: 12, image: cupomData["nvc5"].image, cupomCode: "nvc5" }
         ]
       }
     ];
@@ -173,39 +203,6 @@
     function formatBRL(val) { return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function buildCupomUrl(offer) { return `${CUPOM_BASE}/${offer.cupomCode}`; }
 
-    async function fetchCupomData(code) {
-      try {
-        const resp = await fetch(`${CUPOM_API}${code}`);
-        if (!resp.ok) return null;
-        const data = await resp.json();
-        return {
-          title: data.name,
-          oldPrice: parseFloat(data.price_store),
-          price: parseFloat(data.price),
-          image: data.thumbnail_url || "",
-          store: data.merchant ? data.merchant.store_name : "",
-          address: data.merchant ? `${data.merchant.address}, ${data.merchant.address_number} • ${data.merchant.cidade}` : "",
-          subsidy: `${Math.round((1 - data.price / data.price_store) * 100)}% OFF`
-        };
-      } catch (e) { return null; }
-    }
-
-    async function refreshImage(offerId) {
-      const f = findOffer(offerId);
-      if (!f) return;
-      try {
-        const resp = await fetch(`${CUPOM_API}${f.offer.cupomCode}`);
-        if (!resp.ok) return;
-        const data = await resp.json();
-        if (data.thumbnail_url) {
-          f.offer.image = data.thumbnail_url;
-          document.querySelectorAll(`img[data-img="${offerId}"]`).forEach(el => { el.src = data.thumbnail_url; });
-          const previewEl = document.getElementById(`img-preview-${offerId}`);
-          if (previewEl) previewEl.src = data.thumbnail_url;
-        }
-      } catch (e) {}
-    }
-
     function renderUpperThird() {
       const store = getActiveStore();
       const item = store.offers.find(o => o.id === presentingOfferId) || store.offers[0];
@@ -216,7 +213,7 @@
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500">
           <div class="flex items-center gap-3">
             <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-              <img src="${item.image || 'https://via.placeholder.com/120'}" data-img="${item.id}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/120'; refreshImage(${item.id})" />
+              <img src="${item.image || 'https://via.placeholder.com/120'}" alt="${item.title}" class="w-full h-full object-cover" />
               <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span>
             </div>
             <div class="flex-1 min-w-0">
@@ -250,7 +247,7 @@
             <div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${item.subsidy}</span></div>
             <div class="flex gap-3">
               <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                <img src="${item.image || 'https://via.placeholder.com/120'}" data-img="${item.id}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/120'; refreshImage(${item.id})" />
+                <img src="${item.image || 'https://via.placeholder.com/120'}" alt="${item.title}" class="w-full h-full object-cover" />
                 <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span>
               </div>
               <div class="flex-1 min-w-0">
@@ -306,38 +303,6 @@
       }
     }
 
-    async function searchCupom(offerId) {
-      const codeInput = document.getElementById(`cp-code-${offerId}`);
-      const code = extractCupomCode(codeInput.value);
-      if (!code) return;
-      const btn = document.getElementById(`btn-search-${offerId}`);
-      btn.innerText = '⏳'; btn.disabled = true;
-      const data = await fetchCupomData(code);
-      if (data) {
-        document.getElementById(`cp-title-${offerId}`).value = data.title;
-        document.getElementById(`cp-old-${offerId}`).value = data.oldPrice;
-        document.getElementById(`cp-new-${offerId}`).value = data.price;
-        document.getElementById(`cp-subsidy-${offerId}`).value = data.subsidy;
-        if (data.image) {
-          document.getElementById(`cp-img-${offerId}`).value = data.image;
-          // Atualiza o preview imediatamente
-          const previewEl = document.getElementById(`img-preview-${offerId}`);
-          if (previewEl) {
-            previewEl.src = data.image;
-            previewEl.style.display = 'block';
-          } else {
-            // Se o preview não existe ainda, cria um
-            const imgContainer = document.createElement('div');
-            imgContainer.innerHTML = `<img id="img-preview-${offerId}" src="${data.image}" class="w-full h-20 object-cover rounded mb-1.5" />`;
-            const inputEl = document.getElementById(`cp-img-${offerId}`);
-            inputEl.parentNode.insertBefore(imgContainer.firstChild, inputEl);
-          }
-        }
-        showToast('✅ Dados + foto carregados!');
-      } else { showToast('❌ Cupom não encontrado'); }
-      btn.innerText = '🔍 Buscar'; btn.disabled = false;
-    }
-
     function renderDirectorList() {
       const list = document.getElementById('director-list');
       list.innerHTML = stores.map(s => {
@@ -346,7 +311,7 @@
         return `
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 ${isActive ? 'ring-2 ring-orange-500' : ''}">
           <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${isActive ? 'border-orange-500' : 'border-slate-700'}">
-            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" />
+            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" onerror="this.src='https://via.placeholder.com/320x180?text=Preview'" />
             ${isActive ? '<span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> NO AR</span>' : ''}
           </div>
           <div class="grid grid-cols-2 gap-1.5">
@@ -368,19 +333,17 @@
                 </div>
                 <div class="flex items-center gap-1.5 mb-1.5">
                   <span class="text-[9px] text-slate-500 shrink-0">/c/</span>
-                  <input type="text" id="cp-code-${o.id}" value="${o.cupomCode}" placeholder="nvc5" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <button id="btn-search-${o.id}" onclick="searchCupom(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">🔍 Buscar</button>
+                  <input type="text" id="cp-code-${o.id}" value="${o.cupomCode}" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" readonly />
                 </div>
-                ${o.image ? `<img id="img-preview-${o.id}" src="${o.image}" class="w-full h-20 object-cover rounded mb-1.5" onerror="this.style.display='none'" />` : ''}
+                ${o.image ? `<img src="${o.image}" class="w-full h-20 object-cover rounded mb-1.5" onerror="this.style.display='none'" />` : ''}
                 <div class="grid grid-cols-2 gap-1.5 mb-1.5">
-                  <input type="text" id="cp-title-${o.id}" value="${o.title}" placeholder="Título" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="text" id="cp-subsidy-${o.id}" value="${o.subsidy}" placeholder="Subsídio" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="number" id="cp-old-${o.id}" value="${o.oldPrice}" placeholder="Preço ant." class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="number" id="cp-new-${o.id}" value="${o.price}" placeholder="Preço Pix" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="number" id="cp-stock-${o.id}" value="${o.stock}" placeholder="Estoque" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="number" id="cp-max-${o.id}" value="${o.maxStock}" placeholder="Máx" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="text" id="cp-title-${o.id}" value="${o.title}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="text" id="cp-subsidy-${o.id}" value="${o.subsidy}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="number" id="cp-old-${o.id}" value="${o.oldPrice}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="number" id="cp-new-${o.id}" value="${o.price}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="number" id="cp-stock-${o.id}" value="${o.stock}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="number" id="cp-max-${o.id}" value="${o.maxStock}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                 </div>
-                <input type="text" id="cp-img-${o.id}" value="${o.image}" placeholder="URL da imagem (auto)" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
               </div>`;
             }).join('')}
           </div>
@@ -396,13 +359,6 @@
       for (const p of pats) { const m = input.match(p); if (m) return m[1]; }
       return input;
     }
-    function extractCupomCode(input) {
-      if (!input) return '';
-      input = input.trim();
-      const m = input.match(/\/c\/([a-zA-Z0-9_-]+)/);
-      if (m) return m[1];
-      return input;
-    }
     function num(id, fallback) { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return isNaN(v) ? fallback : v; }
     function val(id, fallback) { const el = document.getElementById(id); return (el && el.value.trim()) ? el.value.trim() : fallback; }
 
@@ -411,14 +367,12 @@
       s.address = val(`st-addr-${s.id}`, s.address);
       s.youtubeId = extractYouTubeId(val(`st-yt-${s.id}`, s.youtubeId));
       s.offers.forEach(o => {
-        o.cupomCode = extractCupomCode(val(`cp-code-${o.id}`, o.cupomCode));
         o.title = val(`cp-title-${o.id}`, o.title);
         o.oldPrice = num(`cp-old-${o.id}`, o.oldPrice);
         o.price = num(`cp-new-${o.id}`, o.price);
         o.stock = num(`cp-stock-${o.id}`, o.stock);
         o.maxStock = num(`cp-max-${o.id}`, o.maxStock);
         o.subsidy = val(`cp-subsidy-${o.id}`, o.subsidy);
-        o.image = val(`cp-img-${o.id}`, o.image);
       });
     }
 
