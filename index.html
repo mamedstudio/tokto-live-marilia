@@ -23,8 +23,6 @@
     #cupom-drawer.open { transform: translateY(0); }
     #director-modal { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     #director-modal.open { opacity: 1; pointer-events: auto; }
-    .img-loading { background: linear-gradient(90deg,#1e293b 25%,#334155 50%,#1e293b 75%); background-size:200% 100%; animation: shimmer 1.2s infinite; }
-    @keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
   </style>
 </head>
 <body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
@@ -117,37 +115,36 @@
           <button onclick="toggleDirectorModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
         </div>
         <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-[11px] text-amber-200">
-          <p class="font-bold mb-1">📋 Como operar:</p>
-          <p class="text-amber-100/80">1. <strong>🔄 Atualizar fotos</strong> busca as URLs reais na sua API. <br>2. <strong>🎥 Colocar no Ar</strong> troca a câmera e já atualiza. <br>3. <strong>🎤 Apresentar</strong> manda o cupom pro UPPER THIRD. <br>4. <strong>💾 Salvar</strong> grava estoque/preço no navegador.</p>
+          <p class="font-bold mb-1">📸 Sobre as fotos:</p>
+          <p class="text-amber-100/80">O botão <strong>🔍 Buscar</strong> tenta a API. Se não conseguir (bloqueio de segurança do navegador), <strong>cole a URL da foto</strong> que chega no WhatsApp no campo cinza e clique <strong>✔</strong>. A URL expira em 1h — se quebrar, é só colar a nova.</p>
         </div>
-        <button onclick="refreshAllImages()" id="btn-refresh" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white shadow transition">🔄 Atualizar fotos (buscar na API)</button>
         <div id="director-list" class="space-y-4"></div>
         <button onclick="saveAllData()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">💾 Salvar no Navegador</button>
         <button onclick="resetStocks()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">🔄 Repor Estoques para Nova Demo</button>
       </div>
     </div>
 
-    <div id="toast" class="toast">✅ Salvo com sucesso!</div>
+    <div id="toast" class="toast">✅ Salvo!</div>
   </div>
 
   <script>
     const CUPOM_BASE = "https://cupomclic.tokto.com.br/c";
-    // Proxy próprio (Vercel serverless). Fallbacks públicos só se rodar fora da Vercel.
-    const OWN_PROXY = "/api/cupom?code=";
-    const FALLBACK_PROXIES = [
-      "https://api.allorigins.win/raw?url=https://api.cupomclic.tokto.com.br/c/",
-      "https://corsproxy.io/?url=https%3A%2F%2Fapi.cupomclic.tokto.com.br%2Fc%2F"
-    ];
-    const PLACEHOLDER = "https://placehold.co/240x240/1e293b/64748b?text=Tokto";
-    const IMG_TTL = 50 * 60 * 1000; // URL assinada dura 1h; renovamos em 50min
+    const CUPOM_API = "https://api.cupomclic.tokto.com.br/c/";
 
-    // IDs de lives 24/7 REAIS que permitem embed (troque pelos IDs das lojas)
+    // Placeholder em SVG inline (nunca quebra, sem servidor externo)
+    function svgPh(label) {
+      return "data:image/svg+xml," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1e293b"/><text x="100" y="95" font-family="Arial" font-size="15" fill="#64748b" text-anchor="middle">Tokto Live</text><text x="100" y="118" font-family="Arial" font-size="11" fill="#475569" text-anchor="middle">${label}</text></svg>`
+      );
+    }
+
+    // IDs originais que JÁ ESTAVAM FUNCIONANDO nos seus prints
     const initialStores = [
       {
         id: 1,
         store: "ArmaZén 677",
         address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP",
-        youtubeId: "jfKfPfyJRdk",
+        youtubeId: "5fVPqfUqrgo",
         offers: [
           { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 60, subsidy: "52% OFF", stock: 3, maxStock: 10, image: "", cupomCode: "ut0t" },
           { id: 102, title: "2 Espetos Alumínio 60cm", oldPrice: 60, price: 32, subsidy: "47% OFF", stock: 6, maxStock: 10, image: "", cupomCode: "w0bf" },
@@ -180,7 +177,6 @@
     let shownOfferIds = [];
     let isMuted = true;
 
-    // ---------- PERSISTÊNCIA ----------
     function loadDataFromStorage() {
       try {
         const saved = localStorage.getItem('tokto_switcher_data');
@@ -188,87 +184,67 @@
           const d = JSON.parse(saved);
           stores.forEach(s => {
             if (d.stores && d.stores[s.id]) { s.store = d.stores[s.id].store; s.address = d.stores[s.id].address; s.youtubeId = d.stores[s.id].youtubeId; }
-            s.offers.forEach(o => { if (d.offers && d.offers[o.id]) { const e = d.offers[o.id]; o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price; o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; } });
+            s.offers.forEach(o => {
+              if (d.offers && d.offers[o.id]) {
+                const e = d.offers[o.id];
+                o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price;
+                o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; o.image = e.image || "";
+              }
+            });
           });
         }
       } catch (e) {}
     }
     loadDataFromStorage();
 
-    // ---------- CACHE DE IMAGENS (com TTL) ----------
-    let imgCache = {};
-    try { imgCache = JSON.parse(localStorage.getItem('tokto_img_cache') || '{}'); } catch (e) { imgCache = {}; }
-    function cacheGet(code) {
-      const c = imgCache[code];
-      if (c && c.url && (Date.now() - c.ts) < IMG_TTL) return c.url;
-      return null;
-    }
-    function cacheSet(code, url) {
-      imgCache[code] = { url, ts: Date.now() };
-      try { localStorage.setItem('tokto_img_cache', JSON.stringify(imgCache)); } catch (e) {}
-    }
-
-    async function tryUrl(u) {
-      const resp = await fetch(u);
-      if (!resp.ok) throw new Error('status ' + resp.status);
-      return await resp.json();
-    }
-
-    async function fetchCupom(code) {
-      const cached = cacheGet(code);
-      if (cached) return { thumbnail_url: cached };
-      const attempts = [OWN_PROXY + encodeURIComponent(code), ...FALLBACK_PROXIES.map(p => p + encodeURIComponent(code))];
-      for (const u of attempts) {
-        try {
-          const data = await tryUrl(u);
-          if (data && data.thumbnail_url) { cacheSet(code, data.thumbnail_url); return data; }
-        } catch (e) { /* tenta próximo */ }
-      }
-      return null;
-    }
-
-    async function loadOfferImage(offer, force) {
-      if (!force) {
-        const cached = cacheGet(offer.cupomCode);
-        if (cached) { offer.image = cached; return true; }
-      }
-      const data = await fetchCupom(offer.cupomCode);
-      if (data && data.thumbnail_url) {
-        offer.image = data.thumbnail_url;
-        document.querySelectorAll(`img[data-img="${offer.id}"]`).forEach(el => { el.dataset.t = 0; el.src = data.thumbnail_url; });
-        return true;
-      }
-      return false;
-    }
-
-    async function refreshAllImages() {
-      const btn = document.getElementById('btn-refresh');
-      if (btn) { btn.innerText = '⏳ Buscando...'; btn.disabled = true; }
-      let ok = 0, fail = 0;
-      for (const s of stores) {
-        for (const o of s.offers) {
-          const got = await loadOfferImage(o, true);
-          got ? ok++ : fail++;
-        }
-      }
-      renderLive();
-      if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList();
-      if (btn) { btn.innerText = '🔄 Atualizar fotos (buscar na API)'; btn.disabled = false; }
-      showToast(fail === 0 ? `✅ ${ok} fotos carregadas!` : `⚠️ ${ok} ok, ${fail} falharam`);
-    }
-
-    async function imgFail(el, offerId) {
-      el.dataset.t = (parseInt(el.dataset.t || 0) + 1);
-      if (el.dataset.t > 1) { el.src = PLACEHOLDER; return; }
-      const f = findOffer(offerId); if (!f) { el.src = PLACEHOLDER; return; }
-      const got = await loadOfferImage(f.offer, true);
-      if (!got) el.src = PLACEHOLDER;
-    }
-
     function getActiveStore() { return stores.find(s => s.id === activeStoreId) || stores[0]; }
     function findOffer(id) { for (const s of stores) { const o = s.offers.find(x => x.id === id); if (o) return { offer: o, store: s }; } return null; }
     function formatBRL(val) { return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function buildCupomUrl(offer) { return `${CUPOM_BASE}/${offer.cupomCode}`; }
+
+    // Tenta a API direto. Se o navegador bloquear (CORS), retorna null sem quebrar nada.
+    async function fetchCupom(code) {
+      try {
+        const resp = await fetch(CUPOM_API + encodeURIComponent(code));
+        if (!resp.ok) return null;
+        return await resp.json();
+      } catch (e) { return null; }
+    }
+
+    async function searchCupom(offerId) {
+      const f = findOffer(offerId); if (!f) return;
+      const btn = document.getElementById(`btn-search-${offerId}`);
+      btn.innerText = '⏳'; btn.disabled = true;
+      const data = await fetchCupom(f.offer.cupomCode);
+      if (data && data.name) {
+        document.getElementById(`cp-title-${offerId}`).value = data.name;
+        document.getElementById(`cp-old-${offerId}`).value = parseFloat(data.price_store) || f.offer.oldPrice;
+        document.getElementById(`cp-new-${offerId}`).value = parseFloat(data.price) || f.offer.price;
+        if (data.thumbnail_url) {
+          document.getElementById(`cp-img-${offerId}`).value = data.thumbnail_url;
+          f.offer.image = data.thumbnail_url;
+        }
+        renderLive(); renderDirectorList();
+        showToast('✅ Dados carregados!');
+      } else {
+        showToast('⚠️ API bloqueada — cole a URL da foto');
+      }
+      btn.innerText = '🔍 Buscar'; btn.disabled = false;
+    }
+
+    // Operador cola a URL da foto (vinda do WhatsApp) e aplica na hora
+    function applyImg(offerId) {
+      const f = findOffer(offerId); if (!f) return;
+      const el = document.getElementById(`cp-img-${offerId}`);
+      f.offer.image = el.value.trim();
+      renderLive(); renderDirectorList();
+      showToast(f.offer.image ? '✔ Foto aplicada' : 'Foto removida');
+    }
+
+    function imgFail(el, offerId) {
+      el.onerror = null;
+      el.src = svgPh("URL expirou? Cole a nova");
+    }
 
     function renderUpperThird() {
       const store = getActiveStore();
@@ -279,8 +255,8 @@
       box.innerHTML = `
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500">
           <div class="flex items-center gap-3">
-            <div class="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 ${item.image ? 'bg-slate-100' : 'img-loading'}">
-              ${item.image ? `<img src="${item.image}" data-img="${item.id}" alt="${item.title}" class="w-full h-full object-cover" onerror="imgFail(this,${item.id})" />` : ''}
+            <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0">
+              <img src="${item.image || svgPh('sem foto')}" alt="${item.title}" class="w-full h-full object-cover" onerror="imgFail(this,${item.id})" />
               <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span>
             </div>
             <div class="flex-1 min-w-0">
@@ -313,8 +289,8 @@
           <div class="bg-white rounded-2xl p-3.5 transition shadow-sm border ${isPresenting ? 'border-orange-500 ring-2 ring-orange-500/20' : 'border-slate-200'} ${wasShown && !isPresenting ? 'opacity-70' : ''}">
             <div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${item.subsidy}</span></div>
             <div class="flex gap-3">
-              <div class="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-slate-200 ${item.image ? 'bg-slate-100' : 'img-loading'}">
-                ${item.image ? `<img src="${item.image}" data-img="${item.id}" alt="${item.title}" class="w-full h-full object-cover" onerror="imgFail(this,${item.id})" />` : ''}
+              <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                <img src="${item.image || svgPh('sem foto')}" alt="${item.title}" class="w-full h-full object-cover" onerror="imgFail(this,${item.id})" />
                 <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span>
               </div>
               <div class="flex-1 min-w-0">
@@ -378,7 +354,7 @@
         return `
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 ${isActive ? 'ring-2 ring-orange-500' : ''}">
           <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${isActive ? 'border-orange-500' : 'border-slate-700'}">
-            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" onerror="this.style.opacity=0.3" />
+            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" onerror="this.src='${svgPh('câmera')}'" />
             ${isActive ? '<span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> NO AR</span>' : ''}
             <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">🏪 ${s.store}</span>
           </div>
@@ -402,11 +378,16 @@
                 <div class="flex items-center gap-1.5 mb-1.5">
                   <span class="text-[9px] text-slate-500 shrink-0">/c/</span>
                   <input type="text" id="cp-code-${o.id}" value="${o.cupomCode}" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" readonly />
+                  <button id="btn-search-${o.id}" onclick="searchCupom(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">🔍 Buscar</button>
                 </div>
-                <div class="w-full h-20 rounded mb-1.5 overflow-hidden ${o.image ? 'bg-slate-800' : 'img-loading'}">
-                  ${o.image ? `<img src="${o.image}" data-img="${o.id}" class="w-full h-full object-cover" alt="${o.title}" onerror="imgFail(this,${o.id})" />` : ''}
+                <div class="w-full h-20 rounded mb-1.5 overflow-hidden bg-slate-800">
+                  <img src="${o.image || svgPh('sem foto')}" class="w-full h-full object-cover" alt="${o.title}" onerror="imgFail(this,${o.id})" />
                 </div>
-                <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+                <div class="flex items-center gap-1.5 mb-1.5">
+                  <input type="text" id="cp-img-${o.id}" value="${o.image}" placeholder="Cole aqui a URL da foto (do WhatsApp)..." class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600" />
+                  <button onclick="applyImg(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-500">✔</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
                   <input type="text" id="cp-title-${o.id}" value="${o.title}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="text" id="cp-subsidy-${o.id}" value="${o.subsidy}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="number" id="cp-old-${o.id}" value="${o.oldPrice}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
@@ -422,7 +403,7 @@
     }
 
     function extractYouTubeId(input) {
-      if (!input) return 'jfKfPfyJRdk';
+      if (!input) return '5fVPqfUqrgo';
       input = input.trim();
       if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
       const pats = [/youtube\.com\/live\/([a-zA-Z0-9_-]{11})/, /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/, /youtu\.be\/([a-zA-Z0-9_-]{11})/, /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/];
@@ -443,6 +424,7 @@
         o.stock = num(`cp-stock-${o.id}`, o.stock);
         o.maxStock = num(`cp-max-${o.id}`, o.maxStock);
         o.subsidy = val(`cp-subsidy-${o.id}`, o.subsidy);
+        o.image = val(`cp-img-${o.id}`, o.image);
       });
     }
 
@@ -451,7 +433,7 @@
       const data = { stores: {}, offers: {} };
       stores.forEach(s => {
         data.stores[s.id] = { store: s.store, address: s.address, youtubeId: s.youtubeId };
-        s.offers.forEach(o => { data.offers[o.id] = { cupomCode: o.cupomCode, title: o.title, oldPrice: o.oldPrice, price: o.price, stock: o.stock, maxStock: o.maxStock, subsidy: o.subsidy }; });
+        s.offers.forEach(o => { data.offers[o.id] = { cupomCode: o.cupomCode, title: o.title, oldPrice: o.oldPrice, price: o.price, stock: o.stock, maxStock: o.maxStock, subsidy: o.subsidy, image: o.image }; });
       });
       localStorage.setItem('tokto_switcher_data', JSON.stringify(data));
       showToast('✅ Salvo no navegador!');
@@ -469,7 +451,6 @@
       document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
       setLiveVideo(store.youtubeId);
       renderLive(); renderDirectorList(); saveAllData();
-      store.offers.forEach(o => loadOfferImage(o, false).then(changed => { if (changed) { renderLive(); renderDirectorList(); } }));
     }
 
     function presentOffer(offerId) {
@@ -488,7 +469,6 @@
       const store = getActiveStore();
       document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
       renderLive(); renderDirectorList();
-      refreshAllImages();
     }
 
     function spawnReaction(emoji) {
@@ -500,7 +480,7 @@
     }
 
     let ytPlayer = null, ytReady = false, pendingId = null;
-    function currentLiveId() { const a = getActiveStore(); return a ? a.youtubeId : 'jfKfPfyJRdk'; }
+    function currentLiveId() { const a = getActiveStore(); return a ? a.youtubeId : '5fVPqfUqrgo'; }
     function setLiveVideo(id) {
       if (ytReady && ytPlayer && ytPlayer.loadVideoById) { ytPlayer.loadVideoById(id); if (isMuted) ytPlayer.mute(); else ytPlayer.unMute(); }
       else pendingId = id;
@@ -516,18 +496,16 @@
         playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, fs: 0, disablekb: 1, origin: window.location.origin },
         events: {
           onReady: function () { ytReady = true; if (pendingId) { setLiveVideo(pendingId); pendingId = null; } if (isMuted) ytPlayer.mute(); },
-          onError: function () { document.getElementById('yt-player').innerHTML = '<img src="' + PLACEHOLDER + '" class="w-full h-full object-cover" />'; }
+          onError: function () { document.getElementById('yt-player').innerHTML = '<img src="' + svgPh('live offline') + '" class="w-full h-full object-cover" />'; }
         }
       });
     };
-    setTimeout(function () { if (!ytReady) { const st = document.getElementById('yt-player'); if (st && !st.querySelector('iframe')) st.innerHTML = '<img src="' + PLACEHOLDER + '" class="w-full h-full object-cover" />'; } }, 3500);
+    setTimeout(function () { if (!ytReady) { const st = document.getElementById('yt-player'); if (st && !st.querySelector('iframe')) st.innerHTML = '<img src="' + svgPh('live offline') + '" class="w-full h-full object-cover" />'; } }, 3500);
 
     let secondsLeft = 7 * 60 + 10;
     setInterval(() => { if (secondsLeft > 0) secondsLeft--; const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0'); const s = String(secondsLeft % 60).padStart(2, '0'); document.getElementById('countdown-timer').innerText = `${m}:${s}`; }, 1000);
 
     renderLive();
-    // Busca as fotos reais ao carregar
-    getActiveStore().offers.forEach(o => loadOfferImage(o, false).then(got => { if (got) { renderLive(); if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList(); } }));
   </script>
 </body>
 </html>
