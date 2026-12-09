@@ -21,7 +21,6 @@
     #chat-box { max-height:96px; overflow-y:auto; }
     #cupom-drawer { transform: translateY(100%); transition: transform 0.3s ease; }
     #cupom-drawer.open { transform: translateY(0); }
-    /* Switcher overlay */
     #director-modal { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     #director-modal.open { opacity: 1; pointer-events: auto; }
   </style>
@@ -111,7 +110,7 @@
       </div>
     </div>
 
-    <!-- SWITCHER (corrigido) -->
+    <!-- SWITCHER -->
     <div id="director-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
       <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between">
@@ -162,7 +161,7 @@
           const d = JSON.parse(saved);
           stores.forEach(s => {
             if (d.stores && d.stores[s.id]) { s.store = d.stores[s.id].store; s.address = d.stores[s.id].address; s.youtubeId = d.stores[s.id].youtubeId; }
-            s.offers.forEach(o => { if (d.offers && d.offers[o.id]) { const e = d.offers[o.id]; o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price; o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; } });
+            s.offers.forEach(o => { if (d.offers && d.offers[o.id]) { const e = d.offers[o.id]; o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price; o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; o.image = e.image || ""; } });
           });
         }
       } catch (e) {}
@@ -191,7 +190,6 @@
       } catch (e) { return null; }
     }
 
-    // Re-busca imagem quando falha
     async function refreshImage(offerId) {
       const f = findOffer(offerId);
       if (!f) return;
@@ -201,10 +199,9 @@
         const data = await resp.json();
         if (data.thumbnail_url) {
           f.offer.image = data.thumbnail_url;
-          // Atualiza todas as imagens com este ID
-          document.querySelectorAll(`img[data-img="${offerId}"]`).forEach(el => {
-            el.src = data.thumbnail_url;
-          });
+          document.querySelectorAll(`img[data-img="${offerId}"]`).forEach(el => { el.src = data.thumbnail_url; });
+          const previewEl = document.getElementById(`img-preview-${offerId}`);
+          if (previewEl) previewEl.src = data.thumbnail_url;
         }
       } catch (e) {}
     }
@@ -297,7 +294,6 @@
       document.getElementById('cupom-iframe').src = '';
     }
 
-    // SWITCHER
     function toggleDirectorModal() {
       const modal = document.getElementById('director-modal');
       if (modal.classList.contains('hidden')) {
@@ -324,9 +320,18 @@
         document.getElementById(`cp-subsidy-${offerId}`).value = data.subsidy;
         if (data.image) {
           document.getElementById(`cp-img-${offerId}`).value = data.image;
-          // Atualiza preview imediatamente
-          const imgEl = document.getElementById(`img-preview-${offerId}`);
-          if (imgEl) imgEl.src = data.image;
+          // Atualiza o preview imediatamente
+          const previewEl = document.getElementById(`img-preview-${offerId}`);
+          if (previewEl) {
+            previewEl.src = data.image;
+            previewEl.style.display = 'block';
+          } else {
+            // Se o preview não existe ainda, cria um
+            const imgContainer = document.createElement('div');
+            imgContainer.innerHTML = `<img id="img-preview-${offerId}" src="${data.image}" class="w-full h-20 object-cover rounded mb-1.5" />`;
+            const inputEl = document.getElementById(`cp-img-${offerId}`);
+            inputEl.parentNode.insertBefore(imgContainer.firstChild, inputEl);
+          }
         }
         showToast('✅ Dados + foto carregados!');
       } else { showToast('❌ Cupom não encontrado'); }
@@ -466,7 +471,6 @@
       stage.appendChild(el); setTimeout(() => el.remove(), 1500);
     }
 
-    // PLAYER YOUTUBE
     let ytPlayer = null, ytReady = false, pendingId = null;
     function currentLiveId() { const a = getActiveStore(); return a ? a.youtubeId : 'dQw4w9WgXcQ'; }
     function setLiveVideo(id) {
