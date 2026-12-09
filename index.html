@@ -29,7 +29,6 @@
 
   <div class="w-full max-w-[430px] bg-slate-50 min-h-screen sm:min-h-[860px] sm:rounded-[34px] flex flex-col shadow-2xl border border-slate-800 relative overflow-hidden">
 
-    <!-- HEADER -->
     <header class="px-3.5 py-2.5 bg-[#0b131e] text-white flex items-center justify-between border-b border-slate-800/80 z-20 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-white text-base shrink-0 shadow">T</div>
@@ -48,7 +47,6 @@
       </button>
     </header>
 
-    <!-- PALCO DE VÍDEO -->
     <section class="relative w-full h-[330px] bg-slate-900 overflow-hidden shrink-0" id="video-stage">
       <div id="yt-player" class="absolute inset-0 z-0"></div>
       <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/90 z-[5]"></div>
@@ -66,7 +64,6 @@
       <div class="absolute bottom-3 left-3 right-3 z-10" id="upper-third"></div>
     </section>
 
-    <!-- CHAT -->
     <div class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
       <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">💬 Comentários ao vivo</p>
       <div id="chat-box" class="space-y-1.5 no-scrollbar">
@@ -76,7 +73,6 @@
       </div>
     </div>
 
-    <!-- LOWER THIRDS -->
     <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
       <div>
         <h2 class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1">🎟️ Cupons da Live • Retirada Hoje</h2>
@@ -91,7 +87,6 @@
       <span class="font-bold text-emerald-700">Duplo QR Code SEFAZ (LC 214)</span>
     </footer>
 
-    <!-- DRAWER DO CUPOM -->
     <div id="cupom-drawer" class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl">
         <div class="min-w-0">
@@ -107,7 +102,6 @@
       </div>
     </div>
 
-    <!-- SWITCHER -->
     <div id="director-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
       <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between">
@@ -115,9 +109,10 @@
           <button onclick="toggleDirectorModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
         </div>
         <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-[11px] text-amber-200">
-          <p class="font-bold mb-1">📸 Sobre as fotos:</p>
-          <p class="text-amber-100/80">O botão <strong>🔍 Buscar</strong> tenta a API. Se não conseguir (bloqueio de segurança do navegador), <strong>cole a URL da foto</strong> que chega no WhatsApp no campo cinza e clique <strong>✔</strong>. A URL expira em 1h — se quebrar, é só colar a nova.</p>
+          <p class="font-bold mb-1">📸 Fotos automáticas:</p>
+          <p class="text-amber-100/80">O botão <strong>🔄 Atualizar fotos</strong> e o <strong>🔍 Buscar</strong> usam a função <code>/api/cupom</code> (mesmo domínio, sem bloqueio). Se a função ainda não estiver no ar, o campo de URL + <strong>✔</strong> continua funcionando (cole a URL do WhatsApp).</p>
         </div>
+        <button onclick="refreshAllImages()" id="btn-refresh" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white shadow transition">🔄 Atualizar fotos (buscar na API)</button>
         <div id="director-list" class="space-y-4"></div>
         <button onclick="saveAllData()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">💾 Salvar no Navegador</button>
         <button onclick="resetStocks()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">🔄 Repor Estoques para Nova Demo</button>
@@ -129,20 +124,19 @@
 
   <script>
     const CUPOM_BASE = "https://cupomclic.tokto.com.br/c";
-    const CUPOM_API = "https://api.cupomclic.tokto.com.br/c/";
+    const OWN_FN = "/api/cupom?code=";
+    const DIRECT_API = "https://api.cupomclic.tokto.com.br/c/";
 
-    // Placeholder em SVG inline (nunca quebra, sem servidor externo)
     function svgPh(label) {
       return "data:image/svg+xml," + encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1e293b"/><text x="100" y="95" font-family="Arial" font-size="15" fill="#64748b" text-anchor="middle">Tokto Live</text><text x="100" y="118" font-family="Arial" font-size="11" fill="#475569" text-anchor="middle">${label}</text></svg>`
       );
     }
 
-    // IDs originais que JÁ ESTAVAM FUNCIONANDO nos seus prints
+    // IDs de vídeo PRESERVADOS (os que voltaram)
     const initialStores = [
       {
-        id: 1,
-        store: "ArmaZén 677",
+        id: 1, store: "ArmaZén 677",
         address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP",
         youtubeId: "5fVPqfUqrgo",
         offers: [
@@ -152,8 +146,7 @@
         ]
       },
       {
-        id: 2,
-        store: "Boutique Bella Rua",
+        id: 2, store: "Boutique Bella Rua",
         address: "Rua São Luiz, 412 • Marília/SP",
         youtubeId: "dQw4w9WgXcQ",
         offers: [
@@ -161,8 +154,7 @@
         ]
       },
       {
-        id: 3,
-        store: "Farmácia Magistral",
+        id: 3, store: "Farmácia Magistral",
         address: "Av. Sampaio Vidal, 290 • Marília/SP",
         youtubeId: "jNQXAC9IVRw",
         offers: [
@@ -172,79 +164,86 @@
     ];
 
     let stores = JSON.parse(JSON.stringify(initialStores));
-    let activeStoreId = 1;
-    let presentingOfferId = 101;
-    let shownOfferIds = [];
-    let isMuted = true;
+    let activeStoreId = 1, presentingOfferId = 101, shownOfferIds = [], isMuted = true;
 
     function loadDataFromStorage() {
       try {
-        const saved = localStorage.getItem('tokto_switcher_data');
-        if (saved) {
-          const d = JSON.parse(saved);
-          stores.forEach(s => {
-            if (d.stores && d.stores[s.id]) { s.store = d.stores[s.id].store; s.address = d.stores[s.id].address; s.youtubeId = d.stores[s.id].youtubeId; }
-            s.offers.forEach(o => {
-              if (d.offers && d.offers[o.id]) {
-                const e = d.offers[o.id];
-                o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price;
-                o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; o.image = e.image || "";
-              }
-            });
+        const d = JSON.parse(localStorage.getItem('tokto_switcher_data') || 'null');
+        if (!d) return;
+        stores.forEach(s => {
+          if (d.stores && d.stores[s.id]) { s.store = d.stores[s.id].store; s.address = d.stores[s.id].address; s.youtubeId = d.stores[s.id].youtubeId; }
+          s.offers.forEach(o => {
+            if (d.offers && d.offers[o.id]) {
+              const e = d.offers[o.id];
+              o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price;
+              o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; o.image = e.image || "";
+            }
           });
-        }
+        });
       } catch (e) {}
     }
     loadDataFromStorage();
 
     function getActiveStore() { return stores.find(s => s.id === activeStoreId) || stores[0]; }
     function findOffer(id) { for (const s of stores) { const o = s.offers.find(x => x.id === id); if (o) return { offer: o, store: s }; } return null; }
-    function formatBRL(val) { return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-    function buildCupomUrl(offer) { return `${CUPOM_BASE}/${offer.cupomCode}`; }
+    function formatBRL(v) { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    function buildCupomUrl(o) { return `${CUPOM_BASE}/${o.cupomCode}`; }
 
-    // Tenta a API direto. Se o navegador bloquear (CORS), retorna null sem quebrar nada.
+    // Tenta a função same-origin (sem CORS). Se não existir, tenta a API direta. Nunca quebra.
     async function fetchCupom(code) {
-      try {
-        const resp = await fetch(CUPOM_API + encodeURIComponent(code));
-        if (!resp.ok) return null;
-        return await resp.json();
-      } catch (e) { return null; }
+      const urls = [OWN_FN + encodeURIComponent(code), DIRECT_API + encodeURIComponent(code)];
+      for (const u of urls) {
+        try {
+          const r = await fetch(u);
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (d && (d.thumbnail_url || d.name)) return d;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function loadOfferImage(o, force) {
+      if (!force && o.image) return true;
+      const d = await fetchCupom(o.cupomCode);
+      if (d && d.thumbnail_url) {
+        o.image = d.thumbnail_url;
+        if (d.name) o.title = d.name;
+        if (d.price_store != null) o.oldPrice = parseFloat(d.price_store) || o.oldPrice;
+        if (d.price != null) o.price = parseFloat(d.price) || o.price;
+        return true;
+      }
+      return false;
+    }
+
+    async function refreshAllImages() {
+      const btn = document.getElementById('btn-refresh');
+      if (btn) { btn.innerText = '⏳ Buscando...'; btn.disabled = true; }
+      let ok = 0, fail = 0;
+      for (const o of getActiveStore().offers) { (await loadOfferImage(o, true)) ? ok++ : fail++; }
+      renderLive(); renderDirectorList();
+      if (btn) { btn.innerText = '🔄 Atualizar fotos (buscar na API)'; btn.disabled = false; }
+      showToast(fail === 0 ? `✅ ${ok} fotos carregadas!` : `⚠️ ${ok} ok, ${fail} falharam (função /api/cupom no ar?)`);
     }
 
     async function searchCupom(offerId) {
       const f = findOffer(offerId); if (!f) return;
       const btn = document.getElementById(`btn-search-${offerId}`);
       btn.innerText = '⏳'; btn.disabled = true;
-      const data = await fetchCupom(f.offer.cupomCode);
-      if (data && data.name) {
-        document.getElementById(`cp-title-${offerId}`).value = data.name;
-        document.getElementById(`cp-old-${offerId}`).value = parseFloat(data.price_store) || f.offer.oldPrice;
-        document.getElementById(`cp-new-${offerId}`).value = parseFloat(data.price) || f.offer.price;
-        if (data.thumbnail_url) {
-          document.getElementById(`cp-img-${offerId}`).value = data.thumbnail_url;
-          f.offer.image = data.thumbnail_url;
-        }
-        renderLive(); renderDirectorList();
-        showToast('✅ Dados carregados!');
-      } else {
-        showToast('⚠️ API bloqueada — cole a URL da foto');
-      }
+      const got = await loadOfferImage(f.offer, true);
+      if (got) { renderLive(); renderDirectorList(); showToast('✅ Dados + foto!'); }
+      else showToast('⚠️ Função no ar? Ou cole a URL no campo');
       btn.innerText = '🔍 Buscar'; btn.disabled = false;
     }
 
-    // Operador cola a URL da foto (vinda do WhatsApp) e aplica na hora
     function applyImg(offerId) {
       const f = findOffer(offerId); if (!f) return;
-      const el = document.getElementById(`cp-img-${offerId}`);
-      f.offer.image = el.value.trim();
+      f.offer.image = document.getElementById(`cp-img-${offerId}`).value.trim();
       renderLive(); renderDirectorList();
       showToast(f.offer.image ? '✔ Foto aplicada' : 'Foto removida');
     }
 
-    function imgFail(el, offerId) {
-      el.onerror = null;
-      el.src = svgPh("URL expirou? Cole a nova");
-    }
+    function imgFail(el, offerId) { el.onerror = null; el.src = svgPh("cole a URL da foto"); }
 
     function renderUpperThird() {
       const store = getActiveStore();
@@ -270,8 +269,7 @@
             </div>
             <button onclick="openCupomDrawer(${item.id})" ${soldOut ? 'disabled' : ''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut ? 'bg-slate-200 text-slate-400' : 'bg-emerald-600 active:scale-95 text-white shadow-md shadow-emerald-600/20'}">${soldOut ? 'Esgotado' : '💠 Comprar'}</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderOffers() {
@@ -313,8 +311,7 @@
               </div>
               <button onclick="openCupomDrawer(${item.id})" ${soldOut ? 'disabled' : ''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] transition ${soldOut ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md shadow-emerald-600/20'}">${soldOut ? 'Encerrado' : '💠 Comprar'}</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -329,21 +326,12 @@
       document.getElementById('cupom-external').href = url;
       document.getElementById('cupom-drawer').classList.add('open');
     }
-    function closeCupomDrawer() {
-      document.getElementById('cupom-drawer').classList.remove('open');
-      document.getElementById('cupom-iframe').src = '';
-    }
+    function closeCupomDrawer() { document.getElementById('cupom-drawer').classList.remove('open'); document.getElementById('cupom-iframe').src = ''; }
 
     function toggleDirectorModal() {
       const modal = document.getElementById('director-modal');
-      if (modal.classList.contains('hidden')) {
-        modal.classList.remove('hidden');
-        setTimeout(() => modal.classList.add('open'), 10);
-        renderDirectorList();
-      } else {
-        modal.classList.remove('open');
-        setTimeout(() => modal.classList.add('hidden'), 200);
-      }
+      if (modal.classList.contains('hidden')) { modal.classList.remove('hidden'); setTimeout(() => modal.classList.add('open'), 10); renderDirectorList(); }
+      else { modal.classList.remove('open'); setTimeout(() => modal.classList.add('hidden'), 200); }
     }
 
     function renderDirectorList() {
@@ -384,7 +372,7 @@
                   <img src="${o.image || svgPh('sem foto')}" class="w-full h-full object-cover" alt="${o.title}" onerror="imgFail(this,${o.id})" />
                 </div>
                 <div class="flex items-center gap-1.5 mb-1.5">
-                  <input type="text" id="cp-img-${o.id}" value="${o.image}" placeholder="Cole aqui a URL da foto (do WhatsApp)..." class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600" />
+                  <input type="text" id="cp-img-${o.id}" value="${o.image}" placeholder="Cole a URL da foto (do WhatsApp)..." class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600" />
                   <button onclick="applyImg(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-500">✔</button>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
@@ -410,8 +398,8 @@
       for (const p of pats) { const m = input.match(p); if (m) return m[1]; }
       return input;
     }
-    function num(id, fallback) { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return isNaN(v) ? fallback : v; }
-    function val(id, fallback) { const el = document.getElementById(id); return (el && el.value.trim()) ? el.value.trim() : fallback; }
+    function num(id, fb) { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return isNaN(v) ? fb : v; }
+    function val(id, fb) { const el = document.getElementById(id); return (el && el.value.trim()) ? el.value.trim() : fb; }
 
     function collectStore(s) {
       s.store = val(`st-name-${s.id}`, s.store);
@@ -446,11 +434,11 @@
       const s = stores.find(x => x.id === storeId); if (s) collectStore(s);
       activeStoreId = storeId;
       const store = getActiveStore();
-      presentingOfferId = store.offers[0].id;
-      shownOfferIds = [];
+      presentingOfferId = store.offers[0].id; shownOfferIds = [];
       document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
       setLiveVideo(store.youtubeId);
       renderLive(); renderDirectorList(); saveAllData();
+      store.offers.forEach(o => loadOfferImage(o, false).then(got => { if (got) { renderLive(); if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList(); } }));
     }
 
     function presentOffer(offerId) {
@@ -506,6 +494,7 @@
     setInterval(() => { if (secondsLeft > 0) secondsLeft--; const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0'); const s = String(secondsLeft % 60).padStart(2, '0'); document.getElementById('countdown-timer').innerText = `${m}:${s}`; }, 1000);
 
     renderLive();
+    getActiveStore().offers.forEach(o => loadOfferImage(o, false).then(got => { if (got) { renderLive(); if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList(); } }));
   </script>
 </body>
 </html>
