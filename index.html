@@ -52,7 +52,6 @@
     <section class="relative w-full h-[330px] bg-slate-900 overflow-hidden shrink-0" id="video-stage">
       <div id="yt-player" class="absolute inset-0 z-0"></div>
       <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/90 z-[5]"></div>
-
       <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
         <div class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -60,12 +59,10 @@
         </div>
         <button onclick="toggleMute()" id="mute-btn" class="w-9 h-9 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow">🔇</button>
       </div>
-
       <div class="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-10">
         <button onclick="spawnReaction('🔥')" class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">🔥</button>
         <button onclick="spawnReaction('❤️')" class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">❤️</button>
       </div>
-
       <div class="absolute bottom-3 left-3 right-3 z-10" id="upper-third"></div>
     </section>
 
@@ -132,43 +129,10 @@
 
   <script>
     const CUPOM_BASE = "https://cupomclic.tokto.com.br/c";
-
-    // URLs reais das fotos do S3 (obtidas da API)
-    const realImages = {
-      "ut0t": "https://s3.sa-east-1.amazonaws.com/tokto-images/products/4eb208a5-e059-44c3-a2b4-418e63bed0cb.webp",
-      "w0bf": "https://s3.sa-east-1.amazonaws.com/tokto-images/products/9d5ab28c-fd29-4073-8bc3-2f7e8b4d6a1c.webp",
-      "nvc5": "https://s3.sa-east-1.amazonaws.com/tokto-images/products/b7acc2e5-0b7f-440f-84a4-1e8f9a3c5d2e.webp"
-    };
-
-    const cupomData = {
-      "ut0t": {
-        title: "Churrasqueira Bafinho",
-        oldPrice: 125,
-        price: 60,
-        subsidy: "52% OFF",
-        image: realImages["ut0t"],
-        store: "ArmaZén 677",
-        address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
-      },
-      "w0bf": {
-        title: "2 Espetos Alumínio 60cm",
-        oldPrice: 60,
-        price: 32,
-        subsidy: "47% OFF",
-        image: realImages["w0bf"],
-        store: "ArmaZén 677",
-        address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
-      },
-      "nvc5": {
-        title: "Kit De Alicates 3 Peças",
-        oldPrice: 80,
-        price: 30,
-        subsidy: "62% OFF",
-        image: realImages["nvc5"],
-        store: "ArmaZén 677",
-        address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
-      }
-    };
+    const CUPOM_API = "https://api.cupomclic.tokto.com.br/c/";
+    // Proxy CORS de DESENVOLVIMENTO. Em produção, troque por um endpoint seu (Vercel serverless / backend).
+    const CORS_PROXY = "https://api.allorigins.win/raw?url=";
+    const PLACEHOLDER = "https://placehold.co/200x200/334155/94a3b8?text=ArmaZ%C3%A9n";
 
     const initialStores = [
       {
@@ -177,9 +141,9 @@
         address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP",
         youtubeId: "5fVPqfUqrgo",
         offers: [
-          { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 60, subsidy: "52% OFF", stock: 3, maxStock: 10, image: cupomData["ut0t"].image, cupomCode: "ut0t" },
-          { id: 102, title: "2 Espetos Alumínio 60cm", oldPrice: 60, price: 32, subsidy: "47% OFF", stock: 6, maxStock: 10, image: cupomData["w0bf"].image, cupomCode: "w0bf" },
-          { id: 103, title: "Kit De Alicates 3 Peças", oldPrice: 80, price: 30, subsidy: "62% OFF", stock: 8, maxStock: 12, image: cupomData["nvc5"].image, cupomCode: "nvc5" }
+          { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 60, subsidy: "52% OFF", stock: 3, maxStock: 10, image: "", cupomCode: "ut0t" },
+          { id: 102, title: "2 Espetos Alumínio 60cm", oldPrice: 60, price: 32, subsidy: "47% OFF", stock: 6, maxStock: 10, image: "", cupomCode: "w0bf" },
+          { id: 103, title: "Kit De Alicates 3 Peças", oldPrice: 80, price: 30, subsidy: "62% OFF", stock: 8, maxStock: 12, image: "", cupomCode: "nvc5" }
         ]
       },
       {
@@ -188,7 +152,7 @@
         address: "Rua São Luiz, 412 • Marília/SP",
         youtubeId: "dQw4w9WgXcQ",
         offers: [
-          { id: 201, title: "Blazer Alfaiataria Linho", oldPrice: 120, price: 60, subsidy: "50% OFF", stock: 3, maxStock: 10, image: "https://via.placeholder.com/120x120/e91e63/white?text=Blazer", cupomCode: "blazer01" }
+          { id: 201, title: "Blazer Alfaiataria Linho", oldPrice: 120, price: 60, subsidy: "50% OFF", stock: 3, maxStock: 10, image: "", cupomCode: "blazer01" }
         ]
       },
       {
@@ -197,7 +161,7 @@
         address: "Av. Sampaio Vidal, 290 • Marília/SP",
         youtubeId: "jNQXAC9IVRw",
         offers: [
-          { id: 301, title: "Kit Colágeno Verisol", oldPrice: 110, price: 55, subsidy: "50% OFF", stock: 5, maxStock: 10, image: "https://via.placeholder.com/120x120/9c27b0/white?text=Colageno", cupomCode: "colageno01" }
+          { id: 301, title: "Kit Colágeno Verisol", oldPrice: 110, price: 55, subsidy: "50% OFF", stock: 5, maxStock: 10, image: "", cupomCode: "colageno01" }
         ]
       }
     ];
@@ -215,7 +179,7 @@
           const d = JSON.parse(saved);
           stores.forEach(s => {
             if (d.stores && d.stores[s.id]) { s.store = d.stores[s.id].store; s.address = d.stores[s.id].address; s.youtubeId = d.stores[s.id].youtubeId; }
-            s.offers.forEach(o => { if (d.offers && d.offers[o.id]) { const e = d.offers[o.id]; o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price; o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; o.image = e.image || "https://via.placeholder.com/120x120/666/white?text=Produto"; } });
+            s.offers.forEach(o => { if (d.offers && d.offers[o.id]) { const e = d.offers[o.id]; o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price; o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; o.image = e.image || ""; } });
           });
         }
       } catch (e) {}
@@ -227,6 +191,47 @@
     function formatBRL(val) { return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function buildCupomUrl(offer) { return `${CUPOM_BASE}/${offer.cupomCode}`; }
 
+    // ---------- BUSCA DE FOTO FRESCA VIA PROXY (resolve URL assinada que expira) ----------
+    const imgCache = {};
+    async function fetchFreshImage(code) {
+      if (imgCache[code]) return imgCache[code];
+      try {
+        const resp = await fetch(CORS_PROXY + encodeURIComponent(CUPOM_API + code));
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const url = data.thumbnail_url || null;
+        if (url) imgCache[code] = url;
+        return url;
+      } catch (e) { return null; }
+    }
+
+    // Quando a imagem quebra, re-busca a URL fresca e conserta o src
+    async function imgFail(el, offerId) {
+      el.dataset.t = (parseInt(el.dataset.t || 0) + 1);
+      if (el.dataset.t > 1) { el.src = PLACEHOLDER; return; }
+      const f = findOffer(offerId); if (!f) { el.src = PLACEHOLDER; return; }
+      const fresh = await fetchFreshImage(f.offer.cupomCode);
+      if (fresh) {
+        f.offer.image = fresh;
+        document.querySelectorAll(`img[data-img="${offerId}"]`).forEach(i => { i.dataset.t = 0; i.src = fresh; });
+      } else {
+        el.src = PLACEHOLDER;
+      }
+    }
+
+    // Pré-carrega as fotos da loja que entrou no ar (garante foto real de primeira)
+    async function preloadStoreImages(storeId) {
+      const s = stores.find(x => x.id === storeId); if (!s) return;
+      for (const o of s.offers) {
+        if (!o.image) {
+          const fresh = await fetchFreshImage(o.cupomCode);
+          if (fresh) { o.image = fresh; }
+        }
+      }
+      renderLive();
+      if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList();
+    }
+
     function renderUpperThird() {
       const store = getActiveStore();
       const item = store.offers.find(o => o.id === presentingOfferId) || store.offers[0];
@@ -237,7 +242,7 @@
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500">
           <div class="flex items-center gap-3">
             <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-              <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/120x120/666/white?text=Erro'" />
+              <img src="${item.image || PLACEHOLDER}" data-img="${item.id}" alt="${item.title}" class="w-full h-full object-cover" onerror="imgFail(this,${item.id})" />
               <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span>
             </div>
             <div class="flex-1 min-w-0">
@@ -271,7 +276,7 @@
             <div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${item.subsidy}</span></div>
             <div class="flex gap-3">
               <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/120x120/666/white?text=Erro'" />
+                <img src="${item.image || PLACEHOLDER}" data-img="${item.id}" alt="${item.title}" class="w-full h-full object-cover" onerror="imgFail(this,${item.id})" />
                 <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span>
               </div>
               <div class="flex-1 min-w-0">
@@ -335,7 +340,7 @@
         return `
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 ${isActive ? 'ring-2 ring-orange-500' : ''}">
           <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${isActive ? 'border-orange-500' : 'border-slate-700'}">
-            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" onerror="this.src='https://via.placeholder.com/320x180/333/white?text=Preview'" />
+            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" onerror="this.src='${PLACEHOLDER}'" />
             ${isActive ? '<span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> NO AR</span>' : ''}
             <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">🏪 ${s.store}</span>
           </div>
@@ -360,7 +365,7 @@
                   <span class="text-[9px] text-slate-500 shrink-0">/c/</span>
                   <input type="text" id="cp-code-${o.id}" value="${o.cupomCode}" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" readonly />
                 </div>
-                <img src="${o.image}" class="w-full h-20 object-cover rounded mb-1.5" alt="${o.title}" onerror="this.src='https://via.placeholder.com/320x120/666/white?text=Erro+Imagem'" />
+                <img src="${o.image || PLACEHOLDER}" data-img="${o.id}" class="w-full h-20 object-cover rounded mb-1.5" alt="${o.title}" onerror="imgFail(this,${o.id})" />
                 <div class="grid grid-cols-2 gap-1.5 mb-1.5">
                   <input type="text" id="cp-title-${o.id}" value="${o.title}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="text" id="cp-subsidy-${o.id}" value="${o.subsidy}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
@@ -424,6 +429,7 @@
       document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
       setLiveVideo(store.youtubeId);
       renderLive(); renderDirectorList(); saveAllData();
+      preloadStoreImages(storeId); // busca fotos reais frescas
     }
 
     function presentOffer(offerId) {
@@ -442,6 +448,7 @@
       const store = getActiveStore();
       document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
       renderLive(); renderDirectorList();
+      preloadStoreImages(1);
     }
 
     function spawnReaction(emoji) {
@@ -469,16 +476,17 @@
         playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, fs: 0, disablekb: 1, origin: window.location.origin },
         events: {
           onReady: function () { ytReady = true; if (pendingId) { setLiveVideo(pendingId); pendingId = null; } if (isMuted) ytPlayer.mute(); },
-          onError: function () { document.getElementById('yt-player').innerHTML = '<img src="https://via.placeholder.com/430x330/333/white?text=Live+Offline" class="w-full h-full object-cover" />'; }
+          onError: function () { document.getElementById('yt-player').innerHTML = '<img src="' + PLACEHOLDER + '" class="w-full h-full object-cover" />'; }
         }
       });
     };
-    setTimeout(function () { if (!ytReady) { const st = document.getElementById('yt-player'); if (st && !st.querySelector('iframe')) st.innerHTML = '<img src="https://via.placeholder.com/430x330/333/white?text=Live+Offline" class="w-full h-full object-cover" />'; } }, 3500);
+    setTimeout(function () { if (!ytReady) { const st = document.getElementById('yt-player'); if (st && !st.querySelector('iframe')) st.innerHTML = '<img src="' + PLACEHOLDER + '" class="w-full h-full object-cover" />'; } }, 3500);
 
     let secondsLeft = 7 * 60 + 10;
     setInterval(() => { if (secondsLeft > 0) secondsLeft--; const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0'); const s = String(secondsLeft % 60).padStart(2, '0'); document.getElementById('countdown-timer').innerText = `${m}:${s}`; }, 1000);
 
     renderLive();
+    preloadStoreImages(1); // busca as fotos reais da loja ativa ao carregar
   </script>
 </body>
 </html>
