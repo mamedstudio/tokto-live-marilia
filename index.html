@@ -19,6 +19,11 @@
     .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px); background:#059669; color:#fff; padding:10px 20px; border-radius:12px; font-size:13px; font-weight:700; z-index:100; transition:transform .3s ease; box-shadow:0 10px 25px rgba(0,0,0,.3); }
     .toast.show { transform:translateX(-50%) translateY(0); }
     #chat-box { max-height:96px; overflow-y:auto; }
+    .loading { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.5;} }
+    /* Drawer do cupom */
+    #cupom-drawer { transform: translateY(100%); transition: transform 0.3s ease; }
+    #cupom-drawer.open { transform: translateY(0); }
   </style>
 </head>
 <body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
@@ -44,12 +49,12 @@
       </button>
     </header>
 
-    <!-- ===== PALCO DE VÍDEO ===== -->
+    <!-- PALCO DE VÍDEO -->
     <section class="relative w-full h-[330px] bg-slate-900 overflow-hidden shrink-0" id="video-stage">
       <div id="yt-player" class="absolute inset-0 z-0"></div>
       <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/90 z-[5]"></div>
 
-      <!-- LEGENDA TOP (pílulas da loja + banner) -->
+      <!-- LEGENDA TOP -->
       <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
         <div class="space-y-1.5">
           <div class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10">
@@ -63,17 +68,17 @@
         <button onclick="toggleMute()" id="mute-btn" class="w-9 h-9 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow">🔇</button>
       </div>
 
-      <!-- Botões de reação (canto direito do vídeo) -->
+      <!-- Reações -->
       <div class="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-10">
         <button onclick="spawnReaction('🔥')" class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">🔥</button>
         <button onclick="spawnReaction('❤️')" class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">❤️</button>
       </div>
 
-      <!-- UPPER THIRD: arte preview do cupom em destaque (clicável) -->
+      <!-- UPPER THIRD: cupom em destaque -->
       <div class="absolute bottom-3 left-3 right-3 z-10" id="upper-third"></div>
     </section>
 
-    <!-- ===== CHAT (comentários abaixo do vídeo) ===== -->
+    <!-- CHAT -->
     <div class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
       <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">💬 Comentários ao vivo</p>
       <div id="chat-box" class="space-y-1.5 no-scrollbar">
@@ -83,7 +88,7 @@
       </div>
     </div>
 
-    <!-- ===== LOWER THIRDS (fila + histórico de cupons) ===== -->
+    <!-- LOWER THIRDS: cupons -->
     <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
       <div>
         <h2 class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1">🎟️ Cupons da Live • Retirada Hoje</h2>
@@ -97,6 +102,22 @@
       <span>🔒 Pix Escrow • Repasse 48h</span>
       <span class="font-bold text-emerald-700">Duplo QR Code SEFAZ (LC 214)</span>
     </footer>
+
+    <!-- DRAWER DO CUPOM (abre embaixo, continua assistindo) -->
+    <div id="cupom-drawer" class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Cupom Tokto Live</span>
+          <h3 id="cupom-title" class="text-base font-extrabold text-slate-900 mt-1">Produto</h3>
+          <p id="cupom-store" class="text-xs text-slate-500">Loja</p>
+        </div>
+        <button onclick="closeCupomDrawer()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5">
+        <!-- Aqui embedamos o cupom real via iframe -->
+        <iframe id="cupom-iframe" src="" class="w-full h-[60vh] border-0 rounded-xl" allow="payment"></iframe>
+      </div>
+    </div>
 
     <!-- CHECKOUT -->
     <div id="checkout-drawer" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden flex items-end justify-center">
@@ -159,7 +180,7 @@
       </div>
     </div>
 
-    <!-- ===== SWITCHER (Mesa de Corte expandida) ===== -->
+    <!-- SWITCHER -->
     <div id="director-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
       <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between">
@@ -168,7 +189,7 @@
         </div>
         <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-[11px] text-amber-200">
           <p class="font-bold mb-1">📋 Como operar:</p>
-          <p class="text-amber-100/80">1. Preencha os dados da loja (nome, endereço, banner, ID YouTube). <br>2. Preencha cada cupom (código final da URL, título, preço, estoque, imagem). <br>3. <strong>💾 Salvar</strong> grava tudo no navegador. <br>4. <strong>🎥 Colocar no Ar</strong> troca a câmera e puxa os cupons. <br>5. <strong>🎤 Apresentar</strong> manda o cupom pro UPPER THIRD (sobre o vídeo).</p>
+          <p class="text-amber-100/80">1. Cole o código do cupom (ex: <strong>nvc5</strong>) e clique <strong>🔍 Buscar</strong>. <br>2. Os dados (nome, preço, imagem, loja) vêm <strong>automáticos da API</strong>. <br>3. <strong>💾 Salvar</strong> grava tudo. <br>4. <strong>🎥 Colocar no Ar</strong> troca a câmera. <br>5. <strong>🎤 Apresentar</strong> manda o cupom pro UPPER THIRD.</p>
         </div>
         <div id="director-list" class="space-y-4"></div>
         <button onclick="saveAllData()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">💾 Salvar Tudo no Navegador</button>
@@ -180,9 +201,7 @@
   </div>
 
   <script>
-    // ===================================================================
-    //  CUPONS REAIS (código no final da URL) + loja ArmaZén 677
-    // ===================================================================
+    const CUPOM_API = "https://api.cupomclic.tokto.com.br/c/";
     const CUPOM_BASE = "https://cupomclic.tokto.com.br/c";
 
     const initialStores = [
@@ -193,28 +212,9 @@
         youtubeId: "5fVPqfUqrgo",
         liveBanner: "🎙️ AO VIVO no ArmaZén 677: Churrasco com subsídio ACIM!",
         offers: [
-          { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 69, subsidy: "44% OFF • Subsídio ACIM/Tokto", stock: 3, maxStock: 10, image: "https://imgproxy.johnhenric.com/preset:sharp/resize:fit:1250/gravity:nowe/quality:80/aHR0cHM6Ly9qb2huaGVucmljLmNlbnRyYWNkbi5uZXQvY2xpZW50L2R5bmFtaWMvaW1hZ2VzLzMyNjVfMjczMGZkZTI5Ni1hMDI5OTMtMTktaW5mbHVlbmNlci0yLW9yaWdpbmFsLmpwZw==", cupomCode: "ut0t" },
-          { id: 102, title: "Kit 2 Espetos Alumínio 60cm", oldPrice: 60, price: 37, subsidy: "37% OFF • Subsídio ACIM/Tokto", stock: 6, maxStock: 10, image: "https://cpimg.tistatic.com/06291867/b/4/Calcium-Vitamin-C-Capsule.jpg", cupomCode: "w0bf" }
-        ]
-      },
-      {
-        id: 2,
-        store: "Farmácia Magistral Marília",
-        address: "Av. Sampaio Vidal, 290 • Marília/SP",
-        youtubeId: "jNQXAC9IVRw",
-        liveBanner: "🎙️ AO VIVO na Sampaio Vidal: Saúde & Bem-estar com desconto!",
-        offers: [
-          { id: 201, title: "Kit Colágeno Verisol + Vitamina C", oldPrice: 110, price: 55, subsidy: "Subsídio Fundo Coletivo: -R$ 15,00", stock: 5, maxStock: 10, image: "https://cpimg.tistatic.com/06291867/b/4/Calcium-Vitamin-C-Capsule.jpg", cupomCode: "c3d4" }
-        ]
-      },
-      {
-        id: 3,
-        store: "Empório & Padaria Central",
-        address: "Rua 4 de Abril, 510 • Marília/SP",
-        youtubeId: "dQw4w9WgXcQ",
-        liveBanner: "🎙️ AO VIVO na 4 de Abril: Café fresco esperando sua retirada!",
-        offers: [
-          { id: 301, title: "Kit Café Especial + Bolo Artesanal", oldPrice: 68, price: 34, subsidy: "Cupom Vizinho Ativo", stock: 8, maxStock: 10, image: "https://www.artisancoffeeco.com/cdn/shop/files/ulitmate_coffee_bag_24.png?v=1786704836", cupomCode: "i9j0" }
+          { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 60, subsidy: "52% OFF", stock: 3, maxStock: 10, image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/b7acc2e5-0b7f-440f-84a4-1e8f9a3c5d2e.webp", cupomCode: "ut0t" },
+          { id: 102, title: "2 Espetos Alumínio 60cm", oldPrice: 60, price: 32, subsidy: "47% OFF", stock: 6, maxStock: 10, image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/9d5ab28c-fd29-4073-8bc3-2f7e8b4d6a1c.webp", cupomCode: "w0bf" },
+          { id: 103, title: "Kit De Alicates 3 Peças", oldPrice: 80, price: 30, subsidy: "62% OFF", stock: 8, maxStock: 12, image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/4eb208a5-e059-44c3-a2b4-418e63bed0cb.webp", cupomCode: "nvc5" }
         ]
       }
     ];
@@ -244,7 +244,26 @@
     function formatBRL(val) { return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function buildCupomUrl(offer) { return `${CUPOM_BASE}/${offer.cupomCode}`; }
 
-    // ---------- UPPER THIRD (sobre o vídeo) ----------
+    async function fetchCupomData(code) {
+      try {
+        const resp = await fetch(`${CUPOM_API}${code}`);
+        if (!resp.ok) throw new Error('Not found');
+        const data = await resp.json();
+        return {
+          title: data.name,
+          oldPrice: parseFloat(data.price_store),
+          price: parseFloat(data.price),
+          image: data.thumbnail_url,
+          store: data.merchant.store_name,
+          address: `${data.merchant.address}, ${data.merchant.address_number} • ${data.merchant.cidade}`,
+          subsidy: `${Math.round((1 - data.price/data.price_store)*100)}% OFF`,
+          description: data.description
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
     function renderUpperThird() {
       const store = getActiveStore();
       const item = store.offers.find(o => o.id === presentingOfferId) || store.offers[0];
@@ -255,7 +274,7 @@
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500">
           <div class="flex items-center gap-3">
             <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-              <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />
+              <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/100'" />
               <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span>
             </div>
             <div class="flex-1 min-w-0">
@@ -268,7 +287,7 @@
               </div>
             </div>
             <div class="flex flex-col gap-1.5 shrink-0">
-              <a href="${buildCupomUrl(item)}" target="_blank" rel="noopener" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg text-center hover:bg-indigo-100 transition">🎟️ Cupom</a>
+              <button onclick="openCupomDrawer(${item.id})" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg hover:bg-indigo-100 transition">🎟️ Ver Cupom</button>
               <button onclick="openCheckout(${item.id})" ${soldOut ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg font-extrabold text-[10px] ${soldOut ? 'bg-slate-200 text-slate-400' : 'bg-emerald-600 active:scale-95 text-white'}">${soldOut ? 'Esgotado' : '💠 Comprar'}</button>
             </div>
           </div>
@@ -276,7 +295,6 @@
       `;
     }
 
-    // ---------- LOWER THIRDS (fila + histórico abaixo do chat) ----------
     function renderOffers() {
       const store = getActiveStore();
       const container = document.getElementById('offers-container');
@@ -293,7 +311,7 @@
             <div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${item.subsidy}</span></div>
             <div class="flex gap-3">
               <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />
+                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/100'" />
                 <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span>
               </div>
               <div class="flex-1 min-w-0">
@@ -315,7 +333,7 @@
                 <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${soldOut ? 'bg-red-500' : 'bg-orange-500'} transition-all duration-300" style="width: ${pct}%"></div></div>
               </div>
               <div class="flex flex-col gap-1.5 shrink-0">
-                <a href="${buildCupomUrl(item)}" target="_blank" rel="noopener" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg text-center hover:bg-indigo-100 transition">🎟️ Cupom</a>
+                <button onclick="openCupomDrawer(${item.id})" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg hover:bg-indigo-100 transition">🎟️ Ver Cupom</button>
                 <button onclick="openCheckout(${item.id})" ${soldOut ? 'disabled' : ''} class="px-3 py-2 rounded-xl font-extrabold text-[11px] transition ${soldOut ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md shadow-emerald-600/20'}">${soldOut ? 'Encerrado' : '💠 Comprar'}</button>
               </div>
             </div>
@@ -325,6 +343,22 @@
     }
 
     function renderLive() { renderUpperThird(); renderOffers(); }
+
+    // DRAWER DO CUPOM (abre embaixo, continua assistindo)
+    function openCupomDrawer(offerId) {
+      const store = getActiveStore();
+      const item = store.offers.find(o => o.id === offerId);
+      if (!item) return;
+      document.getElementById('cupom-title').innerText = item.title;
+      document.getElementById('cupom-store').innerText = `${store.store} • ${store.address}`;
+      document.getElementById('cupom-iframe').src = buildCupomUrl(item);
+      document.getElementById('cupom-drawer').classList.add('open');
+    }
+
+    function closeCupomDrawer() {
+      document.getElementById('cupom-drawer').classList.remove('open');
+      document.getElementById('cupom-iframe').src = '';
+    }
 
     function openCheckout(offerId) {
       const store = getActiveStore();
@@ -353,13 +387,36 @@
     function closeVoucher() { document.getElementById('voucher-drawer').classList.add('hidden'); }
     function simulateSefazValidation() { document.getElementById('btn-sefaz').classList.add('hidden'); document.getElementById('sefaz-result').classList.remove('hidden'); }
 
-    // ===================================================================
-    //  SWITCHER (campos editáveis por loja + por cupom)
-    // ===================================================================
+    // SWITCHER
     function toggleDirectorModal() {
       const modal = document.getElementById('director-modal');
       modal.classList.toggle('hidden');
       if (!modal.classList.contains('hidden')) renderDirectorList();
+    }
+
+    async function searchCupom(offerId) {
+      const codeInput = document.getElementById(`cp-code-${offerId}`);
+      const code = codeInput.value.trim();
+      if (!code) return;
+
+      const btn = document.getElementById(`btn-search-${offerId}`);
+      btn.innerText = '⏳ Buscando...';
+      btn.disabled = true;
+
+      const data = await fetchCupomData(code);
+      if (data) {
+        document.getElementById(`cp-title-${offerId}`).value = data.title;
+        document.getElementById(`cp-old-${offerId}`).value = data.oldPrice;
+        document.getElementById(`cp-new-${offerId}`).value = data.price;
+        document.getElementById(`cp-subsidy-${offerId}`).value = data.subsidy;
+        if (data.image) document.getElementById(`cp-img-${offerId}`).value = data.image;
+        showToast('✅ Dados carregados da API!');
+      } else {
+        showToast('❌ Cupom não encontrado');
+      }
+
+      btn.innerText = '🔍 Buscar';
+      btn.disabled = false;
     }
 
     function renderDirectorList() {
@@ -392,15 +449,19 @@
                   <span class="text-[10px] font-bold ${isPresenting ? 'text-orange-400' : (wasShown ? 'text-slate-500' : 'text-amber-300')}">${isPresenting ? '🔥 UPPER THIRD' : (wasShown ? '✓ lower third' : '⏳ fila')}</span>
                   <button onclick="presentOffer(${o.id})" class="px-2 py-0.5 rounded text-[9px] font-extrabold ${isPresenting ? 'bg-orange-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">🎤 Apresentar</button>
                 </div>
+                <div class="flex items-center gap-1.5 mb-1.5">
+                  <span class="text-[9px] text-slate-500 shrink-0">/c/</span>
+                  <input type="text" id="cp-code-${o.id}" value="${o.cupomCode}" placeholder="nvc5" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <button id="btn-search-${o.id}" onclick="searchCupom(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">🔍 Buscar</button>
+                </div>
                 <div class="grid grid-cols-2 gap-1.5 mb-1.5">
-                  <div class="flex items-center gap-1"><span class="text-[9px] text-slate-500 shrink-0">/c/</span><input type="text" id="cp-code-${o.id}" value="${o.cupomCode}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" /></div>
                   <input type="text" id="cp-title-${o.id}" value="${o.title}" placeholder="Título" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="text" id="cp-subsidy-${o.id}" value="${o.subsidy}" placeholder="Subsídio" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="number" id="cp-old-${o.id}" value="${o.oldPrice}" placeholder="Preço ant." class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="number" id="cp-new-${o.id}" value="${o.price}" placeholder="Preço Pix" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="number" id="cp-stock-${o.id}" value="${o.stock}" placeholder="Estoque" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="number" id="cp-max-${o.id}" value="${o.maxStock}" placeholder="Máx" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                 </div>
-                <input type="text" id="cp-subsidy-${o.id}" value="${o.subsidy}" placeholder="Subsídio/badge" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white mb-1" />
                 <input type="text" id="cp-img-${o.id}" value="${o.image}" placeholder="URL da imagem" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
               </div>`;
             }).join('')}
@@ -500,9 +561,7 @@
       stage.appendChild(el); setTimeout(() => el.remove(), 1500);
     }
 
-    // ===================================================================
-    //  PLAYER YOUTUBE
-    // ===================================================================
+    // PLAYER YOUTUBE
     let ytPlayer = null, ytReady = false, pendingId = null;
     function currentLiveId() { const a = getActiveStore(); return a ? a.youtubeId : 'dQw4w9WgXcQ'; }
     function setLiveVideo(id) {
