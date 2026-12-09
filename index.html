@@ -133,14 +133,16 @@
   <script>
     const CUPOM_BASE = "https://cupomclic.tokto.com.br/c";
 
-    // Dados embutidos dos cupons reais (API tem CORS bloqueado)
+    // Imagens placeholder confiáveis (não expiram)
+    const placeholderImg = "https://placehold.co/120x120/orange/white?text=Produto";
+
     const cupomData = {
       "ut0t": {
         title: "Churrasqueira Bafinho",
         oldPrice: 125,
         price: 60,
         subsidy: "52% OFF",
-        image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/b7acc2e5-0b7f-440f-84a4-1e8f9a3c5d2e.webp",
+        image: "https://placehold.co/120x120/ff6b35/white?text=Churrasqueira",
         store: "ArmaZén 677",
         address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
       },
@@ -149,7 +151,7 @@
         oldPrice: 60,
         price: 32,
         subsidy: "47% OFF",
-        image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/9d5ab28c-fd29-4073-8bc3-2f7e8b4d6a1c.webp",
+        image: "https://placehold.co/120x120/4ecdc4/white?text=Espetos",
         store: "ArmaZén 677",
         address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
       },
@@ -158,12 +160,13 @@
         oldPrice: 80,
         price: 30,
         subsidy: "62% OFF",
-        image: "https://s3.sa-east-1.amazonaws.com/tokto-images/products/4eb208a5-e059-44c3-a2b4-418e63bed0cb.webp",
+        image: "https://placehold.co/120x120/95e1d3/white?text=Alicates",
         store: "ArmaZén 677",
         address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP"
       }
     };
 
+    // 3 lojas de exemplo para mostrar múltiplos previews de câmera
     const initialStores = [
       {
         id: 1,
@@ -174,6 +177,24 @@
           { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 60, subsidy: "52% OFF", stock: 3, maxStock: 10, image: cupomData["ut0t"].image, cupomCode: "ut0t" },
           { id: 102, title: "2 Espetos Alumínio 60cm", oldPrice: 60, price: 32, subsidy: "47% OFF", stock: 6, maxStock: 10, image: cupomData["w0bf"].image, cupomCode: "w0bf" },
           { id: 103, title: "Kit De Alicates 3 Peças", oldPrice: 80, price: 30, subsidy: "62% OFF", stock: 8, maxStock: 12, image: cupomData["nvc5"].image, cupomCode: "nvc5" }
+        ]
+      },
+      {
+        id: 2,
+        store: "Boutique Bella Rua",
+        address: "Rua São Luiz, 412 • Marília/SP",
+        youtubeId: "dQw4w9WgXcQ",
+        offers: [
+          { id: 201, title: "Blazer Alfaiataria Linho", oldPrice: 120, price: 60, subsidy: "50% OFF", stock: 3, maxStock: 10, image: "https://placehold.co/120x120/e91e63/white?text=Blazer", cupomCode: "blazer01" }
+        ]
+      },
+      {
+        id: 3,
+        store: "Farmácia Magistral",
+        address: "Av. Sampaio Vidal, 290 • Marília/SP",
+        youtubeId: "jNQXAC9IVRw",
+        offers: [
+          { id: 301, title: "Kit Colágeno Verisol", oldPrice: 110, price: 55, subsidy: "50% OFF", stock: 5, maxStock: 10, image: "https://placehold.co/120x120/9c27b0/white?text=Colageno", cupomCode: "colageno01" }
         ]
       }
     ];
@@ -191,7 +212,7 @@
           const d = JSON.parse(saved);
           stores.forEach(s => {
             if (d.stores && d.stores[s.id]) { s.store = d.stores[s.id].store; s.address = d.stores[s.id].address; s.youtubeId = d.stores[s.id].youtubeId; }
-            s.offers.forEach(o => { if (d.offers && d.offers[o.id]) { const e = d.offers[o.id]; o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price; o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; o.image = e.image || ""; } });
+            s.offers.forEach(o => { if (d.offers && d.offers[o.id]) { const e = d.offers[o.id]; o.cupomCode = e.cupomCode; o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price; o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy; o.image = e.image || placeholderImg; } });
           });
         }
       } catch (e) {}
@@ -213,7 +234,7 @@
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500">
           <div class="flex items-center gap-3">
             <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-              <img src="${item.image || 'https://via.placeholder.com/120'}" alt="${item.title}" class="w-full h-full object-cover" />
+              <img src="${item.image || placeholderImg}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='${placeholderImg}'" />
               <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span>
             </div>
             <div class="flex-1 min-w-0">
@@ -247,7 +268,7 @@
             <div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${item.subsidy}</span></div>
             <div class="flex gap-3">
               <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                <img src="${item.image || 'https://via.placeholder.com/120'}" alt="${item.title}" class="w-full h-full object-cover" />
+                <img src="${item.image || placeholderImg}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='${placeholderImg}'" />
                 <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span>
               </div>
               <div class="flex-1 min-w-0">
@@ -311,8 +332,9 @@
         return `
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 ${isActive ? 'ring-2 ring-orange-500' : ''}">
           <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${isActive ? 'border-orange-500' : 'border-slate-700'}">
-            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" onerror="this.src='https://via.placeholder.com/320x180?text=Preview'" />
+            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" onerror="this.src='https://placehold.co/320x180/333/white?text=Preview'" />
             ${isActive ? '<span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> NO AR</span>' : ''}
+            <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">🏪 ${s.store}</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <input type="text" id="st-name-${s.id}" value="${s.store}" placeholder="Nome da loja" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
@@ -335,7 +357,7 @@
                   <span class="text-[9px] text-slate-500 shrink-0">/c/</span>
                   <input type="text" id="cp-code-${o.id}" value="${o.cupomCode}" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" readonly />
                 </div>
-                ${o.image ? `<img src="${o.image}" class="w-full h-20 object-cover rounded mb-1.5" onerror="this.style.display='none'" />` : ''}
+                <img src="${o.image || placeholderImg}" class="w-full h-20 object-cover rounded mb-1.5" onerror="this.src='${placeholderImg}'" />
                 <div class="grid grid-cols-2 gap-1.5 mb-1.5">
                   <input type="text" id="cp-title-${o.id}" value="${o.title}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="text" id="cp-subsidy-${o.id}" value="${o.subsidy}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
@@ -385,6 +407,8 @@
       });
       localStorage.setItem('tokto_switcher_data', JSON.stringify(data));
       showToast('✅ Loja e cupons salvos!');
+      // Fecha o Switcher após salvar e volta pra live
+      setTimeout(() => toggleDirectorModal(), 500);
     }
 
     function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
@@ -406,6 +430,8 @@
       if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
       presentingOfferId = offerId;
       renderLive(); renderDirectorList();
+      // Fecha o Switcher após apresentar e volta pra live
+      setTimeout(() => toggleDirectorModal(), 500);
     }
 
     function resetStocks() {
@@ -442,11 +468,11 @@
         playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, fs: 0, disablekb: 1, origin: window.location.origin },
         events: {
           onReady: function () { ytReady = true; if (pendingId) { setLiveVideo(pendingId); pendingId = null; } if (isMuted) ytPlayer.mute(); },
-          onError: function () { document.getElementById('yt-player').innerHTML = '<img src="https://www.onidisplay.com/wp-content/uploads/2026/08/Double-Rail_Apparel_Racks-1.webp" alt="Loja ao vivo" class="w-full h-full object-cover" />'; }
+          onError: function () { document.getElementById('yt-player').innerHTML = '<img src="https://placehold.co/430x330/333/white?text=Live+Offline" alt="Loja ao vivo" class="w-full h-full object-cover" />'; }
         }
       });
     };
-    setTimeout(function () { if (!ytReady) { const st = document.getElementById('yt-player'); if (st && !st.querySelector('iframe')) st.innerHTML = '<img src="https://www.onidisplay.com/wp-content/uploads/2026/08/Double-Rail_Apparel_Racks-1.webp" alt="Loja ao vivo" class="w-full h-full object-cover" />'; } }, 3500);
+    setTimeout(function () { if (!ytReady) { const st = document.getElementById('yt-player'); if (st && !st.querySelector('iframe')) st.innerHTML = '<img src="https://placehold.co/430x330/333/white?text=Live+Offline" alt="Loja ao vivo" class="w-full h-full object-cover" />'; } }, 3500);
 
     let secondsLeft = 7 * 60 + 10;
     setInterval(() => { if (secondsLeft > 0) secondsLeft--; const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0'); const s = String(secondsLeft % 60).padStart(2, '0'); document.getElementById('countdown-timer').innerText = `${m}:${s}`; }, 1000);
