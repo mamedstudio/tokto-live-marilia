@@ -17,7 +17,6 @@
     @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .chat-msg { animation: chat-in 0.25s ease-out; }
 
-    /* Crop vertical para esconder título e controles do YouTube atrás da tarja */
     #yt-player { position:absolute; left:0; right:0; top:-58px; height:calc(100% + 116px); z-index:0; }
     #yt-player iframe { width:100% !important; height:100% !important; display:block; }
 
@@ -48,7 +47,6 @@
           <p class="text-[11px] text-slate-300 truncate mt-0.5">ACIM + Tokto • <span class="text-emerald-400 font-bold" id="viewer-count">541</span> assistindo em Marília</p>
         </div>
       </div>
-      <!-- Só aparece com ?diretor=1 na URL -->
       <button id="btn-switcher" onclick="toggleDirectorModal()" class="hidden shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
         <span>🎛️</span> Switcher
       </button>
@@ -56,7 +54,6 @@
 
     <section class="relative w-full h-[330px] bg-slate-900 overflow-hidden shrink-0" id="video-stage">
       <div id="yt-player"></div>
-      <!-- Overlay de contingência (não destrói o player do YouTube) -->
       <div id="yt-offline" class="hidden absolute inset-0 z-[4] bg-slate-900 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
         <span class="text-2xl mb-1">📡</span>
         <p class="text-xs font-bold text-slate-300">Conectando câmera da loja...</p>
@@ -128,7 +125,7 @@
         </div>
         <button onclick="refreshAllImages()" id="btn-refresh" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white shadow transition">🔄 Atualizar fotos de todas as lojas</button>
         <div id="director-list" class="space-y-4"></div>
-        <button onclick="saveAllData()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">💾 Salvar no Navegador</button>
+        <button onclick="saveAllData()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">💾 Salvar e Sincronizar Celulares</button>
         <button onclick="resetStocks()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">🔄 Repor Estoques para Nova Demo</button>
       </div>
     </div>
@@ -140,8 +137,8 @@
     const CUPOM_BASE = "https://cupomclic.tokto.com.br/c";
     const OWN_FN = "/api/cupom?code=";
     const DIRECT_API = "https://api.cupomclic.tokto.com.br/c/";
+    const LIVE_STATE_API = "/api/live-state";
 
-    // Exibe botão Switcher apenas se ?diretor=1 estiver na URL
     const isDirector = new URLSearchParams(window.location.search).get('diretor') === '1';
     if (isDirector) {
       document.getElementById('btn-switcher').classList.remove('hidden');
@@ -184,6 +181,7 @@
 
     let stores = JSON.parse(JSON.stringify(initialStores));
     let activeStoreId = 1, presentingOfferId = 101, shownOfferIds = [], isMuted = true;
+    let lastSyncedAt = 0, currentVideoLoaded = null;
 
     function loadDataFromStorage() {
       try {
@@ -207,7 +205,43 @@
         });
       } catch (e) {}
     }
-    loadDataFromStorage();
+    if (isDirector) loadDataFromStorage();
+
+    // === SINCRONIZAÇÃO DIRETOR -> CELULARES DO PÚBLICO ===
+    async function pushLiveState() {
+      if (!isDirector) return;
+      try {
+        await fetch(LIVE_STATE_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ activeStoreId, presentingOfferId, shownOfferIds, stores })
+        });
+      } catch (e) {}
+    }
+
+    async function pullLiveState() {
+      if (isDirector) return;
+      try {
+        const r = await fetch(LIVE_STATE_API + '?t=' + Date.now());
+        if (!r.ok) return;
+        const data = await r.json();
+        const st = data && data.state;
+        if (!st || !st.updatedAt || st.updatedAt <= lastSyncedAt) return;
+
+        lastSyncedAt = st.updatedAt;
+        if (Array.isArray(st.stores) && st.stores.length) stores = st.stores;
+        activeStoreId = st.activeStoreId || activeStoreId;
+        presentingOfferId = st.presentingOfferId || presentingOfferId;
+        shownOfferIds = st.shownOfferIds || [];
+
+        const store = getActiveStore();
+        document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
+        if (store.youtubeId && store.youtubeId !== currentVideoLoaded) {
+          setLiveVideo(store.youtubeId);
+        }
+        renderLive();
+      } catch (e) {}
+    }
 
     function getActiveStore() { return stores.find(s => s.id === activeStoreId) || stores[0]; }
     function findOffer(id) {
@@ -273,7 +307,7 @@
       for (const s of stores) {
         for (const o of s.offers) { (await loadOfferImage(o, true)) ? ok++ : fail++; }
       }
-      renderLive(); renderDirectorList();
+      renderLive(); renderDirectorList(); pushLiveState();
       if (btn) { btn.innerText = '🔄 Atualizar fotos de todas as lojas'; btn.disabled = false; }
       showToast(fail === 0 ? `✅ ${ok} fotos carregadas!` : `⚠️ ${ok} ok, ${fail} sem retorno`);
     }
@@ -285,7 +319,7 @@
       const btn = document.getElementById(`btn-search-${offerId}`);
       btn.innerText = '⏳'; btn.disabled = true;
       const got = await loadOfferImage(f.offer, true);
-      if (got) { renderLive(); renderDirectorList(); showToast('✅ Foto de preview carregada!'); }
+      if (got) { renderLive(); renderDirectorList(); pushLiveState(); showToast('✅ Foto carregada!'); }
       else showToast('⚠️ Verifique /api/cupom ou cole a URL');
       btn.innerText = '🔍 Buscar'; btn.disabled = false;
     }
@@ -293,7 +327,7 @@
     function applyImg(offerId) {
       const f = findOffer(offerId); if (!f) return;
       f.offer.image = document.getElementById(`cp-img-${offerId}`).value.trim();
-      renderLive(); renderDirectorList();
+      renderLive(); renderDirectorList(); pushLiveState();
       showToast(f.offer.image ? '✔ Foto aplicada' : 'Foto removida');
     }
 
@@ -479,7 +513,8 @@
         s.offers.forEach(o => { data.offers[o.id] = { cupomCode: o.cupomCode, title: o.title, oldPrice: o.oldPrice, price: o.price, stock: o.stock, maxStock: o.maxStock, subsidy: o.subsidy, image: o.image }; });
       });
       localStorage.setItem('tokto_switcher_data', JSON.stringify(data));
-      showToast('✅ Salvo no navegador!');
+      pushLiveState();
+      showToast('✅ Salvo e sincronizado!');
       if (closeModal && !document.getElementById('director-modal').classList.contains('hidden')) {
         setTimeout(() => toggleDirectorModal(), 400);
       }
@@ -498,7 +533,7 @@
       renderLive(); renderDirectorList(); saveAllData(false);
       store.offers.forEach(o => loadOfferImage(o, false).then(got => {
         if (got) {
-          renderLive();
+          renderLive(); pushLiveState();
           if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList();
         }
       }));
@@ -511,7 +546,7 @@
       } else {
         if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
         presentingOfferId = offerId;
-        renderLive(); renderDirectorList();
+        renderLive(); renderDirectorList(); pushLiveState();
       }
       setTimeout(() => toggleDirectorModal(), 350);
     }
@@ -521,7 +556,7 @@
       shownOfferIds = [];
       saveAllData(false);
       renderLive(); renderDirectorList();
-      showToast('🔄 Estoques repostos para nova demo!');
+      showToast('🔄 Estoques repostos e sincronizados!');
     }
 
     function spawnReaction(emoji) {
@@ -535,6 +570,7 @@
     let ytPlayer = null, ytReady = false, pendingId = null;
     function currentLiveId() { const a = getActiveStore(); return a ? a.youtubeId : '5fVPqfUqrgo'; }
     function setLiveVideo(id) {
+      currentVideoLoaded = id;
       document.getElementById('yt-offline').classList.add('hidden');
       if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
         ytPlayer.loadVideoById(id);
@@ -553,8 +589,9 @@
     ytTag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(ytTag);
     window.onYouTubeIframeAPIReady = function () {
+      currentVideoLoaded = currentLiveId();
       ytPlayer = new YT.Player('yt-player', {
-        width: '100%', height: '100%', videoId: currentLiveId(),
+        width: '100%', height: '100%', videoId: currentVideoLoaded,
         playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, fs: 0, disablekb: 1, origin: window.location.origin },
         events: {
           onReady: function () {
@@ -614,7 +651,6 @@
       div.className = `chat-msg px-3 py-1.5 rounded-xl text-[11px] text-white ${highlight ? 'bg-amber-500/20 border border-amber-500/40' : 'bg-slate-800/70'}`;
       div.innerHTML = `<span class="font-extrabold ${pickColor(author)}">${escapeHtml(author)}:</span> ${escapeHtml(text)}`;
       chatBox.appendChild(div);
-      // Mantém no máximo 25 mensagens na memória da tela
       while (chatBox.children.length > 25) chatBox.removeChild(chatBox.firstChild);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
@@ -646,6 +682,12 @@
         if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList();
       }
     }));
+
+    // Se for espectador (sem ?diretor=1), sincroniza com o servidor a cada 2 segundos
+    if (!isDirector) {
+      pullLiveState();
+      setInterval(pullLiveState, 2000);
+    }
   </script>
 </body>
 </html>
