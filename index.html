@@ -24,6 +24,8 @@
     .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px); background:#059669; color:#fff; padding:10px 20px; border-radius:12px; font-size:13px; font-weight:700; z-index:200; transition:transform .3s ease; box-shadow:0 10px 25px rgba(0,0,0,.3); }
     .toast.show { transform:translateX(-50%) translateY(0); }
     #chat-box { max-height:104px; overflow-y:auto; scroll-behavior:smooth; }
+    #cupom-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    #cupom-backdrop.open { opacity: 1; pointer-events: auto; }
     #cupom-drawer { transform: translateY(100%); transition: transform 0.3s ease; }
     #cupom-drawer.open { transform: translateY(0); }
     #director-modal { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -102,6 +104,8 @@
       <span class="font-bold text-emerald-700">Duplo QR Code SEFAZ (LC 214)</span>
     </footer>
 
+    <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] z-40"></div>
+
     <div id="cupom-drawer" class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl">
         <div class="min-w-0">
@@ -142,6 +146,10 @@
     const isDirector = new URLSearchParams(window.location.search).get('diretor') === '1';
     if (isDirector) {
       document.getElementById('btn-switcher').classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function svgPh(label) {
@@ -235,6 +243,9 @@
         shownOfferIds = st.shownOfferIds || [];
 
         const store = getActiveStore();
+        if (store && Array.isArray(store.offers) && store.offers.length && !store.offers.some(o => o.id === presentingOfferId)) {
+          presentingOfferId = store.offers[0].id;
+        }
         document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
         if (store.youtubeId && store.youtubeId !== currentVideoLoaded) {
           setLiveVideo(store.youtubeId);
@@ -252,7 +263,7 @@
       return null;
     }
     function formatBRL(v) { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-    function buildCupomUrl(o) { return `${CUPOM_BASE}/${o.cupomCode}`; }
+    function buildCupomUrl(o) { return `${CUPOM_BASE}/${encodeURIComponent(o.cupomCode)}`; }
 
     async function fetchCupom(code) {
       if (!code) return null;
@@ -292,9 +303,11 @@
       const d = await fetchCupom(o.cupomCode);
       if (d && d.thumbnail_url) {
         o.image = d.thumbnail_url;
-        if (d.name) o.title = d.name;
-        if (d.price_store != null) o.oldPrice = parseFloat(d.price_store) || o.oldPrice;
-        if (d.price != null) o.price = parseFloat(d.price) || o.price;
+        if (force) {
+          if (d.name) o.title = d.name;
+          if (d.price_store != null) o.oldPrice = parseFloat(d.price_store) || o.oldPrice;
+          if (d.price != null) o.price = parseFloat(d.price) || o.price;
+        }
         return true;
       }
       return false;
@@ -339,16 +352,19 @@
       const box = document.getElementById('upper-third');
       if (!item) { box.innerHTML = ''; return; }
       const soldOut = item.stock <= 0;
+      const safeTitle = escapeHtml(item.title);
+      const safeSubsidy = escapeHtml(item.subsidy);
+      const safeImg = escapeHtml(item.image || svgPh('sem foto'));
       box.innerHTML = `
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500">
           <div class="flex items-center gap-3">
             <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-              <img src="${item.image || svgPh('sem foto')}" alt="${item.title}" class="w-full h-full object-cover" onerror="imgFail(this)" />
+              <img src="${safeImg}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)" />
               <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span>
             </div>
             <div class="flex-1 min-w-0">
-              <p class="text-[10px] font-extrabold text-orange-600 truncate">${item.subsidy}</p>
-              <h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${item.title}</h3>
+              <p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p>
+              <h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3>
               <div class="flex items-baseline gap-1.5">
                 <span class="text-[11px] text-slate-400 line-through">${formatBRL(item.oldPrice)}</span>
                 <span class="text-base font-black text-emerald-600">${formatBRL(item.price)}</span>
@@ -363,25 +379,29 @@
     function renderOffers() {
       const store = getActiveStore();
       const container = document.getElementById('offers-container');
+      const safeStore = escapeHtml(store.store);
       container.innerHTML = store.offers.map(item => {
         const soldOut = item.stock <= 0;
-        const pct = Math.round((item.stock / item.maxStock) * 100);
+        const pct = item.maxStock > 0 ? Math.max(0, Math.min(100, Math.round((item.stock / item.maxStock) * 100))) : 0;
         const isPresenting = item.id === presentingOfferId;
         const wasShown = shownOfferIds.includes(item.id);
+        const safeTitle = escapeHtml(item.title);
+        const safeSubsidy = escapeHtml(item.subsidy);
+        const safeImg = escapeHtml(item.image || svgPh('sem foto'));
         const statusBadge = isPresenting
           ? '<span class="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> 🔥 NO AR AGORA</span>'
           : (wasShown ? '<span class="inline-flex items-center gap-1 bg-slate-200 text-slate-600 text-[9px] font-extrabold px-2 py-0.5 rounded-full">✓ Já foi ao ar</span>' : '<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">⏳ Na fila</span>');
         return `
           <div class="bg-white rounded-2xl p-3.5 transition shadow-sm border ${isPresenting ? 'border-orange-500 ring-2 ring-orange-500/20' : 'border-slate-200'} ${wasShown && !isPresenting ? 'opacity-70' : ''}">
-            <div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${item.subsidy}</span></div>
+            <div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${safeSubsidy}</span></div>
             <div class="flex gap-3">
               <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                <img src="${item.image || svgPh('sem foto')}" alt="${item.title}" class="w-full h-full object-cover" onerror="imgFail(this)" />
+                <img src="${safeImg}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)" />
                 <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-[11px] font-bold text-emerald-700 truncate">🏪 ${store.store}</p>
-                <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">${item.title}</h3>
+                <p class="text-[11px] font-bold text-emerald-700 truncate">🏪 ${safeStore}</p>
+                <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">${safeTitle}</h3>
                 <div class="flex items-baseline gap-1.5 mt-1">
                   <span class="text-xs text-slate-400 line-through">${formatBRL(item.oldPrice)}</span>
                   <span class="text-lg font-black text-emerald-600">${formatBRL(item.price)}</span>
@@ -412,9 +432,14 @@
       const url = buildCupomUrl(f.offer);
       document.getElementById('cupom-iframe').src = url;
       document.getElementById('cupom-external').href = url;
+      document.getElementById('cupom-backdrop').classList.add('open');
       document.getElementById('cupom-drawer').classList.add('open');
     }
-    function closeCupomDrawer() { document.getElementById('cupom-drawer').classList.remove('open'); document.getElementById('cupom-iframe').src = ''; }
+    function closeCupomDrawer() {
+      document.getElementById('cupom-drawer').classList.remove('open');
+      document.getElementById('cupom-backdrop').classList.remove('open');
+      document.getElementById('cupom-iframe').src = '';
+    }
 
     function toggleDirectorModal() {
       const modal = document.getElementById('director-modal');
@@ -424,27 +449,38 @@
 
     function renderDirectorList() {
       const list = document.getElementById('director-list');
+      const fallbackCam = escapeHtml(svgPh('câmera'));
+      const fallbackPhoto = escapeHtml(svgPh('sem foto'));
       list.innerHTML = stores.map(s => {
-        const thumbUrl = `https://img.youtube.com/vi/${s.youtubeId}/hqdefault.jpg`;
+        const cleanYtId = extractYouTubeId(s.youtubeId);
+        const thumbUrl = escapeHtml(`https://img.youtube.com/vi/${encodeURIComponent(cleanYtId)}/hqdefault.jpg`);
         const isActive = s.id === activeStoreId;
+        const safeStore = escapeHtml(s.store);
+        const safeAddress = escapeHtml(s.address);
+        const safeYt = escapeHtml(s.youtubeId);
         return `
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 ${isActive ? 'ring-2 ring-orange-500' : ''}">
           <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${isActive ? 'border-orange-500' : 'border-slate-700'}">
-            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${s.store}" onerror="this.src='${svgPh('câmera')}'" />
+            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${safeStore}" onerror="this.onerror=null;this.src='${fallbackCam}'" />
             ${isActive ? '<span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> NO AR</span>' : ''}
-            <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">🏪 ${s.store}</span>
+            <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">🏪 ${safeStore}</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <input type="text" id="st-name-${s.id}" value="${s.store}" placeholder="Nome da loja" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
-            <input type="text" id="st-yt-${s.id}" value="${s.youtubeId}" placeholder="ID/URL YouTube" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
+            <input type="text" id="st-name-${s.id}" value="${safeStore}" placeholder="Nome da loja" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
+            <input type="text" id="st-yt-${s.id}" value="${safeYt}" placeholder="ID/URL YouTube" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
           </div>
-          <input type="text" id="st-addr-${s.id}" value="${s.address}" placeholder="Endereço da loja" class="yt-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
+          <input type="text" id="st-addr-${s.id}" value="${safeAddress}" placeholder="Endereço da loja" class="yt-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
           <button onclick="activateStore(${s.id})" class="w-full px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition ${isActive ? 'bg-orange-500 text-white' : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40'}">${isActive ? '🔴 NO AR' : '🎥 Colocar no Ar'}</button>
           <div class="border-t border-slate-800 pt-2 mt-1 space-y-2">
             <p class="text-[10px] font-bold text-slate-400">🎟️ Cupons desta loja:</p>
             ${s.offers.map(o => {
               const isPresenting = o.id === presentingOfferId && isActive;
               const wasShown = shownOfferIds.includes(o.id);
+              const safeTitle = escapeHtml(o.title);
+              const safeCode = escapeHtml(o.cupomCode);
+              const safeSubsidy = escapeHtml(o.subsidy);
+              const safeImgRaw = escapeHtml(o.image || '');
+              const safeImgSrc = escapeHtml(o.image || fallbackPhoto);
               return `
               <div class="bg-slate-900 rounded-lg p-2 border ${isPresenting ? 'border-orange-500' : 'border-slate-800'}">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -453,19 +489,19 @@
                 </div>
                 <div class="flex items-center gap-1.5 mb-1.5">
                   <span class="text-[9px] text-slate-500 shrink-0">/c/</span>
-                  <input type="text" id="cp-code-${o.id}" value="${o.cupomCode}" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="text" id="cp-code-${o.id}" value="${safeCode}" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <button id="btn-search-${o.id}" onclick="searchCupom(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">🔍 Buscar</button>
                 </div>
                 <div class="w-full h-20 rounded mb-1.5 overflow-hidden bg-slate-800">
-                  <img src="${o.image || svgPh('sem foto')}" class="w-full h-full object-cover" alt="${o.title}" onerror="imgFail(this)" />
+                  <img src="${safeImgSrc}" class="w-full h-full object-cover" alt="${safeTitle}" onerror="imgFail(this)" />
                 </div>
                 <div class="flex items-center gap-1.5 mb-1.5">
-                  <input type="text" id="cp-img-${o.id}" value="${o.image}" placeholder="Cole a URL da foto..." class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600" />
+                  <input type="text" id="cp-img-${o.id}" value="${safeImgRaw}" placeholder="Cole a URL da foto..." class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600" />
                   <button onclick="applyImg(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-500">✔</button>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
-                  <input type="text" id="cp-title-${o.id}" value="${o.title}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="text" id="cp-subsidy-${o.id}" value="${o.subsidy}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="text" id="cp-title-${o.id}" value="${safeTitle}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                  <input type="text" id="cp-subsidy-${o.id}" value="${safeSubsidy}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="number" id="cp-old-${o.id}" value="${o.oldPrice}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="number" id="cp-new-${o.id}" value="${o.price}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                   <input type="number" id="cp-stock-${o.id}" value="${o.stock}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
@@ -501,7 +537,8 @@
         o.stock = num(`cp-stock-${o.id}`, o.stock);
         o.maxStock = num(`cp-max-${o.id}`, o.maxStock);
         o.subsidy = val(`cp-subsidy-${o.id}`, o.subsidy);
-        o.image = val(`cp-img-${o.id}`, o.image);
+        const imgEl = document.getElementById(`cp-img-${o.id}`);
+        if (imgEl) o.image = imgEl.value.trim();
       });
     }
 
@@ -568,15 +605,16 @@
     }
 
     let ytPlayer = null, ytReady = false, pendingId = null;
-    function currentLiveId() { const a = getActiveStore(); return a ? a.youtubeId : '5fVPqfUqrgo'; }
+    function currentLiveId() { const a = getActiveStore(); return a ? extractYouTubeId(a.youtubeId) : '5fVPqfUqrgo'; }
     function setLiveVideo(id) {
-      currentVideoLoaded = id;
+      const cleanId = extractYouTubeId(id);
+      currentVideoLoaded = cleanId;
       document.getElementById('yt-offline').classList.add('hidden');
       if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
-        ytPlayer.loadVideoById(id);
+        ytPlayer.loadVideoById(cleanId);
         if (isMuted) ytPlayer.mute(); else ytPlayer.unMute();
       } else {
-        pendingId = id;
+        pendingId = cleanId;
       }
     }
     function toggleMute() {
@@ -635,10 +673,6 @@
     const chatNameInput = document.getElementById('chat-name');
     const chatInput = document.getElementById('chat-input');
     let demoIdx = 0;
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
 
     function pickColor(name) {
       let hash = 0;
