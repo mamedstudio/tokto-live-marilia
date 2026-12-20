@@ -1,727 +1,2149 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Liquida Centro Marília • ACIM + Tokto Live</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
+
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-    body { font-family: 'Inter', sans-serif; background-color: #060b14; color: #0f172a; -webkit-tap-highlight-color: transparent; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes pulse-live { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.45;transform:scale(1.2);} }
-    .dot-live { animation: pulse-live 1.3s infinite; }
-    @keyframes float-up { 0%{transform:translateY(0) scale(.85);opacity:1;} 100%{transform:translateY(-110px) scale(1.3);opacity:0;} }
-    .reaction-bubble { position:absolute; right:18px; bottom:150px; animation:float-up 1.5s ease-out forwards; pointer-events:none; z-index:25; }
-    @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .chat-msg { animation: chat-in 0.25s ease-out; }
+    @import url(
+      'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap'
+    );
 
-    #yt-player { position:absolute; left:0; right:0; top:-58px; height:calc(100% + 116px); z-index:0; }
-    #yt-player iframe { width:100% !important; height:100% !important; display:block; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #060b14;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    .yt-input:focus { outline:none; box-shadow:0 0 0 2px rgba(245,158,11,.5); }
-    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px); background:#059669; color:#fff; padding:10px 20px; border-radius:12px; font-size:13px; font-weight:700; z-index:200; transition:transform .3s ease; box-shadow:0 10px 25px rgba(0,0,0,.3); }
-    .toast.show { transform:translateX(-50%) translateY(0); }
-    #chat-box { max-height:104px; overflow-y:auto; scroll-behavior:smooth; }
-    #cupom-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-    #cupom-backdrop.open { opacity: 1; pointer-events: auto; }
-    #cupom-drawer { transform: translateY(100%); transition: transform 0.3s ease; }
-    #cupom-drawer.open { transform: translateY(0); }
-    #director-modal { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-    #director-modal.open { opacity: 1; pointer-events: auto; }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulse-live {
+      0%, 100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .65;
+      }
+    }
+
+    .dot-live {
+      animation: pulse-live 1.6s ease-in-out infinite;
+    }
+
+    .reaction-bubble {
+      position: absolute;
+      right: 18px;
+      bottom: 150px;
+      pointer-events: none;
+      z-index: 25;
+      opacity: .9;
+    }
+
+    @keyframes chat-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .chat-msg {
+      animation: chat-in .25s ease-out;
+    }
+
+    #yt-player {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    #yt-player iframe {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .yt-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, .5);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      z-index: 200;
+      padding: 10px 20px;
+      border-radius: 12px;
+      color: #fff;
+      background: #059669;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translate(-50%, 100px);
+      transition: transform .3s ease, opacity .3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #chat-box {
+      max-height: 104px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+
+    #cupom-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+
+    #cupom-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #cupom-drawer {
+      transform: translateY(100%);
+      transition: transform .3s ease;
+    }
+
+    #cupom-drawer.open {
+      transform: translateY(0);
+    }
+
+    #director-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    #director-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
   </style>
 </head>
-<body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
 
+<body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
   <div class="w-full max-w-[430px] bg-slate-50 min-h-screen sm:min-h-[860px] sm:rounded-[34px] flex flex-col shadow-2xl border border-slate-800 relative overflow-hidden">
 
     <header class="px-3.5 py-2.5 bg-[#0b131e] text-white flex items-center justify-between border-b border-slate-800/80 z-20 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-white text-base shrink-0 shadow">T</div>
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-white text-base shrink-0 shadow">
+          T
+        </div>
+
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> AO VIVO
+              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
+              AO VIVO
             </span>
-            <h1 class="text-[13px] font-extrabold text-white truncate">Liquida Centro Marília</h1>
+
+            <h1 class="text-[13px] font-extrabold text-white truncate">
+              Liquida Centro Marília
+            </h1>
           </div>
-          <p class="text-[11px] text-slate-300 truncate mt-0.5">ACIM + Tokto • <span class="text-emerald-400 font-bold" id="viewer-count">541</span> assistindo em Marília</p>
+
+          <p class="text-[11px] text-slate-300 truncate mt-0.5">
+            ACIM + Tokto •
+            <span class="text-emerald-400 font-bold" id="viewer-count">
+              modo demonstração
+            </span>
+          </p>
         </div>
       </div>
-      <button id="btn-switcher" onclick="toggleDirectorModal()" class="hidden shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
-        <span>🎛️</span> Switcher
+
+      <button
+        id="btn-switcher"
+        onclick="toggleDirectorModal()"
+        class="hidden shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
+        🎛️ Switcher
       </button>
     </header>
+    <section
+      id="video-stage"
+      class="relative w-full h-[330px] bg-slate-900 overflow-hidden shrink-0">
 
-    <section class="relative w-full h-[330px] bg-slate-900 overflow-hidden shrink-0" id="video-stage">
       <div id="yt-player"></div>
-      <div id="yt-offline" class="hidden absolute inset-0 z-[4] bg-slate-900 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+
+      <div
+        id="yt-offline"
+        class="hidden absolute inset-0 z-[4] bg-slate-900 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
         <span class="text-2xl mb-1">📡</span>
-        <p class="text-xs font-bold text-slate-300">Conectando câmera da loja...</p>
-        <p class="text-[10px] text-slate-500 mt-0.5">Os cupons abaixo continuam disponíveis</p>
+        <p class="text-xs font-bold text-slate-300">
+          Conectando câmera da loja...
+        </p>
+        <p class="text-[10px] text-slate-500 mt-0.5">
+          Os cupons abaixo continuam disponíveis
+        </p>
       </div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/90 z-[5]"></div>
-      <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
-        <div class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10 max-w-[82%]">
+
+      <div
+        class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/90 z-[5]">
+      </div>
+
+      <div
+        class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
+
+        <div
+          class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10 max-w-[82%]">
           <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="live-store-pill" class="truncate">ArmaZén 677 • Rua Coronel Galdino de Almeida, 677</span>
+
+          <span id="live-store-pill" class="truncate">
+            ArmaZén 677 • Rua Coronel Galdino de Almeida, 677
+          </span>
         </div>
-        <button onclick="toggleMute()" id="mute-btn" class="w-9 h-9 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow shrink-0">🔇</button>
+
+        <button
+          onclick="toggleMute()"
+          id="mute-btn"
+          aria-label="Ativar ou desativar o som"
+          class="w-9 h-9 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow shrink-0">
+          🔇
+        </button>
       </div>
-      <div class="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-10">
-        <button onclick="spawnReaction('🔥')" class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">🔥</button>
-        <button onclick="spawnReaction('❤️')" class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">❤️</button>
+
+      <div
+        class="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-10">
+
+        <button
+          onclick="spawnReaction('🔥')"
+          aria-label="Enviar reação de fogo"
+          class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">
+          🔥
+        </button>
+
+        <button
+          onclick="spawnReaction('❤️')"
+          aria-label="Enviar reação de coração"
+          class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">
+          ❤️
+        </button>
       </div>
-      <div class="absolute bottom-3 left-3 right-3 z-10" id="upper-third"></div>
+
+      <div
+        id="upper-third"
+        class="absolute bottom-3 left-3 right-3 z-10">
+      </div>
     </section>
 
-    <div class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
-      <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">💬 Comentários ao vivo</p>
-      <div id="chat-box" class="space-y-1.5 no-scrollbar mb-2">
-        <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white"><span class="font-extrabold text-sky-400">Beatriz A.:</span> Corre que tá acabando o estoque!</div>
-        <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white"><span class="font-extrabold text-amber-400">Rafael T.:</span> Muito melhor que pagar frete de 20 reais!</div>
-        <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white"><span class="font-extrabold text-emerald-400">Patrícia L.:</span> Já peguei o cupom vizinho pro café!</div>
+    <section
+      class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
+
+      <p
+        class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+        💬 Comentários da demonstração
+      </p>
+
+      <div
+        id="chat-box"
+        class="space-y-1.5 no-scrollbar mb-2">
+
+        <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white">
+          <span class="font-extrabold text-sky-400">
+            Beatriz A.:
+          </span>
+          Corre que está acabando o estoque!
+        </div>
+
+        <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white">
+          <span class="font-extrabold text-amber-400">
+            Rafael T.:
+          </span>
+          Muito melhor que pagar frete de vinte reais!
+        </div>
+
+        <div class="bg-slate-800/70 px-3 py-1.5 rounded-xl text-[11px] text-white">
+          <span class="font-extrabold text-emerald-400">
+            Patrícia L.:
+          </span>
+          Já peguei o cupom vizinho para o café!
+        </div>
       </div>
-      <form id="chat-form" onsubmit="sendChatMessage(event)" class="flex items-center gap-1.5">
-        <input id="chat-name" type="text" maxlength="20" placeholder="Seu nome" class="w-24 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
-        <input id="chat-input" type="text" maxlength="140" placeholder="Escreva um comentário..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" required />
-        <button type="submit" class="shrink-0 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-[11px] px-3 py-1.5 rounded-xl transition">Enviar</button>
+
+      <form
+        id="chat-form"
+        onsubmit="sendChatMessage(event)"
+        class="flex items-center gap-1.5">
+
+        <input
+          id="chat-name"
+          type="text"
+          maxlength="20"
+          placeholder="Seu nome"
+          class="w-24 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+        />
+
+        <input
+          id="chat-input"
+          type="text"
+          maxlength="140"
+          placeholder="Escreva um comentário..."
+          required
+          class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+        />
+
+        <button
+          type="submit"
+          class="shrink-0 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-[11px] px-3 py-1.5 rounded-xl transition">
+          Enviar
+        </button>
       </form>
-    </div>
+    </section>
+    <section
+      class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
 
-    <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
       <div>
-        <h2 class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1">🎟️ Cupons da Live • Retirada Hoje</h2>
-        <p class="text-[11px] text-slate-500 mt-0.5">Subsídio Fundo Coletivo ACIM/Tokto • Limite <strong class="text-slate-700">1 un./CPF</strong></p>
-      </div>
-      <div id="countdown-timer" class="bg-orange-50 border border-orange-200 text-orange-600 font-mono font-extrabold text-xs px-2.5 py-1.5 rounded-lg">07:10</div>
-    </div>
-    <main class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-100/80 no-scrollbar pb-20" id="offers-container"></main>
+        <h2 class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1">
+          🎟️ Cupons da live · Retirada hoje
+        </h2>
 
-    <footer class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
-      <span>🔒 Pix Escrow • Repasse 48h</span>
-      <span class="font-bold text-emerald-700">Duplo QR Code SEFAZ (LC 214)</span>
+        <p class="text-[11px] text-slate-500 mt-0.5">
+          Subsídio Fundo Coletivo ACIM/Tokto · Limite
+          <strong class="text-slate-700">1 unidade por CPF</strong>
+        </p>
+      </div>
+
+      <div
+        id="countdown-timer"
+        class="bg-orange-50 border border-orange-200 text-orange-600 font-mono font-extrabold text-xs px-2.5 py-1.5 rounded-lg">
+        07:10
+      </div>
+    </section>
+
+    <main
+      id="offers-container"
+      class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-100/80 no-scrollbar pb-20">
+    </main>
+
+    <footer
+      class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+
+      <span>
+        🔒 Pix Escrow · Repasse em 48 horas
+      </span>
+
+      <span class="font-bold text-emerald-700">
+        Duplo QR Code SEFAZ
+      </span>
     </footer>
+    <div
+      id="cupom-backdrop"
+      onclick="closeCupomDrawer()"
+      class="fixed inset-0 bg-black/60 backdrop-blur-[1px] z-40">
+    </div>
 
-    <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] z-40"></div>
+    <section
+      id="cupom-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cupom-title"
+      class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
 
-    <div id="cupom-drawer" class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl">
+      <header
+        class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl">
+
         <div class="min-w-0">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Cupom Tokto Live</span>
-          <h3 id="cupom-title" class="text-base font-extrabold text-slate-900 mt-1 truncate">Produto</h3>
-          <p id="cupom-store" class="text-xs text-slate-500 truncate">Loja</p>
+          <span
+            class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+            Cupom Tokto Live
+          </span>
+
+          <h3
+            id="cupom-title"
+            class="text-base font-extrabold text-slate-900 mt-1 truncate">
+            Produto
+          </h3>
+
+          <p
+            id="cupom-store"
+            class="text-xs text-slate-500 truncate">
+            Loja
+          </p>
         </div>
-        <button onclick="closeCupomDrawer()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold flex items-center justify-center shrink-0">✕</button>
-      </div>
+
+        <button
+          type="button"
+          onclick="closeCupomDrawer()"
+          aria-label="Fechar cupom"
+          class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold flex items-center justify-center shrink-0">
+          ✕
+        </button>
+      </header>
+
       <div class="flex-1 overflow-y-auto p-4">
-        <iframe id="cupom-iframe" src="" class="w-full h-[60vh] border border-slate-200 rounded-xl" allow="payment"></iframe>
-        <a id="cupom-external" href="#" target="_blank" rel="noopener" class="block text-center mt-2 text-[11px] font-bold text-indigo-600 underline">Não carregou? Abrir cupom em nova aba ↗</a>
-      </div>
-    </div>
+        <iframe
+          id="cupom-iframe"
+          title="Página do cupom"
+          src=""
+          class="w-full h-[60vh] border border-slate-200 rounded-xl"
+          allow="payment">
+        </iframe>
 
-    <div id="director-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
-      <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-amber-400">🎛️ Switcher • Controle da Live</h3>
-          <button onclick="toggleDirectorModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+        <a
+          id="cupom-external"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block text-center mt-2 text-[11px] font-bold text-indigo-600 underline">
+          Não carregou? Abrir cupom em nova aba ↗
+        </a>
+      </div>
+    </section>
+
+    <section
+      id="director-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="director-title"
+      class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+
+      <div
+        class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+
+        <header class="flex items-center justify-between">
+          <h3
+            id="director-title"
+            class="text-sm font-extrabold text-amber-400">
+            🎛️ Switcher · Controle da live
+          </h3>
+
+          <button
+            type="button"
+            onclick="toggleDirectorModal()"
+            aria-label="Fechar painel do diretor"
+            class="text-slate-400 hover:text-white font-bold">
+            ✕
+          </button>
+        </header>
+
+        <button
+          type="button"
+          onclick="refreshAllImages()"
+          id="btn-refresh"
+          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white shadow transition">
+          🔄 Atualizar fotos de todas as lojas
+        </button>
+
+        <div
+          id="director-list"
+          class="space-y-4">
         </div>
-        <button onclick="refreshAllImages()" id="btn-refresh" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white shadow transition">🔄 Atualizar fotos de todas as lojas</button>
-        <div id="director-list" class="space-y-4"></div>
-        <button onclick="saveAllData()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">💾 Salvar e Sincronizar Celulares</button>
-        <button onclick="resetStocks()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">🔄 Repor Estoques para Nova Demo</button>
+
+        <button
+          type="button"
+          onclick="saveAllData()"
+          class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">
+          💾 Salvar e sincronizar celulares
+        </button>
+
+        <button
+          type="button"
+          onclick="resetStocks()"
+          class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">
+          🔄 Repor estoques para nova demonstração
+        </button>
       </div>
+    </section>
+
+    <div
+      id="toast"
+      class="toast"
+      role="status"
+      aria-live="polite">
+      ✅ Salvo!
     </div>
-
-    <div id="toast" class="toast">✅ Salvo!</div>
   </div>
-
   <script>
-    const CUPOM_BASE = "https://cupomclic.tokto.com.br/c";
-    const OWN_FN = "/api/cupom?code=";
-    const DIRECT_API = "https://api.cupomclic.tokto.com.br/c/";
-    const LIVE_STATE_API = "/api/live-state";
+    const CUPOM_BASE =
+      'https://cupomclic.tokto.com.br/c';
 
-    const isDirector = new URLSearchParams(window.location.search).get('diretor') === '1';
+    const OWN_FN = '/api/cupom?code=';
+    const DIRECT_API =
+      'https://api.cupomclic.tokto.com.br/c/';
+
+    const LIVE_STATE_API = '/api/live-state';
+
+    const isDirector =
+      new URLSearchParams(location.search).get('diretor') === '1';
+
     if (isDirector) {
-      document.getElementById('btn-switcher').classList.remove('hidden');
+      document
+        .getElementById('btn-switcher')
+        .classList.remove('hidden');
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function svgPh(label) {
-      return "data:image/svg+xml," + encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1e293b"/><text x="100" y="95" font-family="Arial" font-size="15" fill="#64748b" text-anchor="middle">Tokto Live</text><text x="100" y="118" font-family="Arial" font-size="11" fill="#475569" text-anchor="middle">${label}</text></svg>`
+    function escapeHtml(value) {
+      return String(value ?? '').replace(
+        /[&<>"']/g,
+        char => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[char])
       );
+    }
+
+    function svgPh(label = 'sem foto') {
+      return 'data:image/svg+xml,' + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="200" height="200">
+          <rect width="200" height="200"
+                fill="#1e293b"/>
+          <text x="100" y="95"
+                font-family="Arial"
+                font-size="15"
+                fill="#64748b"
+                text-anchor="middle">
+            Tokto Live
+          </text>
+          <text x="100" y="118"
+                font-family="Arial"
+                font-size="11"
+                fill="#475569"
+                text-anchor="middle">
+            ${escapeHtml(label)}
+          </text>
+        </svg>
+      `);
     }
 
     const initialStores = [
       {
-        id: 1, store: "ArmaZén 677",
-        address: "Rua Coronel Galdino de Almeida, 677 • Marília/SP",
-        youtubeId: "5fVPqfUqrgo",
+        id: 1,
+        store: 'ArmaZén 677',
+        address: 'Rua Coronel Galdino de Almeida, 677 • Marília/SP',
+        youtubeId: '5fVPqfUqrgo',
         offers: [
-          { id: 101, title: "Churrasqueira Bafinho", oldPrice: 125, price: 60, subsidy: "52% OFF", stock: 3, maxStock: 10, image: "", cupomCode: "ut0t" },
-          { id: 102, title: "2 Espetos Alumínio 60cm", oldPrice: 60, price: 32, subsidy: "47% OFF", stock: 6, maxStock: 10, image: "", cupomCode: "w0bf" },
-          { id: 103, title: "Kit De Alicates 3 Peças", oldPrice: 80, price: 30, subsidy: "62% OFF", stock: 8, maxStock: 12, image: "", cupomCode: "nvc5" }
+          {
+            id: 101,
+            title: 'Churrasqueira Bafinho',
+            oldPrice: 125,
+            price: 60,
+            subsidy: '52% OFF',
+            stock: 3,
+            maxStock: 10,
+            image: '',
+            cupomCode: 'ut0t'
+          },
+          {
+            id: 102,
+            title: '2 Espetos Alumínio 60cm',
+            oldPrice: 60,
+            price: 32,
+            subsidy: '47% OFF',
+            stock: 6,
+            maxStock: 10,
+            image: '',
+            cupomCode: 'w0bf'
+          },
+          {
+            id: 103,
+            title: 'Kit de Alicates · 3 peças',
+            oldPrice: 80,
+            price: 30,
+            subsidy: '62% OFF',
+            stock: 8,
+            maxStock: 12,
+            image: '',
+            cupomCode: 'nvc5'
+          }
         ]
       },
+
       {
-        id: 2, store: "Boutique Bella Rua",
-        address: "Rua São Luiz, 412 • Marília/SP",
-        youtubeId: "5fVPqfUqrgo",
+        id: 2,
+        store: 'Boutique Bella Rua',
+        address: 'Rua São Luiz, 412 • Marília/SP',
+        youtubeId: '5fVPqfUqrgo',
         offers: [
-          { id: 201, title: "Blazer Alfaiataria Linho", oldPrice: 120, price: 60, subsidy: "50% OFF", stock: 3, maxStock: 10, image: "", cupomCode: "blazer01" }
+          {
+            id: 201,
+            title: 'Blazer Alfaiataria Linho',
+            oldPrice: 120,
+            price: 60,
+            subsidy: '50% OFF',
+            stock: 3,
+            maxStock: 10,
+            image: '',
+            cupomCode: 'blazer01'
+          }
         ]
       },
+
       {
-        id: 3, store: "Farmácia Magistral",
-        address: "Av. Sampaio Vidal, 290 • Marília/SP",
-        youtubeId: "5fVPqfUqrgo",
+        id: 3,
+        store: 'Farmácia Magistral',
+        address: 'Av. Sampaio Vidal, 290 • Marília/SP',
+        youtubeId: '5fVPqfUqrgo',
         offers: [
-          { id: 301, title: "Kit Colágeno Verisol", oldPrice: 110, price: 55, subsidy: "50% OFF", stock: 5, maxStock: 10, image: "", cupomCode: "colageno01" }
+          {
+            id: 301,
+            title: 'Kit Colágeno Verisol',
+            oldPrice: 110,
+            price: 55,
+            subsidy: '50% OFF',
+            stock: 5,
+            maxStock: 10,
+            image: '',
+            cupomCode: 'colageno01'
+          }
         ]
       }
     ];
 
-    let stores = JSON.parse(JSON.stringify(initialStores));
-    let activeStoreId = 1, presentingOfferId = 101, shownOfferIds = [], isMuted = true;
-    let lastSyncedAt = 0, currentVideoLoaded = null;
-
+    let stores = structuredClone(initialStores);
+    let activeStoreId = 1;
+    let presentingOfferId = 101;
+    let shownOfferIds = [];
+    let isMuted = true;
+    let lastSyncedAt = 0;
+    let currentVideoLoaded = null;
     function loadDataFromStorage() {
       try {
-        const d = JSON.parse(localStorage.getItem('tokto_switcher_data') || 'null');
-        if (!d) return;
-        stores.forEach(s => {
-          if (d.stores && d.stores[s.id]) {
-            s.store = d.stores[s.id].store;
-            s.address = d.stores[s.id].address;
-            s.youtubeId = d.stores[s.id].youtubeId;
+        const saved = JSON.parse(
+          localStorage.getItem('tokto_switcher_data') || 'null'
+        );
+
+        if (!saved) return;
+
+        stores.forEach((store) => {
+          const savedStore = saved.stores?.[store.id];
+
+          if (savedStore) {
+            store.store = savedStore.store || store.store;
+            store.address = savedStore.address || store.address;
+            store.youtubeId = savedStore.youtubeId || store.youtubeId;
           }
-          s.offers.forEach(o => {
-            if (d.offers && d.offers[o.id]) {
-              const e = d.offers[o.id];
-              o.cupomCode = e.cupomCode || o.cupomCode;
-              o.title = e.title; o.oldPrice = e.oldPrice; o.price = e.price;
-              o.stock = e.stock; o.maxStock = e.maxStock; o.subsidy = e.subsidy;
-              o.image = e.image || "";
-            }
+
+          store.offers.forEach((offer) => {
+            const savedOffer = saved.offers?.[offer.id];
+
+            if (!savedOffer) return;
+
+            offer.cupomCode = savedOffer.cupomCode || offer.cupomCode;
+            offer.title = savedOffer.title || offer.title;
+            offer.oldPrice = savedOffer.oldPrice ?? offer.oldPrice;
+            offer.price = savedOffer.price ?? offer.price;
+            offer.stock = savedOffer.stock ?? offer.stock;
+            offer.maxStock = savedOffer.maxStock ?? offer.maxStock;
+            offer.subsidy = savedOffer.subsidy || offer.subsidy;
+            offer.image = savedOffer.image || '';
           });
         });
-      } catch (e) {}
+      } catch (error) {
+        console.warn('Não foi possível carregar os dados locais.', error);
+      }
     }
-    if (isDirector) loadDataFromStorage();
 
-    // === SINCRONIZAÇÃO DIRETOR -> CELULARES DO PÚBLICO ===
+    if (isDirector) {
+      loadDataFromStorage();
+    }
+
     async function pushLiveState() {
       if (!isDirector) return;
+
       try {
         await fetch(LIVE_STATE_API, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ activeStoreId, presentingOfferId, shownOfferIds, stores })
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            activeStoreId,
+            presentingOfferId,
+            shownOfferIds,
+            stores
+          })
         });
-      } catch (e) {}
+      } catch (error) {
+        console.warn('Sincronização indisponível.', error);
+      }
     }
 
     async function pullLiveState() {
       if (isDirector) return;
-      try {
-        const r = await fetch(LIVE_STATE_API + '?t=' + Date.now());
-        if (!r.ok) return;
-        const data = await r.json();
-        const st = data && data.state;
-        if (!st || !st.updatedAt || st.updatedAt <= lastSyncedAt) return;
 
-        lastSyncedAt = st.updatedAt;
-        if (Array.isArray(st.stores) && st.stores.length) stores = st.stores;
-        activeStoreId = st.activeStoreId || activeStoreId;
-        presentingOfferId = st.presentingOfferId || presentingOfferId;
-        shownOfferIds = st.shownOfferIds || [];
+      try {
+        const response = await fetch(
+          `${LIVE_STATE_API}?t=${Date.now()}`
+        );
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const state = data?.state;
+
+        if (
+          !state ||
+          !state.updatedAt ||
+          state.updatedAt <= lastSyncedAt
+        ) {
+          return;
+        }
+
+        lastSyncedAt = state.updatedAt;
+
+        if (Array.isArray(state.stores) && state.stores.length) {
+          stores = state.stores;
+        }
+
+        activeStoreId = state.activeStoreId || activeStoreId;
+        presentingOfferId =
+          state.presentingOfferId || presentingOfferId;
+
+        shownOfferIds = Array.isArray(state.shownOfferIds)
+          ? state.shownOfferIds
+          : [];
 
         const store = getActiveStore();
-        if (store && Array.isArray(store.offers) && store.offers.length && !store.offers.some(o => o.id === presentingOfferId)) {
+
+        if (!store) return;
+
+        const offerExists = store.offers.some(
+          offer => offer.id === presentingOfferId
+        );
+
+        if (!offerExists && store.offers.length) {
           presentingOfferId = store.offers[0].id;
         }
-        document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
-        if (store.youtubeId && store.youtubeId !== currentVideoLoaded) {
-          setLiveVideo(store.youtubeId);
-        }
+
+        updateStorePill(store);
+        setLiveVideo(store.youtubeId);
         renderLive();
-      } catch (e) {}
+      } catch (error) {
+        console.warn('Não foi possível sincronizar a live.', error);
+      }
     }
 
-    function getActiveStore() { return stores.find(s => s.id === activeStoreId) || stores[0]; }
-    function findOffer(id) {
-      for (const s of stores) {
-        const o = s.offers.find(x => x.id === id);
-        if (o) return { offer: o, store: s };
+    function getActiveStore() {
+      return (
+        stores.find(store => store.id === activeStoreId) ||
+        stores[0]
+      );
+    }
+
+    function findOffer(offerId) {
+      for (const store of stores) {
+        const offer = store.offers.find(
+          item => item.id === offerId
+        );
+
+        if (offer) {
+          return { offer, store };
+        }
       }
+
       return null;
     }
-    function formatBRL(v) { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-    function buildCupomUrl(o) { return `${CUPOM_BASE}/${encodeURIComponent(o.cupomCode)}`; }
+
+    function formatBRL(value) {
+      return Number(value || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function buildCupomUrl(offer) {
+      return `${CUPOM_BASE}/${encodeURIComponent(
+        offer.cupomCode
+      )}`;
+    }
+
+    function updateStorePill(store) {
+      const pill = document.getElementById('live-store-pill');
+
+      if (!pill || !store) return;
+
+      const shortAddress = store.address
+        .split('•')[0]
+        .trim();
+
+      pill.textContent = `${store.store} • ${shortAddress}`;
+    }
 
     async function fetchCupom(code) {
       if (!code) return null;
-      const urls = [OWN_FN + encodeURIComponent(code), DIRECT_API + encodeURIComponent(code)];
-      for (const u of urls) {
+
+      const urls = [
+        OWN_FN + encodeURIComponent(code),
+        DIRECT_API + encodeURIComponent(code)
+      ];
+
+      for (const url of urls) {
         try {
-          const r = await fetch(u);
-          if (!r.ok) continue;
-          const ct = (r.headers.get('content-type') || '').toLowerCase();
-          if (ct.includes('application/json')) {
-            const d = await r.json();
-            const thumb = d.thumbnail_url || d.image || d.photo || d.og_image || (d.data && (d.data.thumbnail_url || d.data.image));
-            if (thumb || d.name || d.title) {
+          const response = await fetch(url);
+
+          if (!response.ok) continue;
+
+          const contentType =
+            response.headers.get('content-type') || '';
+
+          if (contentType.includes('application/json')) {
+            const data = await response.json();
+            const source = data.data || data;
+
+            const image =
+              source.thumbnail_url ||
+              source.image ||
+              source.photo ||
+              source.og_image ||
+              '';
+
+            if (image || source.name || source.title) {
               return {
-                thumbnail_url: thumb || "",
-                name: d.name || d.title || (d.data && d.data.name),
-                price_store: d.price_store ?? (d.data && d.data.price_store),
-                price: d.price ?? (d.data && d.data.price)
+                thumbnail_url: image,
+                name: source.name || source.title || '',
+                price_store: source.price_store,
+                price: source.price
               };
             }
           } else {
-            const html = await r.text();
-            const imgMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
-              || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-            const titleMatch = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
-            if (imgMatch && imgMatch[1]) {
-              return { thumbnail_url: imgMatch[1], name: titleMatch ? titleMatch[1] : null };
+            const html = await response.text();
+
+            const imageMatch =
+              html.match(
+                /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i
+              ) ||
+              html.match(
+                /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i
+              );
+
+            const titleMatch = html.match(
+              /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i
+            );
+
+            if (imageMatch?.[1]) {
+              return {
+                thumbnail_url: imageMatch[1],
+                name: titleMatch?.[1] || ''
+              };
             }
           }
-        } catch (e) {}
+        } catch (error) {
+          console.warn('Falha ao consultar cupom.', error);
+        }
       }
+
       return null;
     }
 
-    async function loadOfferImage(o, force) {
-      if (!force && o.image) return true;
-      const d = await fetchCupom(o.cupomCode);
-      if (d && d.thumbnail_url) {
-        o.image = d.thumbnail_url;
-        if (force) {
-          if (d.name) o.title = d.name;
-          if (d.price_store != null) o.oldPrice = parseFloat(d.price_store) || o.oldPrice;
-          if (d.price != null) o.price = parseFloat(d.price) || o.price;
+    async function loadOfferImage(offer, force = false) {
+      if (!force && offer.image) return true;
+
+      const data = await fetchCupom(offer.cupomCode);
+
+      if (!data?.thumbnail_url) return false;
+
+      offer.image = data.thumbnail_url;
+
+      if (force) {
+        if (data.name) {
+          offer.title = data.name;
         }
-        return true;
+
+        if (data.price_store != null) {
+          offer.oldPrice =
+            parseFloat(data.price_store) || offer.oldPrice;
+        }
+
+        if (data.price != null) {
+          offer.price =
+            parseFloat(data.price) || offer.price;
+        }
       }
-      return false;
+
+      return true;
     }
 
-    async function refreshAllImages() {
-      const btn = document.getElementById('btn-refresh');
-      if (btn) { btn.innerText = '⏳ Buscando...'; btn.disabled = true; }
-      let ok = 0, fail = 0;
-      for (const s of stores) {
-        for (const o of s.offers) { (await loadOfferImage(o, true)) ? ok++ : fail++; }
-      }
-      renderLive(); renderDirectorList(); pushLiveState();
-      if (btn) { btn.innerText = '🔄 Atualizar fotos de todas as lojas'; btn.disabled = false; }
-      showToast(fail === 0 ? `✅ ${ok} fotos carregadas!` : `⚠️ ${ok} ok, ${fail} sem retorno`);
+    function imgFail(image) {
+      image.onerror = null;
+      image.src = svgPh('sem foto');
     }
 
-    async function searchCupom(offerId) {
-      const f = findOffer(offerId); if (!f) return;
-      const codeInput = document.getElementById(`cp-code-${offerId}`);
-      if (codeInput && codeInput.value.trim()) f.offer.cupomCode = codeInput.value.trim();
-      const btn = document.getElementById(`btn-search-${offerId}`);
-      btn.innerText = '⏳'; btn.disabled = true;
-      const got = await loadOfferImage(f.offer, true);
-      if (got) { renderLive(); renderDirectorList(); pushLiveState(); showToast('✅ Foto carregada!'); }
-      else showToast('⚠️ Verifique /api/cupom ou cole a URL');
-      btn.innerText = '🔍 Buscar'; btn.disabled = false;
+    function num(id, fallback) {
+      const element = document.getElementById(id);
+      const value = element ? parseFloat(element.value) : NaN;
+
+      return Number.isFinite(value) ? value : fallback;
     }
 
-    function applyImg(offerId) {
-      const f = findOffer(offerId); if (!f) return;
-      f.offer.image = document.getElementById(`cp-img-${offerId}`).value.trim();
-      renderLive(); renderDirectorList(); pushLiveState();
-      showToast(f.offer.image ? '✔ Foto aplicada' : 'Foto removida');
+    function val(id, fallback) {
+      const element = document.getElementById(id);
+      const value = element?.value?.trim();
+
+      return value || fallback;
     }
-
-    function imgFail(el) { el.onerror = null; el.src = svgPh("sem foto"); }
-
     function renderUpperThird() {
       const store = getActiveStore();
-      const item = store.offers.find(o => o.id === presentingOfferId) || store.offers[0];
       const box = document.getElementById('upper-third');
-      if (!item) { box.innerHTML = ''; return; }
-      const soldOut = item.stock <= 0;
-      const safeTitle = escapeHtml(item.title);
-      const safeSubsidy = escapeHtml(item.subsidy);
-      const safeImg = escapeHtml(item.image || svgPh('sem foto'));
+
+      if (!store || !box) return;
+
+      const offer =
+        store.offers.find(
+          item => item.id === presentingOfferId
+        ) || store.offers[0];
+
+      if (!offer) {
+        box.innerHTML = '';
+        return;
+      }
+
+      const soldOut = offer.stock <= 0;
+      const safeTitle = escapeHtml(offer.title);
+      const safeSubsidy = escapeHtml(offer.subsidy);
+      const image = escapeHtml(
+        offer.image || svgPh('sem foto')
+      );
+
       box.innerHTML = `
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500">
           <div class="flex items-center gap-3">
             <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-              <img src="${safeImg}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)" />
-              <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span>
+              <img
+                src="${image}"
+                alt="${safeTitle}"
+                class="w-full h-full object-cover"
+                onerror="imgFail(this)"
+              />
+
+              <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">
+                🔥 NO AR
+              </span>
             </div>
+
             <div class="flex-1 min-w-0">
-              <p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p>
-              <h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3>
+              <p class="text-[10px] font-extrabold text-orange-600 truncate">
+                ${safeSubsidy}
+              </p>
+
+              <h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">
+                ${safeTitle}
+              </h3>
+
               <div class="flex items-baseline gap-1.5">
-                <span class="text-[11px] text-slate-400 line-through">${formatBRL(item.oldPrice)}</span>
-                <span class="text-base font-black text-emerald-600">${formatBRL(item.price)}</span>
-                <span class="text-[10px] text-slate-500">no Pix</span>
+                <span class="text-[11px] text-slate-400 line-through">
+                  ${formatBRL(offer.oldPrice)}
+                </span>
+
+                <span class="text-base font-black text-emerald-600">
+                  ${formatBRL(offer.price)}
+                </span>
+
+                <span class="text-[10px] text-slate-500">
+                  no Pix
+                </span>
               </div>
             </div>
-            <button onclick="openCupomDrawer(${item.id})" ${soldOut ? 'disabled' : ''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut ? 'bg-slate-200 text-slate-400' : 'bg-emerald-600 active:scale-95 text-white shadow-md shadow-emerald-600/20'}">${soldOut ? 'Esgotado' : '💠 Comprar'}</button>
+
+            <button
+              type="button"
+              onclick="openCupomDrawer(${offer.id})"
+              ${soldOut ? 'disabled' : ''}
+              class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${
+                soldOut
+                  ? 'bg-slate-200 text-slate-400'
+                  : 'bg-emerald-600 active:scale-95 text-white shadow-md'
+              }">
+              ${soldOut ? 'Esgotado' : '💠 Comprar'}
+            </button>
           </div>
-        </div>`;
+        </div>
+      `;
     }
 
     function renderOffers() {
       const store = getActiveStore();
-      const container = document.getElementById('offers-container');
+      const container = document.getElementById(
+        'offers-container'
+      );
+
+      if (!store || !container) return;
+
       const safeStore = escapeHtml(store.store);
-      container.innerHTML = store.offers.map(item => {
-        const soldOut = item.stock <= 0;
-        const pct = item.maxStock > 0 ? Math.max(0, Math.min(100, Math.round((item.stock / item.maxStock) * 100))) : 0;
-        const isPresenting = item.id === presentingOfferId;
-        const wasShown = shownOfferIds.includes(item.id);
-        const safeTitle = escapeHtml(item.title);
-        const safeSubsidy = escapeHtml(item.subsidy);
-        const safeImg = escapeHtml(item.image || svgPh('sem foto'));
+
+      container.innerHTML = store.offers.map((offer) => {
+        const soldOut = offer.stock <= 0;
+
+        const percentage = offer.maxStock > 0
+          ? Math.max(
+              0,
+              Math.min(
+                100,
+                Math.round(
+                  (offer.stock / offer.maxStock) * 100
+                )
+              )
+            )
+          : 0;
+
+        const isPresenting =
+          offer.id === presentingOfferId;
+
+        const wasShown =
+          shownOfferIds.includes(offer.id);
+
+        const safeTitle = escapeHtml(offer.title);
+        const safeSubsidy = escapeHtml(offer.subsidy);
+        const image = escapeHtml(
+          offer.image || svgPh('sem foto')
+        );
+
         const statusBadge = isPresenting
-          ? '<span class="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> 🔥 NO AR AGORA</span>'
-          : (wasShown ? '<span class="inline-flex items-center gap-1 bg-slate-200 text-slate-600 text-[9px] font-extrabold px-2 py-0.5 rounded-full">✓ Já foi ao ar</span>' : '<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">⏳ Na fila</span>');
+          ? `
+            <span class="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
+              🔥 NO AR AGORA
+            </span>
+          `
+          : wasShown
+            ? `
+              <span class="inline-flex items-center gap-1 bg-slate-200 text-slate-600 text-[9px] font-extrabold px-2 py-0.5 rounded-full">
+                ✓ Já foi ao ar
+              </span>
+            `
+            : `
+              <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">
+                ⏳ Na fila
+              </span>
+            `;
+
         return `
-          <div class="bg-white rounded-2xl p-3.5 transition shadow-sm border ${isPresenting ? 'border-orange-500 ring-2 ring-orange-500/20' : 'border-slate-200'} ${wasShown && !isPresenting ? 'opacity-70' : ''}">
-            <div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${safeSubsidy}</span></div>
+          <article class="bg-white rounded-2xl p-3.5 transition shadow-sm border ${
+            isPresenting
+              ? 'border-orange-500 ring-2 ring-orange-500/20'
+              : 'border-slate-200'
+          } ${
+            wasShown && !isPresenting
+              ? 'opacity-70'
+              : ''
+          }">
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+              ${statusBadge}
+
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                ${safeSubsidy}
+              </span>
+            </div>
+
             <div class="flex gap-3">
               <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                <img src="${safeImg}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)" />
-                <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span>
+                <img
+                  src="${image}"
+                  alt="${safeTitle}"
+                  class="w-full h-full object-cover"
+                  onerror="imgFail(this)"
+                />
+
+                <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">
+                  1/CPF
+                </span>
               </div>
+
               <div class="flex-1 min-w-0">
-                <p class="text-[11px] font-bold text-emerald-700 truncate">🏪 ${safeStore}</p>
-                <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">${safeTitle}</h3>
+                <p class="text-[11px] font-bold text-emerald-700 truncate">
+                  🏪 ${safeStore}
+                </p>
+
+                <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">
+                  ${safeTitle}
+                </h3>
+
                 <div class="flex items-baseline gap-1.5 mt-1">
-                  <span class="text-xs text-slate-400 line-through">${formatBRL(item.oldPrice)}</span>
-                  <span class="text-lg font-black text-emerald-600">${formatBRL(item.price)}</span>
-                  <span class="text-[11px] text-slate-500 font-medium">no Pix</span>
+                  <span class="text-xs text-slate-400 line-through">
+                    ${formatBRL(offer.oldPrice)}
+                  </span>
+
+                  <span class="text-lg font-black text-emerald-600">
+                    ${formatBRL(offer.price)}
+                  </span>
+
+                  <span class="text-[11px] text-slate-500 font-medium">
+                    no Pix
+                  </span>
                 </div>
               </div>
             </div>
+
             <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3">
               <div class="flex-1">
                 <div class="flex items-center justify-between text-[11px] mb-1">
-                  <span class="font-bold ${soldOut ? 'text-red-600' : 'text-orange-600'}">${soldOut ? 'ESGOTADO' : `Restam ${item.stock} de ${item.maxStock} un.`}</span>
-                  <span class="text-slate-400 font-semibold">${pct}%</span>
+                  <span class="font-bold ${
+                    soldOut
+                      ? 'text-red-600'
+                      : 'text-orange-600'
+                  }">
+                    ${
+                      soldOut
+                        ? 'ESGOTADO'
+                        : `Restam ${offer.stock} de ${offer.maxStock} un.`
+                    }
+                  </span>
+
+                  <span class="text-slate-400 font-semibold">
+                    ${percentage}%
+                  </span>
                 </div>
-                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${soldOut ? 'bg-red-500' : 'bg-orange-500'} transition-all duration-300" style="width: ${pct}%"></div></div>
+
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    class="h-full ${
+                      soldOut
+                        ? 'bg-red-500'
+                        : 'bg-orange-500'
+                    } transition-all duration-300"
+                    style="width: ${percentage}%">
+                  </div>
+                </div>
               </div>
-              <button onclick="openCupomDrawer(${item.id})" ${soldOut ? 'disabled' : ''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] transition ${soldOut ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md shadow-emerald-600/20'}">${soldOut ? 'Encerrado' : '💠 Comprar'}</button>
+
+              <button
+                type="button"
+                onclick="openCupomDrawer(${offer.id})"
+                ${soldOut ? 'disabled' : ''}
+                class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] transition ${
+                  soldOut
+                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    : 'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md'
+                }">
+                ${soldOut ? 'Encerrado' : '💠 Comprar'}
+              </button>
             </div>
-          </div>`;
+          </article>
+        `;
       }).join('');
     }
 
-    function renderLive() { renderUpperThird(); renderOffers(); }
+    function renderLive() {
+      renderUpperThird();
+      renderOffers();
+    }
 
     function openCupomDrawer(offerId) {
-      const f = findOffer(offerId); if (!f) return;
-      document.getElementById('cupom-title').innerText = f.offer.title;
-      document.getElementById('cupom-store').innerText = `${f.store.store} • ${f.store.address}`;
-      const url = buildCupomUrl(f.offer);
-      document.getElementById('cupom-iframe').src = url;
-      document.getElementById('cupom-external').href = url;
-      document.getElementById('cupom-backdrop').classList.add('open');
-      document.getElementById('cupom-drawer').classList.add('open');
+      const found = findOffer(offerId);
+
+      if (!found) return;
+
+      const title = document.getElementById('cupom-title');
+      const store = document.getElementById('cupom-store');
+      const iframe = document.getElementById('cupom-iframe');
+      const external = document.getElementById('cupom-external');
+
+      const url = buildCupomUrl(found.offer);
+
+      title.textContent = found.offer.title;
+      store.textContent =
+        `${found.store.store} • ${found.store.address}`;
+
+      iframe.src = url;
+      external.href = url;
+
+      document
+        .getElementById('cupom-backdrop')
+        .classList.add('open');
+
+      document
+        .getElementById('cupom-drawer')
+        .classList.add('open');
     }
+
     function closeCupomDrawer() {
-      document.getElementById('cupom-drawer').classList.remove('open');
-      document.getElementById('cupom-backdrop').classList.remove('open');
+      document
+        .getElementById('cupom-drawer')
+        .classList.remove('open');
+
+      document
+        .getElementById('cupom-backdrop')
+        .classList.remove('open');
+
       document.getElementById('cupom-iframe').src = '';
     }
-
     function toggleDirectorModal() {
       const modal = document.getElementById('director-modal');
-      if (modal.classList.contains('hidden')) { modal.classList.remove('hidden'); setTimeout(() => modal.classList.add('open'), 10); renderDirectorList(); }
-      else { modal.classList.remove('open'); setTimeout(() => modal.classList.add('hidden'), 200); }
-    }
 
-    function renderDirectorList() {
-      const list = document.getElementById('director-list');
-      const fallbackCam = escapeHtml(svgPh('câmera'));
-      const fallbackPhoto = escapeHtml(svgPh('sem foto'));
-      list.innerHTML = stores.map(s => {
-        const cleanYtId = extractYouTubeId(s.youtubeId);
-        const thumbUrl = escapeHtml(`https://img.youtube.com/vi/${encodeURIComponent(cleanYtId)}/hqdefault.jpg`);
-        const isActive = s.id === activeStoreId;
-        const safeStore = escapeHtml(s.store);
-        const safeAddress = escapeHtml(s.address);
-        const safeYt = escapeHtml(s.youtubeId);
-        return `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 ${isActive ? 'ring-2 ring-orange-500' : ''}">
-          <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${isActive ? 'border-orange-500' : 'border-slate-700'}">
-            <img src="${thumbUrl}" class="w-full h-full object-cover opacity-90" alt="Preview ${safeStore}" onerror="this.onerror=null;this.src='${fallbackCam}'" />
-            ${isActive ? '<span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span> NO AR</span>' : ''}
-            <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">🏪 ${safeStore}</span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <input type="text" id="st-name-${s.id}" value="${safeStore}" placeholder="Nome da loja" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
-            <input type="text" id="st-yt-${s.id}" value="${safeYt}" placeholder="ID/URL YouTube" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
-          </div>
-          <input type="text" id="st-addr-${s.id}" value="${safeAddress}" placeholder="Endereço da loja" class="yt-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
-          <button onclick="activateStore(${s.id})" class="w-full px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition ${isActive ? 'bg-orange-500 text-white' : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40'}">${isActive ? '🔴 NO AR' : '🎥 Colocar no Ar'}</button>
-          <div class="border-t border-slate-800 pt-2 mt-1 space-y-2">
-            <p class="text-[10px] font-bold text-slate-400">🎟️ Cupons desta loja:</p>
-            ${s.offers.map(o => {
-              const isPresenting = o.id === presentingOfferId && isActive;
-              const wasShown = shownOfferIds.includes(o.id);
-              const safeTitle = escapeHtml(o.title);
-              const safeCode = escapeHtml(o.cupomCode);
-              const safeSubsidy = escapeHtml(o.subsidy);
-              const safeImgRaw = escapeHtml(o.image || '');
-              const safeImgSrc = escapeHtml(o.image || fallbackPhoto);
-              return `
-              <div class="bg-slate-900 rounded-lg p-2 border ${isPresenting ? 'border-orange-500' : 'border-slate-800'}">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <span class="text-[10px] font-bold ${isPresenting ? 'text-orange-400' : (wasShown ? 'text-slate-500' : 'text-amber-300')}">${isPresenting ? '🔥 UPPER THIRD' : (wasShown ? '✓ já exibido' : '⏳ fila')}</span>
-                  <button onclick="presentOffer(${o.id})" class="px-2 py-0.5 rounded text-[9px] font-extrabold ${isPresenting ? 'bg-orange-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">🎤 Apresentar</button>
-                </div>
-                <div class="flex items-center gap-1.5 mb-1.5">
-                  <span class="text-[9px] text-slate-500 shrink-0">/c/</span>
-                  <input type="text" id="cp-code-${o.id}" value="${safeCode}" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <button id="btn-search-${o.id}" onclick="searchCupom(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">🔍 Buscar</button>
-                </div>
-                <div class="w-full h-20 rounded mb-1.5 overflow-hidden bg-slate-800">
-                  <img src="${safeImgSrc}" class="w-full h-full object-cover" alt="${safeTitle}" onerror="imgFail(this)" />
-                </div>
-                <div class="flex items-center gap-1.5 mb-1.5">
-                  <input type="text" id="cp-img-${o.id}" value="${safeImgRaw}" placeholder="Cole a URL da foto..." class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600" />
-                  <button onclick="applyImg(${o.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-500">✔</button>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <input type="text" id="cp-title-${o.id}" value="${safeTitle}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="text" id="cp-subsidy-${o.id}" value="${safeSubsidy}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="number" id="cp-old-${o.id}" value="${o.oldPrice}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="number" id="cp-new-${o.id}" value="${o.price}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="number" id="cp-stock-${o.id}" value="${o.stock}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                  <input type="number" id="cp-max-${o.id}" value="${o.maxStock}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
-                </div>
-              </div>`;
-            }).join('')}
-          </div>
-        </div>`;
-      }).join('');
+      if (modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+
+        setTimeout(() => {
+          modal.classList.add('open');
+        }, 10);
+
+        renderDirectorList();
+      } else {
+        modal.classList.remove('open');
+
+        setTimeout(() => {
+          modal.classList.add('hidden');
+        }, 200);
+      }
     }
 
     function extractYouTubeId(input) {
       if (!input) return '5fVPqfUqrgo';
-      input = input.trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
-      const pats = [/youtube\.com\/live\/([a-zA-Z0-9_-]{11})/, /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/, /youtu\.be\/([a-zA-Z0-9_-]{11})/, /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/];
-      for (const p of pats) { const m = input.match(p); if (m) return m[1]; }
-      return input;
-    }
-    function num(id, fb) { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return isNaN(v) ? fb : v; }
-    function val(id, fb) { const el = document.getElementById(id); return (el && el.value.trim()) ? el.value.trim() : fb; }
 
-    function collectStore(s) {
-      s.store = val(`st-name-${s.id}`, s.store);
-      s.address = val(`st-addr-${s.id}`, s.address);
-      s.youtubeId = extractYouTubeId(val(`st-yt-${s.id}`, s.youtubeId));
-      s.offers.forEach(o => {
-        o.cupomCode = val(`cp-code-${o.id}`, o.cupomCode);
-        o.title = val(`cp-title-${o.id}`, o.title);
-        o.oldPrice = num(`cp-old-${o.id}`, o.oldPrice);
-        o.price = num(`cp-new-${o.id}`, o.price);
-        o.stock = num(`cp-stock-${o.id}`, o.stock);
-        o.maxStock = num(`cp-max-${o.id}`, o.maxStock);
-        o.subsidy = val(`cp-subsidy-${o.id}`, o.subsidy);
-        const imgEl = document.getElementById(`cp-img-${o.id}`);
-        if (imgEl) o.image = imgEl.value.trim();
+      const value = input.trim();
+
+      if (/^[a-zA-Z0-9_-]{11}$/.test(value)) {
+        return value;
+      }
+
+      const patterns = [
+        /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+      ];
+
+      for (const pattern of patterns) {
+        const match = value.match(pattern);
+
+        if (match) {
+          return match[1];
+        }
+      }
+
+      return value;
+    }
+
+    function renderDirectorList() {
+      const list = document.getElementById('director-list');
+
+      if (!list) return;
+
+      const fallbackCamera = escapeHtml(svgPh('câmera'));
+      const fallbackPhoto = escapeHtml(svgPh('sem foto'));
+
+      list.innerHTML = stores.map((store) => {
+        const isActive = store.id === activeStoreId;
+        const cleanYoutubeId = extractYouTubeId(
+          store.youtubeId
+        );
+
+        const thumbnail = escapeHtml(
+          `https://img.youtube.com/vi/${encodeURIComponent(
+            cleanYoutubeId
+          )}/hqdefault.jpg`
+        );
+
+        const safeStore = escapeHtml(store.store);
+        const safeAddress = escapeHtml(store.address);
+        const safeYoutube = escapeHtml(store.youtubeId);
+
+        return `
+          <section class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 ${
+            isActive ? 'ring-2 ring-orange-500' : ''
+          }">
+
+            <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${
+              isActive
+                ? 'border-orange-500'
+                : 'border-slate-700'
+            }">
+
+              <img
+                src="${thumbnail}"
+                alt="Prévia de ${safeStore}"
+                class="w-full h-full object-cover opacity-90"
+                onerror="this.onerror=null;this.src='${fallbackCamera}'"
+              />
+
+              ${
+                isActive
+                  ? `
+                    <span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
+                      NO AR
+                    </span>
+                  `
+                  : ''
+              }
+
+              <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                🏪 ${safeStore}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <input
+                type="text"
+                id="st-name-${store.id}"
+                value="${safeStore}"
+                placeholder="Nome da loja"
+                class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"
+              />
+
+              <input
+                type="text"
+                id="st-yt-${store.id}"
+                value="${safeYoutube}"
+                placeholder="ID ou URL do YouTube"
+                class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"
+              />
+            </div>
+
+            <input
+              type="text"
+              id="st-addr-${store.id}"
+              value="${safeAddress}"
+              placeholder="Endereço da loja"
+              class="yt-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"
+            />
+
+            <button
+              type="button"
+              onclick="activateStore(${store.id})"
+              class="w-full px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition ${
+                isActive
+                  ? 'bg-orange-500 text-white'
+                  : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40'
+              }">
+              ${
+                isActive
+                  ? '🔴 NO AR'
+                  : '🎥 Colocar no ar'
+              }
+            </button>
+
+            <div class="border-t border-slate-800 pt-2 mt-1 space-y-2">
+              <p class="text-[10px] font-bold text-slate-400">
+                🎟️ Cupons desta loja:
+              </p>
+
+              ${store.offers.map((offer) => {
+                const isPresenting =
+                  offer.id === presentingOfferId &&
+                  isActive;
+
+                const wasShown =
+                  shownOfferIds.includes(offer.id);
+
+                const safeTitle = escapeHtml(offer.title);
+                const safeCode = escapeHtml(offer.cupomCode);
+                const safeSubsidy = escapeHtml(offer.subsidy);
+                const safeImage = escapeHtml(offer.image || '');
+                const imageSource = escapeHtml(
+                  offer.image || fallbackPhoto
+                );
+
+                return `
+                  <div class="bg-slate-900 rounded-lg p-2 border ${
+                    isPresenting
+                      ? 'border-orange-500'
+                      : 'border-slate-800'
+                  }">
+
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[10px] font-bold ${
+                        isPresenting
+                          ? 'text-orange-400'
+                          : wasShown
+                            ? 'text-slate-500'
+                            : 'text-amber-300'
+                      }">
+                        ${
+                          isPresenting
+                            ? '🔥 UPPER THIRD'
+                            : wasShown
+                              ? '✓ Já exibido'
+                              : '⏳ Na fila'
+                        }
+                      </span>
+
+                      <button
+                        type="button"
+                        onclick="presentOffer(${offer.id})"
+                        class="px-2 py-0.5 rounded text-[9px] font-extrabold ${
+                          isPresenting
+                            ? 'bg-orange-500 text-white'
+                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                        }">
+                        🎤 Apresentar
+                      </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                      <span class="text-[9px] text-slate-500">
+                        /c/
+                      </span>
+
+                      <input
+                        type="text"
+                        id="cp-code-${offer.id}"
+                        value="${safeCode}"
+                        class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
+                      />
+
+                      <button
+                        type="button"
+                        id="btn-search-${offer.id}"
+                        onclick="searchCupom(${offer.id})"
+                        class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">
+                        🔍 Buscar
+                      </button>
+                    </div>
+
+                    <div class="w-full h-20 rounded mb-1.5 overflow-hidden bg-slate-800">
+                      <img
+                        src="${imageSource}"
+                        alt="${safeTitle}"
+                        class="w-full h-full object-cover"
+                        onerror="imgFail(this)"
+                      />
+                    </div>
+
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                      <input
+                        type="text"
+                        id="cp-img-${offer.id}"
+                        value="${safeImage}"
+                        placeholder="Cole a URL da foto..."
+                        class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600"
+                      />
+
+                      <button
+                        type="button"
+                        onclick="applyImg(${offer.id})"
+                        class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-500">
+                        ✔
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <input
+                        type="text"
+                        id="cp-title-${offer.id}"
+                        value="${safeTitle}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
+                      />
+
+                      <input
+                        type="text"
+                        id="cp-subsidy-${offer.id}"
+                        value="${safeSubsidy}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
+                      />
+
+                      <input
+                        type="number"
+                        id="cp-old-${offer.id}"
+                        value="${offer.oldPrice}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
+                      />
+
+                      <input
+                        type="number"
+                        id="cp-new-${offer.id}"
+                        value="${offer.price}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
+                      />
+
+                      <input
+                        type="number"
+                        id="cp-stock-${offer.id}"
+                        value="${offer.stock}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
+                      />
+
+                      <input
+                        type="number"
+                        id="cp-max-${offer.id}"
+                        value="${offer.maxStock}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
+                      />
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+    function collectStore(store) {
+      store.store = val(
+        `st-name-${store.id}`,
+        store.store
+      );
+
+      store.address = val(
+        `st-addr-${store.id}`,
+        store.address
+      );
+
+      store.youtubeId = extractYouTubeId(
+        val(
+          `st-yt-${store.id}`,
+          store.youtubeId
+        )
+      );
+
+      store.offers.forEach((offer) => {
+        offer.cupomCode = val(
+          `cp-code-${offer.id}`,
+          offer.cupomCode
+        );
+
+        offer.title = val(
+          `cp-title-${offer.id}`,
+          offer.title
+        );
+
+        offer.subsidy = val(
+          `cp-subsidy-${offer.id}`,
+          offer.subsidy
+        );
+
+        offer.oldPrice = num(
+          `cp-old-${offer.id}`,
+          offer.oldPrice
+        );
+
+        offer.price = num(
+          `cp-new-${offer.id}`,
+          offer.price
+        );
+
+        offer.stock = num(
+          `cp-stock-${offer.id}`,
+          offer.stock
+        );
+
+        offer.maxStock = num(
+          `cp-max-${offer.id}`,
+          offer.maxStock
+        );
+
+        const imageInput = document.getElementById(
+          `cp-img-${offer.id}`
+        );
+
+        if (imageInput) {
+          offer.image = imageInput.value.trim();
+        }
       });
     }
 
     function saveAllData(closeModal = true) {
       stores.forEach(collectStore);
-      const data = { stores: {}, offers: {} };
-      stores.forEach(s => {
-        data.stores[s.id] = { store: s.store, address: s.address, youtubeId: s.youtubeId };
-        s.offers.forEach(o => { data.offers[o.id] = { cupomCode: o.cupomCode, title: o.title, oldPrice: o.oldPrice, price: o.price, stock: o.stock, maxStock: o.maxStock, subsidy: o.subsidy, image: o.image }; });
+
+      const data = {
+        stores: {},
+        offers: {}
+      };
+
+      stores.forEach((store) => {
+        data.stores[store.id] = {
+          store: store.store,
+          address: store.address,
+          youtubeId: store.youtubeId
+        };
+
+        store.offers.forEach((offer) => {
+          data.offers[offer.id] = {
+            cupomCode: offer.cupomCode,
+            title: offer.title,
+            oldPrice: offer.oldPrice,
+            price: offer.price,
+            stock: offer.stock,
+            maxStock: offer.maxStock,
+            subsidy: offer.subsidy,
+            image: offer.image
+          };
+        });
       });
-      localStorage.setItem('tokto_switcher_data', JSON.stringify(data));
+
+      localStorage.setItem(
+        'tokto_switcher_data',
+        JSON.stringify(data)
+      );
+
       pushLiveState();
       showToast('✅ Salvo e sincronizado!');
-      if (closeModal && !document.getElementById('director-modal').classList.contains('hidden')) {
-        setTimeout(() => toggleDirectorModal(), 400);
+
+      const modal = document.getElementById(
+        'director-modal'
+      );
+
+      if (
+        closeModal &&
+        modal &&
+        !modal.classList.contains('hidden')
+      ) {
+        setTimeout(() => {
+          toggleDirectorModal();
+        }, 400);
       }
     }
 
-    function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
-
     function activateStore(storeId, keepOfferId = null) {
-      const s = stores.find(x => x.id === storeId); if (s) collectStore(s);
+      const store = stores.find(
+        item => item.id === storeId
+      );
+
+      if (!store) return;
+
+      collectStore(store);
+
       activeStoreId = storeId;
-      const store = getActiveStore();
-      presentingOfferId = keepOfferId || store.offers[0].id;
+      presentingOfferId =
+        keepOfferId || store.offers[0]?.id || null;
+
       shownOfferIds = [];
-      document.getElementById('live-store-pill').innerText = `${store.store} • ${store.address.split('•')[0].trim()}`;
+
+      updateStorePill(store);
       setLiveVideo(store.youtubeId);
-      renderLive(); renderDirectorList(); saveAllData(false);
-      store.offers.forEach(o => loadOfferImage(o, false).then(got => {
-        if (got) {
-          renderLive(); pushLiveState();
-          if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList();
-        }
-      }));
+
+      renderLive();
+      renderDirectorList();
+      saveAllData(false);
+
+      store.offers.forEach((offer) => {
+        loadOfferImage(offer, false).then((loaded) => {
+          if (!loaded) return;
+
+          renderLive();
+          pushLiveState();
+
+          const modal = document.getElementById(
+            'director-modal'
+          );
+
+          if (modal && !modal.classList.contains('hidden')) {
+            renderDirectorList();
+          }
+        });
+      });
     }
 
     function presentOffer(offerId) {
-      const f = findOffer(offerId); if (!f) return;
-      if (f.store.id !== activeStoreId) {
-        activateStore(f.store.id, offerId);
+      const found = findOffer(offerId);
+
+      if (!found) return;
+
+      if (found.store.id !== activeStoreId) {
+        activateStore(found.store.id, offerId);
       } else {
-        if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
+        if (
+          presentingOfferId &&
+          !shownOfferIds.includes(presentingOfferId)
+        ) {
+          shownOfferIds.push(presentingOfferId);
+        }
+
         presentingOfferId = offerId;
-        renderLive(); renderDirectorList(); pushLiveState();
+
+        renderLive();
+        renderDirectorList();
+        pushLiveState();
       }
-      setTimeout(() => toggleDirectorModal(), 350);
+
+      setTimeout(() => {
+        const modal = document.getElementById(
+          'director-modal'
+        );
+
+        if (modal && !modal.classList.contains('hidden')) {
+          toggleDirectorModal();
+        }
+      }, 350);
     }
 
     function resetStocks() {
-      stores.forEach(s => s.offers.forEach(o => { o.stock = o.maxStock; }));
+      stores.forEach((store) => {
+        store.offers.forEach((offer) => {
+          offer.stock = offer.maxStock;
+        });
+      });
+
       shownOfferIds = [];
+
       saveAllData(false);
-      renderLive(); renderDirectorList();
-      showToast('🔄 Estoques repostos e sincronizados!');
+      renderLive();
+      renderDirectorList();
+
+      showToast(
+        '🔄 Estoques repostos para nova demonstração!'
+      );
     }
 
-    function spawnReaction(emoji) {
-      const stage = document.getElementById('video-stage');
-      const el = document.createElement('div');
-      el.className = 'reaction-bubble text-2xl'; el.innerText = emoji;
-      el.style.right = (18 + Math.random() * 24) + 'px';
-      stage.appendChild(el); setTimeout(() => el.remove(), 1500);
+    async function refreshAllImages() {
+      const button = document.getElementById('btn-refresh');
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = '⏳ Buscando fotos...';
+      }
+
+      let loaded = 0;
+      let failed = 0;
+
+      for (const store of stores) {
+        for (const offer of store.offers) {
+          const success = await loadOfferImage(
+            offer,
+            true
+          );
+
+          success ? loaded++ : failed++;
+        }
+      }
+
+      renderLive();
+      renderDirectorList();
+      pushLiveState();
+
+      if (button) {
+        button.disabled = false;
+        button.textContent =
+          '🔄 Atualizar fotos de todas as lojas';
+      }
+
+      showToast(
+        failed === 0
+          ? `✅ ${loaded} fotos carregadas!`
+          : `⚠️ ${loaded} carregadas, ${failed} sem retorno`
+      );
     }
 
-    let ytPlayer = null, ytReady = false, pendingId = null;
-    function currentLiveId() { const a = getActiveStore(); return a ? extractYouTubeId(a.youtubeId) : '5fVPqfUqrgo'; }
-    function setLiveVideo(id) {
-      const cleanId = extractYouTubeId(id);
-      currentVideoLoaded = cleanId;
-      document.getElementById('yt-offline').classList.add('hidden');
-      if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
-        ytPlayer.loadVideoById(cleanId);
-        if (isMuted) ytPlayer.mute(); else ytPlayer.unMute();
+    async function searchCupom(offerId) {
+      const found = findOffer(offerId);
+
+      if (!found) return;
+
+      const codeInput = document.getElementById(
+        `cp-code-${offerId}`
+      );
+
+      if (codeInput?.value.trim()) {
+        found.offer.cupomCode =
+          codeInput.value.trim();
+      }
+
+      const button = document.getElementById(
+        `btn-search-${offerId}`
+      );
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = '⏳';
+      }
+
+      const loaded = await loadOfferImage(
+        found.offer,
+        true
+      );
+
+      if (loaded) {
+        renderLive();
+        renderDirectorList();
+        pushLiveState();
+        showToast('✅ Foto carregada!');
       } else {
-        pendingId = cleanId;
+        showToast(
+          '⚠️ Verifique a API ou cole a URL da foto.'
+        );
+      }
+
+      if (button) {
+        button.disabled = false;
+        button.textContent = '🔍 Buscar';
       }
     }
-    function toggleMute() {
-      isMuted = !isMuted;
-      document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊';
-      if (ytReady && ytPlayer) { if (isMuted) ytPlayer.mute(); else ytPlayer.unMute(); }
+
+    function applyImg(offerId) {
+      const found = findOffer(offerId);
+
+      if (!found) return;
+
+      const input = document.getElementById(
+        `cp-img-${offerId}`
+      );
+
+      found.offer.image = input?.value.trim() || '';
+
+      renderLive();
+      renderDirectorList();
+      pushLiveState();
+
+      showToast(
+        found.offer.image
+          ? '✔ Foto aplicada'
+          : 'Foto removida'
+      );
     }
 
-    const ytTag = document.createElement('script');
-    ytTag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(ytTag);
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+
+      if (!toast) return;
+
+      toast.textContent = message;
+      toast.classList.add('show');
+
+      clearTimeout(toast._timer);
+
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+    function spawnReaction(emoji) {
+      const stage = document.getElementById('video-stage');
+
+      if (!stage) return;
+
+      const reaction = document.createElement('div');
+
+      reaction.className =
+        'reaction-bubble text-2xl';
+
+      reaction.textContent = emoji;
+      reaction.style.right =
+        `${18 + Math.random() * 24}px`;
+
+      stage.appendChild(reaction);
+
+      setTimeout(() => {
+        reaction.remove();
+      }, 1200);
+    }
+
+    let ytPlayer = null;
+    let ytReady = false;
+    let pendingVideoId = null;
+
+    function currentLiveId() {
+      const store = getActiveStore();
+
+      return store
+        ? extractYouTubeId(store.youtubeId)
+        : '5fVPqfUqrgo';
+    }
+
+    function setLiveVideo(videoId) {
+      const cleanId = extractYouTubeId(videoId);
+
+      currentVideoLoaded = cleanId;
+
+      document
+        .getElementById('yt-offline')
+        .classList.add('hidden');
+
+      if (
+        ytReady &&
+        ytPlayer &&
+        typeof ytPlayer.loadVideoById === 'function'
+      ) {
+        ytPlayer.loadVideoById(cleanId);
+
+        if (isMuted) {
+          ytPlayer.mute();
+        } else {
+          ytPlayer.unMute();
+        }
+      } else {
+        pendingVideoId = cleanId;
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+
+      const button = document.getElementById('mute-btn');
+
+      if (button) {
+        button.textContent = isMuted ? '🔇' : '🔊';
+        button.setAttribute(
+          'aria-label',
+          isMuted
+            ? 'Ativar o som'
+            : 'Desativar o som'
+        );
+      }
+
+      if (!ytReady || !ytPlayer) return;
+
+      if (isMuted) {
+        ytPlayer.mute();
+      } else {
+        ytPlayer.unMute();
+      }
+    }
+
+    const youtubeScript = document.createElement('script');
+
+    youtubeScript.src =
+      'https://www.youtube.com/iframe_api';
+
+    document.head.appendChild(youtubeScript);
+
     window.onYouTubeIframeAPIReady = function () {
       currentVideoLoaded = currentLiveId();
+
       ytPlayer = new YT.Player('yt-player', {
-        width: '100%', height: '100%', videoId: currentVideoLoaded,
-        playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, fs: 0, disablekb: 1, origin: window.location.origin },
+        width: '100%',
+        height: '100%',
+        videoId: currentVideoLoaded,
+
+        playerVars: {
+          autoplay: 1,
+          mute: 1,
+          controls: 0,
+          playsinline: 1,
+          modestbranding: 1,
+          rel: 0,
+          iv_load_policy: 3,
+          fs: 0,
+          disablekb: 1,
+          origin: window.location.origin
+        },
+
         events: {
           onReady: function () {
             ytReady = true;
-            if (pendingId) { setLiveVideo(pendingId); pendingId = null; }
-            if (isMuted) ytPlayer.mute();
+
+            if (pendingVideoId) {
+              setLiveVideo(pendingVideoId);
+              pendingVideoId = null;
+            }
+
+            if (isMuted) {
+              ytPlayer.mute();
+            }
           },
+
           onError: function () {
-            document.getElementById('yt-offline').classList.remove('hidden');
+            document
+              .getElementById('yt-offline')
+              .classList.remove('hidden');
           }
         }
       });
     };
 
     let secondsLeft = 7 * 60 + 10;
+
+    function updateCountdown() {
+      const timer = document.getElementById(
+        'countdown-timer'
+      );
+
+      if (!timer) return;
+
+      const minutes = String(
+        Math.floor(secondsLeft / 60)
+      ).padStart(2, '0');
+
+      const seconds = String(
+        secondsLeft % 60
+      ).padStart(2, '0');
+
+      timer.textContent = `${minutes}:${seconds}`;
+    }
+
+    updateCountdown();
+
     setInterval(() => {
-      if (secondsLeft > 0) secondsLeft--;
-      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-      const s = String(secondsLeft % 60).padStart(2, '0');
-      document.getElementById('countdown-timer').innerText = `${m}:${s}`;
+      if (secondsLeft > 0) {
+        secondsLeft--;
+      }
+
+      updateCountdown();
     }, 1000);
 
-    // === CHAT SIMULADO (mensagens fictícias subindo + envio local sem gravar) ===
-    const CHAT_COLORS = ["text-sky-400", "text-amber-400", "text-emerald-400", "text-rose-400", "text-violet-400", "text-orange-400"];
+    const CHAT_COLORS = [
+      'text-sky-400',
+      'text-amber-400',
+      'text-emerald-400',
+      'text-rose-400',
+      'text-violet-400',
+      'text-orange-400'
+    ];
+
     const DEMO_MESSAGES = [
-      { author: "Lucas M.", text: "Acabei de pagar no Pix! Passo aí no Centro buscar daqui a pouco 🙌" },
-      { author: "Camila S.", text: "Esse preço com subsídio da ACIM tá surreal!" },
-      { author: "João Pedro", text: "Posso retirar até que horas hoje na loja?" },
-      { author: "Fernanda R.", text: "Peguei o meu! Ainda bem que consegui antes de esgotar 🔥" },
-      { author: "Rodrigo V.", text: "Muito bom comprar direto das lojas de Marília sem frete" },
-      { author: "Juliana C.", text: "Qual é a próxima loja que vai entrar ao vivo?" },
-      { author: "Marcos A.", text: "Já garanti a churrasqueira pro churrasco de sábado 😂" },
-      { author: "Tatiane O.", text: "Adorei que libera o Cupom Vizinho depois da retirada!" },
-      { author: "Diego F.", text: "Tô aqui na Sampaio Vidal, já vou passar lá retirar" },
-      { author: "Amanda P.", text: "O desconto tá valendo muito a pena, paguei em 10 segundos no Pix" },
-      { author: "Carlos H.", text: "Mostra o acabamento de pertinho de novo por favor!" },
-      { author: "Renata B.", text: "Show essa iniciativa do comércio local 👏👏" }
+      {
+        author: 'Lucas M.',
+        text: 'Acabei de pagar no Pix!'
+      },
+      {
+        author: 'Camila S.',
+        text: 'Esse preço com subsídio está ótimo!'
+      },
+      {
+        author: 'João Pedro',
+        text: 'Posso retirar até que horas hoje?'
+      },
+      {
+        author: 'Fernanda R.',
+        text: 'Ainda bem que consegui antes de esgotar!'
+      },
+      {
+        author: 'Rodrigo V.',
+        text: 'Muito bom comprar sem pagar frete.'
+      },
+      {
+        author: 'Juliana C.',
+        text: 'Qual será a próxima loja?'
+      }
     ];
 
     const chatBox = document.getElementById('chat-box');
-    const chatNameInput = document.getElementById('chat-name');
-    const chatInput = document.getElementById('chat-input');
-    let demoIdx = 0;
+    const chatNameInput =
+      document.getElementById('chat-name');
+    const chatInput =
+      document.getElementById('chat-input');
+
+    let demoIndex = 0;
 
     function pickColor(name) {
       let hash = 0;
-      for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-      return CHAT_COLORS[Math.abs(hash) % CHAT_COLORS.length];
+
+      for (let index = 0; index < name.length; index++) {
+        hash =
+          name.charCodeAt(index) +
+          ((hash << 5) - hash);
+      }
+
+      return CHAT_COLORS[
+        Math.abs(hash) % CHAT_COLORS.length
+      ];
     }
 
-    function appendChatMessage(author, text, highlight = false) {
-      const div = document.createElement('div');
-      div.className = `chat-msg px-3 py-1.5 rounded-xl text-[11px] text-white ${highlight ? 'bg-amber-500/20 border border-amber-500/40' : 'bg-slate-800/70'}`;
-      div.innerHTML = `<span class="font-extrabold ${pickColor(author)}">${escapeHtml(author)}:</span> ${escapeHtml(text)}`;
-      chatBox.appendChild(div);
-      while (chatBox.children.length > 25) chatBox.removeChild(chatBox.firstChild);
+    function appendChatMessage(
+      author,
+      text,
+      highlight = false
+    ) {
+      if (!chatBox) return;
+
+      const message = document.createElement('div');
+
+      message.className = `
+        chat-msg px-3 py-1.5 rounded-xl
+        text-[11px] text-white
+        ${
+          highlight
+            ? 'bg-amber-500/20 border border-amber-500/40'
+            : 'bg-slate-800/70'
+        }
+      `;
+
+      message.innerHTML = `
+        <span class="font-extrabold ${pickColor(author)}">
+          ${escapeHtml(author)}:
+        </span>
+        ${escapeHtml(text)}
+      `;
+
+      chatBox.appendChild(message);
+
+      while (chatBox.children.length > 25) {
+        chatBox.removeChild(chatBox.firstChild);
+      }
+
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function sendChatMessage(e) {
-      e.preventDefault();
-      const author = (chatNameInput.value.trim() || 'Você').slice(0, 20);
-      const text = chatInput.value.trim().slice(0, 140);
+    function sendChatMessage(event) {
+      event.preventDefault();
+
+      const author = (
+        chatNameInput?.value.trim() || 'Você'
+      ).slice(0, 20);
+
+      const text = (
+        chatInput?.value.trim() || ''
+      ).slice(0, 140);
+
       if (!text) return;
+
       appendChatMessage(author, text, true);
-      chatInput.value = '';
+
+      if (chatInput) {
+        chatInput.value = '';
+      }
     }
 
-    function scheduleNextDemoMsg() {
-      const delay = 3500 + Math.random() * 3000;
+    function scheduleNextDemoMessage() {
+      const delay = 5000 + Math.random() * 4000;
+
       setTimeout(() => {
-        const msg = DEMO_MESSAGES[demoIdx % DEMO_MESSAGES.length];
-        demoIdx++;
-        appendChatMessage(msg.author, msg.text, false);
-        scheduleNextDemoMsg();
+        const message =
+          DEMO_MESSAGES[
+            demoIndex % DEMO_MESSAGES.length
+          ];
+
+        demoIndex++;
+
+        appendChatMessage(
+          message.author,
+          message.text
+        );
+
+        scheduleNextDemoMessage();
       }, delay);
     }
-    scheduleNextDemoMsg();
 
-    renderLive();
-    getActiveStore().offers.forEach(o => loadOfferImage(o, false).then(got => {
-      if (got) {
-        renderLive();
-        if (!document.getElementById('director-modal').classList.contains('hidden')) renderDirectorList();
+    function startApplication() {
+      renderLive();
+
+      const store = getActiveStore();
+
+      if (store) {
+        store.offers.forEach((offer) => {
+          loadOfferImage(offer, false).then((loaded) => {
+            if (!loaded) return;
+
+            renderLive();
+
+            const modal = document.getElementById(
+              'director-modal'
+            );
+
+            if (
+              modal &&
+              !modal.classList.contains('hidden')
+            ) {
+              renderDirectorList();
+            }
+          });
+        });
       }
-    }));
 
-    // Se for espectador (sem ?diretor=1), sincroniza com o servidor a cada 2 segundos
-    if (!isDirector) {
-      pullLiveState();
-      setInterval(pullLiveState, 2000);
+      if (!isDirector) {
+        pullLiveState();
+        setInterval(pullLiveState, 2000);
+      }
+
+      scheduleNextDemoMessage();
     }
+
+    startApplication();
   </script>
 </body>
 </html>
+
