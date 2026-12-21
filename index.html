@@ -460,6 +460,12 @@
           </button>
         </header>
 
+        <div class="flex items-center justify-center gap-3 text-[10px] font-bold bg-slate-950 border border-slate-800 rounded-lg py-1.5">
+          <span class="text-emerald-400">🟢 NO AR (PGM)</span>
+          <span class="text-red-400">🔴 PRÓXIMO (PVW)</span>
+          <span class="text-orange-400">🟠 FILA</span>
+        </div>
+
         <button
           type="button"
           onclick="refreshAllImages()"
@@ -657,6 +663,11 @@
     let isMuted = true;
     let lastSyncedAt = 0;
     let currentVideoLoaded = null;
+    let idCounter = 0;
+
+    function nextId() {
+      return Date.now() * 1000 + (idCounter++);
+    }
 
     function loadDataFromStorage() {
       try {
@@ -1303,28 +1314,116 @@
       return value;
     }
 
+    /* ============================================================
+       MESA DE SWITCHER — fila, cores e numeração das CAMs
+       ============================================================ */
+
+    // Ordem da fila = ordem do array. PGM = no ar.
+    // PVW = primeira após o PGM (circular). Resto = fila laranja.
+    function getQueueOrder() {
+      const n = stores.length;
+      const activeIndex = stores.findIndex(
+        s => s.id === activeStoreId
+      );
+
+      const order = [];
+
+      if (n === 0) return { activeIndex: -1, order };
+
+      const start = activeIndex === -1 ? 0 : activeIndex;
+
+      for (let i = 1; i < n; i++) {
+        order.push(stores[(start + i) % n]);
+      }
+
+      return { activeIndex, order };
+    }
+
+    function storeStatus(store) {
+      if (store.id === activeStoreId) {
+        return { kind: 'pgm', pos: 0 };
+      }
+
+      const { order } = getQueueOrder();
+      const q = order.findIndex(s => s.id === store.id);
+
+      if (q === 0) return { kind: 'pvw', pos: 1 };
+      if (q > 0) return { kind: 'queue', pos: q + 1 };
+
+      return { kind: 'queue', pos: 1 };
+    }
+
+    const QUEUE_TONES = [
+      {
+        border: 'border-orange-500/70',
+        cam: 'bg-orange-500 text-white',
+        badge: 'bg-orange-500/20 text-orange-400 border border-orange-500/40'
+      },
+      {
+        border: 'border-orange-600/50',
+        cam: 'bg-orange-600 text-white',
+        badge: 'bg-orange-600/15 text-orange-300 border border-orange-600/40'
+      },
+      {
+        border: 'border-amber-600/50',
+        cam: 'bg-amber-600 text-white',
+        badge: 'bg-amber-600/15 text-amber-300 border border-amber-600/40'
+      },
+      {
+        border: 'border-amber-700/40',
+        cam: 'bg-amber-700 text-white',
+        badge: 'bg-amber-700/15 text-amber-400 border border-amber-700/40'
+      },
+      {
+        border: 'border-slate-700',
+        cam: 'bg-slate-600 text-slate-200',
+        badge: 'bg-slate-800 text-slate-400 border border-slate-700'
+      }
+    ];
+
+    function queueTone(pos) {
+      const i = Math.min(Math.max(pos - 2, 0), QUEUE_TONES.length - 1);
+      return QUEUE_TONES[i];
+    }
+
     function renderDirectorList() {
       const list = document.getElementById('director-list');
 
       if (!list) return;
 
+      const { order } = getQueueOrder();
+      const activeStore = stores.find(
+        s => s.id === activeStoreId
+      );
+      const nextStore = order[0];
+      const totalOffers = stores.reduce(
+        (acc, s) => acc + (s.offers?.length || 0),
+        0
+      );
+
       const summary = document.getElementById('director-summary');
 
       if (summary) {
-        const totalOffers = stores.reduce(
-          (acc, s) => acc + (s.offers?.length || 0),
-          0
-        );
-
-        summary.textContent =
-          `${stores.length} loja(s) · ${totalOffers} cupom(ens)`;
+        summary.innerHTML = `
+          <span class="text-emerald-400 font-bold">🟢 ${escapeHtml(
+            activeStore?.store || '—'
+          )}</span>
+          <span class="text-slate-600 mx-1">→</span>
+          <span class="text-red-400 font-bold">🔴 ${escapeHtml(
+            nextStore?.store || '—'
+          )}</span>
+          <span class="text-slate-600 mx-1">·</span>
+          ${stores.length} CAM · ${totalOffers} cupons
+        `;
       }
 
       const fallbackCamera = escapeHtml(svgPh('câmera'));
       const fallbackPhoto = escapeHtml(svgPh('sem foto'));
 
-      list.innerHTML = stores.map((store) => {
-        const isActive = store.id === activeStoreId;
+      list.innerHTML = stores.map((store, index) => {
+        const status = storeStatus(store);
+        const isActive = status.kind === 'pgm';
+        const isPreview = status.kind === 'pvw';
 
         const cleanYoutubeId = store.youtubeId
           ? extractYouTubeId(store.youtubeId)
@@ -1342,16 +1441,85 @@
         const safeAddress = escapeHtml(store.address);
         const safeYoutube = escapeHtml(store.youtubeId);
 
-        return `
-          <section class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 ${
-            isActive ? 'ring-2 ring-orange-500' : ''
-          }">
+        let sectionClass =
+          'bg-slate-950 rounded-xl p-3 space-y-2 border ';
+        let thumbBorder = 'border-slate-700';
+        let camBadgeClass = '';
+        let statusBadgeClass = '';
+        let statusBadgeText = '';
+        let overlayBadge = '';
 
-            <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${
-              isActive
-                ? 'border-orange-500'
-                : 'border-slate-700'
-            }">
+        if (isActive) {
+          sectionClass +=
+            'border-emerald-500/70 ring-2 ring-emerald-500';
+          thumbBorder = 'border-emerald-500';
+          camBadgeClass = 'bg-emerald-500 text-white';
+          statusBadgeClass =
+            'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+          statusBadgeText = '🟢 NO AR · PGM';
+          overlayBadge = `
+            <span class="absolute top-1 left-1 bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
+              NO AR
+            </span>
+          `;
+        } else if (isPreview) {
+          sectionClass += 'border-red-500/70 ring-2 ring-red-500';
+          thumbBorder = 'border-red-500';
+          camBadgeClass = 'bg-red-600 text-white';
+          statusBadgeClass =
+            'bg-red-500/20 text-red-300 border border-red-500/50';
+          statusBadgeText = '🔴 PRÓXIMO · PVW';
+          overlayBadge = `
+            <span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
+              PVW
+            </span>
+          `;
+        } else {
+          const tone = queueTone(status.pos);
+          sectionClass += tone.border;
+          camBadgeClass = tone.cam;
+          statusBadgeClass = tone.badge;
+          statusBadgeText = `🟠 FILA #${status.pos}`;
+        }
+
+        const actionBtn =
+          'w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition';
+
+        return `
+          <section class="${sectionClass}">
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded text-[10px] font-black shrink-0 ${camBadgeClass}">
+                  CAM ${index + 1}
+                </span>
+
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${statusBadgeClass}">
+                  ${statusBadgeText}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="moveStore(${store.id}, -1)"
+                  ${index === 0 ? 'disabled' : ''}
+                  class="${actionBtn}" title="Subir na fila">↑</button>
+
+                <button type="button" onclick="moveStore(${store.id}, 1)"
+                  ${index === stores.length - 1 ? 'disabled' : ''}
+                  class="${actionBtn}" title="Descer na fila">↓</button>
+
+                <button type="button" onclick="duplicateStore(${store.id})"
+                  class="${actionBtn}" title="Duplicar loja">⧉</button>
+
+                <button type="button" onclick="removeStore(${store.id})"
+                  class="${actionBtn} hover:bg-red-600/40 text-red-300"
+                  title="Remover loja/CAM">🗑</button>
+              </div>
+            </div>
+
+            <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${thumbBorder}">
 
               <img
                 src="${thumbnail || fallbackCamera}"
@@ -1360,22 +1528,7 @@
                 onerror="this.onerror=null;this.src='${fallbackCamera}'"
               />
 
-              ${
-                isActive
-                  ? `
-                    <span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
-                      NO AR
-                    </span>
-                  `
-                  : ''
-              }
-
-              <button
-                type="button"
-                onclick="removeStore(${store.id})"
-                class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 text-white text-[11px] flex items-center justify-center transition"
-                title="Remover loja/CAM">🗑</button>
+              ${overlayBadge}
 
               <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
                 🏪 ${safeStore}
@@ -1413,13 +1566,17 @@
               onclick="activateStore(${store.id})"
               class="w-full px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition ${
                 isActive
-                  ? 'bg-orange-500 text-white'
-                  : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40'
+                  ? 'bg-emerald-600 text-white'
+                  : isPreview
+                    ? 'bg-red-500/25 text-red-300 hover:bg-red-500/40 border border-red-500/50'
+                    : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40'
               }">
               ${
                 isActive
-                  ? '🔴 NO AR'
-                  : '🎥 Colocar no ar'
+                  ? '🟢 NO AR'
+                  : isPreview
+                    ? '🔴 COLOCAR NO AR (PVW)'
+                    : '🎥 Colocar no ar'
               }
             </button>
 
@@ -1453,14 +1610,14 @@
                 return `
                   <div class="bg-slate-900 rounded-lg p-2 border ${
                     isPresenting
-                      ? 'border-orange-500'
+                      ? 'border-emerald-500'
                       : 'border-slate-800'
                   }">
 
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                       <span class="text-[10px] font-bold ${
                         isPresenting
-                          ? 'text-orange-400'
+                          ? 'text-emerald-400'
                           : wasShown
                             ? 'text-slate-500'
                             : 'text-amber-300'
@@ -1480,12 +1637,11 @@
                           onclick="presentOffer(${offer.id})"
                           class="px-2 py-0.5 rounded text-[9px] font-extrabold ${
                             isPresenting
-                              ? 'bg-orange-500 text-white'
+                              ? 'bg-emerald-600 text-white'
                               : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                           }">
                           🎤 Apresentar
                         </button>
-
                         <button
                           type="button"
                           onclick="removeOffer(${store.id}, ${offer.id})"
@@ -1604,10 +1760,6 @@
       stores.forEach(collectStore);
     }
 
-    function nextId() {
-      return Date.now() + Math.floor(Math.random() * 1000);
-    }
-
     function addStore() {
       collectAllStores();
 
@@ -1632,7 +1784,53 @@
         }
       }, 60);
 
-      showToast('🎥 Nova loja/CAM adicionada');
+      showToast('🎥 Nova loja/CAM adicionada ao fim da fila');
+    }
+
+    function moveStore(storeId, dir) {
+      const i = stores.findIndex(s => s.id === storeId);
+      const j = i + dir;
+
+      if (i < 0 || j < 0 || j >= stores.length) return;
+
+      collectAllStores();
+
+      [stores[i], stores[j]] = [stores[j], stores[i]];
+
+      renderDirectorList();
+      renderLive();
+      saveAllData(false);
+
+      showToast(
+        dir === -1
+          ? '⬆️ CAM subiu na fila'
+          : '⬇️ CAM desceu na fila'
+      );
+    }
+
+    function duplicateStore(storeId) {
+      const idx = stores.findIndex(s => s.id === storeId);
+
+      if (idx < 0) return;
+
+      collectAllStores();
+
+      const src = stores[idx];
+      const copy = structuredClone(src);
+
+      copy.id = nextId();
+      copy.store = `${src.store || 'Loja'} (cópia)`;
+      copy.offers = (src.offers || []).map(o => ({
+        ...structuredClone(o),
+        id: nextId()
+      }));
+
+      stores.splice(idx + 1, 0, copy);
+
+      renderDirectorList();
+      saveAllData(false);
+
+      showToast('⧉ Loja duplicada — ajuste nome e câmera');
     }
 
     function removeStore(storeId) {
