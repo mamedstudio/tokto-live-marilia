@@ -42,33 +42,34 @@
       animation: pulse-live 1.6s ease-in-out infinite;
     }
 
-@keyframes reaction-float {
-  0% {
-    opacity: 0;
-    transform: translateY(12px) scale(.8);
-  }
+    @keyframes reaction-float {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(.8);
+      }
 
-  15% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+      15% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
 
-  100% {
-    opacity: 0;
-    transform: translateY(-125px) scale(1.18);
-  }
-}
+      100% {
+        opacity: 0;
+        transform: translateY(-125px) scale(1.18);
+      }
+    }
 
-.reaction-bubble {
-  position: absolute;
-  right: 18px;
-  bottom: 150px;
-  z-index: 25;
-  pointer-events: none;
-  opacity: 0;
-  animation: reaction-float 1.2s ease-out forwards;
-  will-change: transform, opacity;
-}
+    .reaction-bubble {
+      position: absolute;
+      right: 18px;
+      bottom: 150px;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      animation: reaction-float 1.2s ease-out forwards;
+      will-change: transform, opacity;
+    }
+
     @keyframes chat-in {
       from {
         opacity: 0;
@@ -199,6 +200,7 @@
         🎛️ Switcher
       </button>
     </header>
+
     <section
       id="video-stage"
       class="relative w-full h-[330px] bg-slate-900 overflow-hidden shrink-0">
@@ -329,6 +331,7 @@
         </button>
       </form>
     </section>
+
     <section
       class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
 
@@ -366,6 +369,7 @@
         Duplo QR Code SEFAZ
       </span>
     </footer>
+
     <div
       id="cupom-backdrop"
       onclick="closeCupomDrawer()"
@@ -464,6 +468,18 @@
           🔄 Atualizar fotos de todas as lojas
         </button>
 
+        <button
+          type="button"
+          onclick="addStore()"
+          class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-emerald-300 border border-emerald-500/40 shadow transition">
+          ➕ Adicionar nova loja / câmera (CAM)
+        </button>
+
+        <p
+          id="director-summary"
+          class="text-[10px] text-slate-500 text-center">
+        </p>
+
         <div
           id="director-list"
           class="space-y-4">
@@ -493,6 +509,7 @@
       ✅ Salvo!
     </div>
   </div>
+
   <script>
     const CUPOM_BASE =
       'https://cupomclic.tokto.com.br/c';
@@ -640,6 +657,7 @@
     let isMuted = true;
     let lastSyncedAt = 0;
     let currentVideoLoaded = null;
+
     function loadDataFromStorage() {
       try {
         const saved = JSON.parse(
@@ -648,6 +666,32 @@
 
         if (!saved) return;
 
+        // Formato novo: grava o array de lojas inteiro (inclui lojas/cupons criados)
+        if (Array.isArray(saved.stores) && saved.stores.length) {
+          stores = saved.stores.map(s => ({
+            ...s,
+            offers: Array.isArray(s.offers) ? s.offers : []
+          }));
+
+          if (Array.isArray(saved.shownOfferIds)) {
+            shownOfferIds = saved.shownOfferIds;
+          }
+
+          if (
+            saved.activeStoreId &&
+            stores.some(s => s.id === saved.activeStoreId)
+          ) {
+            activeStoreId = saved.activeStoreId;
+          }
+
+          if (saved.presentingOfferId) {
+            presentingOfferId = saved.presentingOfferId;
+          }
+
+          return;
+        }
+
+        // Formato antigo (legado): merge nos IDs fixos
         stores.forEach((store) => {
           const savedStore = saved.stores?.[store.id];
 
@@ -915,6 +959,7 @@
 
       return value || fallback;
     }
+
     function renderUpperThird() {
       const store = getActiveStore();
       const box = document.getElementById('upper-third');
@@ -1003,6 +1048,15 @@
       if (!store || !container) return;
 
       const safeStore = escapeHtml(store.store);
+
+      if (!store.offers.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center text-slate-400 text-xs font-bold border border-slate-200">
+            🎟️ Nenhum cupom cadastrado para ${safeStore} ainda.
+          </div>
+        `;
+        return;
+      }
 
       container.innerHTML = store.offers.map((offer) => {
         const soldOut = offer.stock <= 0;
@@ -1201,6 +1255,7 @@
 
       document.getElementById('cupom-iframe').src = '';
     }
+
     function toggleDirectorModal() {
       const modal = document.getElementById('director-modal');
 
@@ -1253,20 +1308,35 @@
 
       if (!list) return;
 
+      const summary = document.getElementById('director-summary');
+
+      if (summary) {
+        const totalOffers = stores.reduce(
+          (acc, s) => acc + (s.offers?.length || 0),
+          0
+        );
+
+        summary.textContent =
+          `${stores.length} loja(s) · ${totalOffers} cupom(ens)`;
+      }
+
       const fallbackCamera = escapeHtml(svgPh('câmera'));
       const fallbackPhoto = escapeHtml(svgPh('sem foto'));
 
       list.innerHTML = stores.map((store) => {
         const isActive = store.id === activeStoreId;
-        const cleanYoutubeId = extractYouTubeId(
-          store.youtubeId
-        );
 
-        const thumbnail = escapeHtml(
-          `https://img.youtube.com/vi/${encodeURIComponent(
-            cleanYoutubeId
-          )}/hqdefault.jpg`
-        );
+        const cleanYoutubeId = store.youtubeId
+          ? extractYouTubeId(store.youtubeId)
+          : '';
+
+        const thumbnail = cleanYoutubeId
+          ? escapeHtml(
+              `https://img.youtube.com/vi/${encodeURIComponent(
+                cleanYoutubeId
+              )}/hqdefault.jpg`
+            )
+          : '';
 
         const safeStore = escapeHtml(store.store);
         const safeAddress = escapeHtml(store.address);
@@ -1284,7 +1354,7 @@
             }">
 
               <img
-                src="${thumbnail}"
+                src="${thumbnail || fallbackCamera}"
                 alt="Prévia de ${safeStore}"
                 class="w-full h-full object-cover opacity-90"
                 onerror="this.onerror=null;this.src='${fallbackCamera}'"
@@ -1300,6 +1370,12 @@
                   `
                   : ''
               }
+
+              <button
+                type="button"
+                onclick="removeStore(${store.id})"
+                class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 text-white text-[11px] flex items-center justify-center transition"
+                title="Remover loja/CAM">🗑</button>
 
               <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
                 🏪 ${safeStore}
@@ -1352,6 +1428,12 @@
                 🎟️ Cupons desta loja:
               </p>
 
+              ${
+                store.offers.length === 0
+                  ? `<p class="text-[10px] text-slate-500 italic">Nenhum cupom ainda — adicione abaixo.</p>`
+                  : ''
+              }
+
               ${store.offers.map((offer) => {
                 const isPresenting =
                   offer.id === presentingOfferId &&
@@ -1392,16 +1474,24 @@
                         }
                       </span>
 
-                      <button
-                        type="button"
-                        onclick="presentOffer(${offer.id})"
-                        class="px-2 py-0.5 rounded text-[9px] font-extrabold ${
-                          isPresenting
-                            ? 'bg-orange-500 text-white'
-                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                        }">
-                        🎤 Apresentar
-                      </button>
+                      <div class="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onclick="presentOffer(${offer.id})"
+                          class="px-2 py-0.5 rounded text-[9px] font-extrabold ${
+                            isPresenting
+                              ? 'bg-orange-500 text-white'
+                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          }">
+                          🎤 Apresentar
+                        </button>
+
+                        <button
+                          type="button"
+                          onclick="removeOffer(${store.id}, ${offer.id})"
+                          class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-slate-800 text-red-300 hover:bg-red-600/40"
+                          title="Remover cupom">🗑</button>
+                      </div>
                     </div>
 
                     <div class="flex items-center gap-1.5 mb-1.5">
@@ -1497,11 +1587,157 @@
                   </div>
                 `;
               }).join('')}
+
+              <button
+                type="button"
+                onclick="addOffer(${store.id})"
+                class="w-full py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
+                ➕ Adicionar cupom a esta loja
+              </button>
             </div>
           </section>
         `;
       }).join('');
     }
+
+    function collectAllStores() {
+      stores.forEach(collectStore);
+    }
+
+    function nextId() {
+      return Date.now() + Math.floor(Math.random() * 1000);
+    }
+
+    function addStore() {
+      collectAllStores();
+
+      const id = nextId();
+
+      stores.push({
+        id,
+        store: 'Nova Loja',
+        address: 'Rua Exemplo, 000 • Marília/SP',
+        youtubeId: '',
+        offers: []
+      });
+
+      renderDirectorList();
+      saveAllData(false);
+
+      setTimeout(() => {
+        const el = document.getElementById(`st-name-${id}`);
+        if (el) {
+          el.focus();
+          el.select();
+        }
+      }, 60);
+
+      showToast('🎥 Nova loja/CAM adicionada');
+    }
+
+    function removeStore(storeId) {
+      const store = stores.find(s => s.id === storeId);
+
+      if (!store) return;
+
+      if (
+        !confirm(
+          `Remover "${store.store}" e todos os cupons dela?`
+        )
+      ) {
+        return;
+      }
+
+      collectAllStores();
+      stores = stores.filter(s => s.id !== storeId);
+
+      if (activeStoreId === storeId) {
+        const first = stores[0];
+
+        activeStoreId = first ? first.id : null;
+        presentingOfferId =
+          first && first.offers[0] ? first.offers[0].id : null;
+        shownOfferIds = [];
+
+        if (first) {
+          updateStorePill(first);
+          setLiveVideo(first.youtubeId);
+        }
+      }
+
+      renderLive();
+      renderDirectorList();
+      saveAllData(false);
+
+      showToast('🗑 Loja removida');
+    }
+
+    function addOffer(storeId) {
+      const store = stores.find(s => s.id === storeId);
+
+      if (!store) return;
+
+      collectStore(store);
+
+      const id = nextId();
+
+      store.offers.push({
+        id,
+        title: 'Novo produto',
+        oldPrice: 0,
+        price: 0,
+        subsidy: '0% OFF',
+        stock: 1,
+        maxStock: 1,
+        image: '',
+        cupomCode: ''
+      });
+
+      renderDirectorList();
+      saveAllData(false);
+
+      setTimeout(() => {
+        const el = document.getElementById(`cp-code-${id}`);
+        if (el) {
+          el.focus();
+          el.select();
+        }
+      }, 60);
+
+      showToast(
+        '🎟️ Cupom criado — cole o código e clique em 🔍 Buscar'
+      );
+    }
+
+    function removeOffer(storeId, offerId) {
+      const store = stores.find(s => s.id === storeId);
+
+      if (!store) return;
+
+      const offer = store.offers.find(o => o.id === offerId);
+
+      if (!offer) return;
+
+      if (!confirm(`Remover o cupom "${offer.title}"?`)) {
+        return;
+      }
+
+      collectStore(store);
+      store.offers = store.offers.filter(o => o.id !== offerId);
+
+      if (presentingOfferId === offerId) {
+        presentingOfferId = store.offers[0]?.id || null;
+      }
+
+      shownOfferIds = shownOfferIds.filter(id => id !== offerId);
+
+      renderLive();
+      renderDirectorList();
+      saveAllData(false);
+
+      showToast('🗑 Cupom removido');
+    }
+
     function collectStore(store) {
       store.store = val(
         `st-name-${store.id}`,
@@ -1513,12 +1749,14 @@
         store.address
       );
 
-      store.youtubeId = extractYouTubeId(
-        val(
-          `st-yt-${store.id}`,
-          store.youtubeId
-        )
+      store.youtubeId = val(
+        `st-yt-${store.id}`,
+        store.youtubeId
       );
+
+      if (store.youtubeId) {
+        store.youtubeId = extractYouTubeId(store.youtubeId);
+      }
 
       store.offers.forEach((offer) => {
         offer.cupomCode = val(
@@ -1569,35 +1807,15 @@
     function saveAllData(closeModal = true) {
       stores.forEach(collectStore);
 
-      const data = {
-        stores: {},
-        offers: {}
-      };
-
-      stores.forEach((store) => {
-        data.stores[store.id] = {
-          store: store.store,
-          address: store.address,
-          youtubeId: store.youtubeId
-        };
-
-        store.offers.forEach((offer) => {
-          data.offers[offer.id] = {
-            cupomCode: offer.cupomCode,
-            title: offer.title,
-            oldPrice: offer.oldPrice,
-            price: offer.price,
-            stock: offer.stock,
-            maxStock: offer.maxStock,
-            subsidy: offer.subsidy,
-            image: offer.image
-          };
-        });
-      });
-
       localStorage.setItem(
         'tokto_switcher_data',
-        JSON.stringify(data)
+        JSON.stringify({
+          stores,
+          activeStoreId,
+          presentingOfferId,
+          shownOfferIds,
+          savedAt: Date.now()
+        })
       );
 
       pushLiveState();
@@ -1829,31 +2047,33 @@
         toast.classList.remove('show');
       }, 2200);
     }
+
     function spawnReaction(emoji) {
-  const stage = document.getElementById('video-stage');
+      const stage = document.getElementById('video-stage');
 
-  if (!stage) return;
+      if (!stage) return;
 
-  const reaction = document.createElement('div');
+      const reaction = document.createElement('div');
 
-  reaction.className = 'reaction-bubble text-2xl';
-  reaction.textContent = emoji;
+      reaction.className = 'reaction-bubble text-2xl';
+      reaction.textContent = emoji;
 
-  reaction.style.right =
-    `${18 + Math.random() * 32}px`;
+      reaction.style.right =
+        `${18 + Math.random() * 32}px`;
 
-  reaction.style.bottom =
-    `${135 + Math.random() * 30}px`;
+      reaction.style.bottom =
+        `${135 + Math.random() * 30}px`;
 
-  reaction.style.animationDuration =
-    `${1 + Math.random() * .35}s`;
+      reaction.style.animationDuration =
+        `${1 + Math.random() * .35}s`;
 
-  stage.appendChild(reaction);
+      stage.appendChild(reaction);
 
-  setTimeout(() => {
-    reaction.remove();
-  }, 1500);
-}
+      setTimeout(() => {
+        reaction.remove();
+      }, 1500);
+    }
+
     let ytPlayer = null;
     let ytReady = false;
     let pendingVideoId = null;
@@ -1867,13 +2087,23 @@
     }
 
     function setLiveVideo(videoId) {
-      const cleanId = extractYouTubeId(videoId);
+      const offline = document.getElementById('yt-offline');
+
+      const cleanId =
+        videoId && String(videoId).trim()
+          ? extractYouTubeId(videoId)
+          : '';
+
+      if (!cleanId) {
+        currentVideoLoaded = null;
+
+        if (offline) offline.classList.remove('hidden');
+        return;
+      }
 
       currentVideoLoaded = cleanId;
 
-      document
-        .getElementById('yt-offline')
-        .classList.add('hidden');
+      if (offline) offline.classList.add('hidden');
 
       if (
         ytReady &&
@@ -1929,7 +2159,7 @@
       ytPlayer = new YT.Player('yt-player', {
         width: '100%',
         height: '100%',
-        videoId: currentVideoLoaded,
+        videoId: currentVideoLoaded || undefined,
 
         playerVars: {
           autoplay: 1,
@@ -2136,6 +2366,9 @@
       const store = getActiveStore();
 
       if (store) {
+        updateStorePill(store);
+        setLiveVideo(store.youtubeId);
+
         store.offers.forEach((offer) => {
           loadOfferImage(offer, false).then((loaded) => {
             if (!loaded) return;
@@ -2168,4 +2401,3 @@
   </script>
 </body>
 </html>
-
