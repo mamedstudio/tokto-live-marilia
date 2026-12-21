@@ -29,13 +29,8 @@
     }
 
     @keyframes pulse-live {
-      0%, 100% {
-        opacity: 1;
-      }
-
-      50% {
-        opacity: .65;
-      }
+      0%, 100% { opacity: 1; }
+      50% { opacity: .65; }
     }
 
     .dot-live {
@@ -43,20 +38,9 @@
     }
 
     @keyframes reaction-float {
-      0% {
-        opacity: 0;
-        transform: translateY(12px) scale(.8);
-      }
-
-      15% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-
-      100% {
-        opacity: 0;
-        transform: translateY(-125px) scale(1.18);
-      }
+      0% { opacity: 0; transform: translateY(12px) scale(.8); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-125px) scale(1.18); }
     }
 
     .reaction-bubble {
@@ -71,15 +55,8 @@
     }
 
     @keyframes chat-in {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .chat-msg {
@@ -159,6 +136,94 @@
     #director-modal.open {
       opacity: 1;
       pointer-events: auto;
+    }
+
+    /* Timeline de programação */
+    .prog-timeline {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+    }
+
+    .prog-cell {
+      flex: 0 0 auto;
+      min-width: 110px;
+      max-width: 140px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s ease;
+      border: 2px solid transparent;
+      position: relative;
+    }
+
+    .prog-cell:active {
+      transform: scale(.96);
+    }
+
+    .prog-cell.pgm {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      box-shadow: 0 0 12px rgba(16, 185, 129, .4);
+    }
+
+    .prog-cell.pvw {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      border-color: #f87171;
+      box-shadow: 0 0 12px rgba(239, 68, 68, .4);
+    }
+
+    .prog-cell.queue-1 {
+      background: rgba(249, 115, 22, .25);
+      border-color: rgba(249, 115, 22, .5);
+    }
+
+    .prog-cell.queue-2 {
+      background: rgba(217, 119, 6, .2);
+      border-color: rgba(217, 119, 6, .4);
+    }
+
+    .prog-cell.queue-3 {
+      background: rgba(120, 113, 108, .25);
+      border-color: rgba(120, 113, 108, .4);
+    }
+
+    .prog-arrow {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      font-size: 14px;
+      padding: 0 4px;
+    }
+
+    .prog-next-btn {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, .4);
+      transition: all .15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prog-next-btn:active {
+      transform: scale(.95);
+    }
+
+    .prog-next-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -460,50 +525,90 @@
           </button>
         </header>
 
+        <!-- LEGENDA -->
         <div class="flex items-center justify-center gap-3 text-[10px] font-bold bg-slate-950 border border-slate-800 rounded-lg py-1.5">
           <span class="text-emerald-400">🟢 NO AR (PGM)</span>
           <span class="text-red-400">🔴 PRÓXIMO (PVW)</span>
           <span class="text-orange-400">🟠 FILA</span>
         </div>
 
-        <button
-          type="button"
-          onclick="refreshAllImages()"
-          id="btn-refresh"
-          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white shadow transition">
-          🔄 Atualizar fotos de todas as lojas
-        </button>
+        <!-- AÇÕES GERAIS -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="refreshAllImages()"
+            id="btn-refresh"
+            class="py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-[10px] font-extrabold text-white shadow transition">
+            🔄 Atualizar fotos
+          </button>
 
-        <button
-          type="button"
-          onclick="addStore()"
-          class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-emerald-300 border border-emerald-500/40 shadow transition">
-          ➕ Adicionar nova loja / câmera (CAM)
-        </button>
-
-        <p
-          id="director-summary"
-          class="text-[10px] text-slate-500 text-center">
-        </p>
-
-        <div
-          id="director-list"
-          class="space-y-4">
+          <button
+            type="button"
+            onclick="addStore()"
+            class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[10px] font-extrabold text-emerald-300 border border-emerald-500/40 shadow transition">
+            ➕ Nova loja / CAM
+          </button>
         </div>
 
-        <button
-          type="button"
-          onclick="saveAllData()"
-          class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">
-          💾 Salvar e sincronizar celulares
-        </button>
+        <!-- ============================================================
+             TIMELINE DE PROGRAMAÇÃO (controle principal)
+             ============================================================ -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              📺 Programação da live
+            </p>
+            <p id="director-summary" class="text-[9px] text-slate-500"></p>
+          </div>
 
-        <button
-          type="button"
-          onclick="resetStocks()"
-          class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">
-          🔄 Repor estoques para nova demonstração
-        </button>
+          <!-- Barra horizontal com as lojas em sequência -->
+          <div id="prog-timeline" class="prog-timeline no-scrollbar pb-1"></div>
+
+          <!-- Botão PRÓXIMO central -->
+          <div class="flex items-center justify-center">
+            <button
+              type="button"
+              id="btn-next"
+              onclick="advanceNext()"
+              class="prog-next-btn">
+              ▶ PRÓXIMO
+            </button>
+          </div>
+
+          <p class="text-[9px] text-slate-500 text-center leading-tight">
+            A loja no ar vai para o final da fila. A próxima assume o PGM e a seguinte vira PVW.
+          </p>
+        </div>
+
+        <!-- ============================================================
+             CARDS DE EDIÇÃO (apenas dados)
+             ============================================================ -->
+        <div class="border-t border-slate-800 pt-2">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+            📝 Edição das lojas e cupons
+          </p>
+
+          <div
+            id="director-list"
+            class="space-y-3">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            onclick="saveAllData()"
+            class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">
+            💾 Salvar
+          </button>
+
+          <button
+            type="button"
+            onclick="resetStocks()"
+            class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">
+            🔄 Repor estoques
+          </button>
+        </div>
       </div>
     </section>
 
@@ -517,57 +622,31 @@
   </div>
 
   <script>
-    const CUPOM_BASE =
-      'https://cupomclic.tokto.com.br/c';
-
+    const CUPOM_BASE = 'https://cupomclic.tokto.com.br/c';
     const OWN_FN = '/api/cupom?code=';
-    const DIRECT_API =
-      'https://api.cupomclic.tokto.com.br/c/';
-
+    const DIRECT_API = 'https://api.cupomclic.tokto.com.br/c/';
     const LIVE_STATE_API = '/api/live-state';
 
     const isDirector =
       new URLSearchParams(location.search).get('diretor') === '1';
 
     if (isDirector) {
-      document
-        .getElementById('btn-switcher')
-        .classList.remove('hidden');
+      document.getElementById('btn-switcher').classList.remove('hidden');
     }
 
     function escapeHtml(value) {
       return String(value ?? '').replace(
         /[&<>"']/g,
-        char => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        }[char])
+        char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])
       );
     }
 
     function svgPh(label = 'sem foto') {
       return 'data:image/svg+xml,' + encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg"
-             width="200" height="200">
-          <rect width="200" height="200"
-                fill="#1e293b"/>
-          <text x="100" y="95"
-                font-family="Arial"
-                font-size="15"
-                fill="#64748b"
-                text-anchor="middle">
-            Tokto Live
-          </text>
-          <text x="100" y="118"
-                font-family="Arial"
-                font-size="11"
-                fill="#475569"
-                text-anchor="middle">
-            ${escapeHtml(label)}
-          </text>
+        <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+          <rect width="200" height="200" fill="#1e293b"/>
+          <text x="100" y="95" font-family="Arial" font-size="15" fill="#64748b" text-anchor="middle">Tokto Live</text>
+          <text x="100" y="118" font-family="Arial" font-size="11" fill="#475569" text-anchor="middle">${escapeHtml(label)}</text>
         </svg>
       `);
     }
@@ -579,79 +658,27 @@
         address: 'Rua Coronel Galdino de Almeida, 677 • Marília/SP',
         youtubeId: '5fVPqfUqrgo',
         offers: [
-          {
-            id: 101,
-            title: 'Churrasqueira Bafinho',
-            oldPrice: 125,
-            price: 60,
-            subsidy: '52% OFF',
-            stock: 3,
-            maxStock: 10,
-            image: '',
-            cupomCode: 'ut0t'
-          },
-          {
-            id: 102,
-            title: '2 Espetos Alumínio 60cm',
-            oldPrice: 60,
-            price: 32,
-            subsidy: '47% OFF',
-            stock: 6,
-            maxStock: 10,
-            image: '',
-            cupomCode: 'w0bf'
-          },
-          {
-            id: 103,
-            title: 'Kit de Alicates · 3 peças',
-            oldPrice: 80,
-            price: 30,
-            subsidy: '62% OFF',
-            stock: 8,
-            maxStock: 12,
-            image: '',
-            cupomCode: 'nvc5'
-          }
+          { id: 101, title: 'Churrasqueira Bafinho', oldPrice: 125, price: 60, subsidy: '52% OFF', stock: 3, maxStock: 10, image: '', cupomCode: 'ut0t' },
+          { id: 102, title: '2 Espetos Alumínio 60cm', oldPrice: 60, price: 32, subsidy: '47% OFF', stock: 6, maxStock: 10, image: '', cupomCode: 'w0bf' },
+          { id: 103, title: 'Kit de Alicates · 3 peças', oldPrice: 80, price: 30, subsidy: '62% OFF', stock: 8, maxStock: 12, image: '', cupomCode: 'nvc5' }
         ]
       },
-
       {
         id: 2,
         store: 'Boutique Bella Rua',
         address: 'Rua São Luiz, 412 • Marília/SP',
         youtubeId: '5fVPqfUqrgo',
         offers: [
-          {
-            id: 201,
-            title: 'Blazer Alfaiataria Linho',
-            oldPrice: 120,
-            price: 60,
-            subsidy: '50% OFF',
-            stock: 3,
-            maxStock: 10,
-            image: '',
-            cupomCode: 'blazer01'
-          }
+          { id: 201, title: 'Blazer Alfaiataria Linho', oldPrice: 120, price: 60, subsidy: '50% OFF', stock: 3, maxStock: 10, image: '', cupomCode: 'blazer01' }
         ]
       },
-
       {
         id: 3,
         store: 'Farmácia Magistral',
         address: 'Av. Sampaio Vidal, 290 • Marília/SP',
         youtubeId: '5fVPqfUqrgo',
         offers: [
-          {
-            id: 301,
-            title: 'Kit Colágeno Verisol',
-            oldPrice: 110,
-            price: 55,
-            subsidy: '50% OFF',
-            stock: 5,
-            maxStock: 10,
-            image: '',
-            cupomCode: 'colageno01'
-          }
+          { id: 301, title: 'Kit Colágeno Verisol', oldPrice: 110, price: 55, subsidy: '50% OFF', stock: 5, maxStock: 10, image: '', cupomCode: 'colageno01' }
         ]
       }
     ];
@@ -671,52 +698,29 @@
 
     function loadDataFromStorage() {
       try {
-        const saved = JSON.parse(
-          localStorage.getItem('tokto_switcher_data') || 'null'
-        );
-
+        const saved = JSON.parse(localStorage.getItem('tokto_switcher_data') || 'null');
         if (!saved) return;
 
-        // Formato novo: grava o array de lojas inteiro (inclui lojas/cupons criados)
         if (Array.isArray(saved.stores) && saved.stores.length) {
-          stores = saved.stores.map(s => ({
-            ...s,
-            offers: Array.isArray(s.offers) ? s.offers : []
-          }));
-
-          if (Array.isArray(saved.shownOfferIds)) {
-            shownOfferIds = saved.shownOfferIds;
-          }
-
-          if (
-            saved.activeStoreId &&
-            stores.some(s => s.id === saved.activeStoreId)
-          ) {
+          stores = saved.stores.map(s => ({ ...s, offers: Array.isArray(s.offers) ? s.offers : [] }));
+          if (Array.isArray(saved.shownOfferIds)) shownOfferIds = saved.shownOfferIds;
+          if (saved.activeStoreId && stores.some(s => s.id === saved.activeStoreId)) {
             activeStoreId = saved.activeStoreId;
           }
-
-          if (saved.presentingOfferId) {
-            presentingOfferId = saved.presentingOfferId;
-          }
-
+          if (saved.presentingOfferId) presentingOfferId = saved.presentingOfferId;
           return;
         }
 
-        // Formato antigo (legado): merge nos IDs fixos
         stores.forEach((store) => {
           const savedStore = saved.stores?.[store.id];
-
           if (savedStore) {
             store.store = savedStore.store || store.store;
             store.address = savedStore.address || store.address;
             store.youtubeId = savedStore.youtubeId || store.youtubeId;
           }
-
           store.offers.forEach((offer) => {
             const savedOffer = saved.offers?.[offer.id];
-
             if (!savedOffer) return;
-
             offer.cupomCode = savedOffer.cupomCode || offer.cupomCode;
             offer.title = savedOffer.title || offer.title;
             offer.oldPrice = savedOffer.oldPrice ?? offer.oldPrice;
@@ -732,25 +736,15 @@
       }
     }
 
-    if (isDirector) {
-      loadDataFromStorage();
-    }
+    if (isDirector) loadDataFromStorage();
 
     async function pushLiveState() {
       if (!isDirector) return;
-
       try {
         await fetch(LIVE_STATE_API, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            activeStoreId,
-            presentingOfferId,
-            shownOfferIds,
-            stores
-          })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ activeStoreId, presentingOfferId, shownOfferIds, stores })
         });
       } catch (error) {
         console.warn('Sincronização indisponível.', error);
@@ -759,51 +753,21 @@
 
     async function pullLiveState() {
       if (isDirector) return;
-
       try {
-        const response = await fetch(
-          `${LIVE_STATE_API}?t=${Date.now()}`
-        );
-
+        const response = await fetch(`${LIVE_STATE_API}?t=${Date.now()}`);
         if (!response.ok) return;
-
         const data = await response.json();
         const state = data?.state;
-
-        if (
-          !state ||
-          !state.updatedAt ||
-          state.updatedAt <= lastSyncedAt
-        ) {
-          return;
-        }
-
+        if (!state || !state.updatedAt || state.updatedAt <= lastSyncedAt) return;
         lastSyncedAt = state.updatedAt;
-
-        if (Array.isArray(state.stores) && state.stores.length) {
-          stores = state.stores;
-        }
-
+        if (Array.isArray(state.stores) && state.stores.length) stores = state.stores;
         activeStoreId = state.activeStoreId || activeStoreId;
-        presentingOfferId =
-          state.presentingOfferId || presentingOfferId;
-
-        shownOfferIds = Array.isArray(state.shownOfferIds)
-          ? state.shownOfferIds
-          : [];
-
+        presentingOfferId = state.presentingOfferId || presentingOfferId;
+        shownOfferIds = Array.isArray(state.shownOfferIds) ? state.shownOfferIds : [];
         const store = getActiveStore();
-
         if (!store) return;
-
-        const offerExists = store.offers.some(
-          offer => offer.id === presentingOfferId
-        );
-
-        if (!offerExists && store.offers.length) {
-          presentingOfferId = store.offers[0].id;
-        }
-
+        const offerExists = store.offers.some(offer => offer.id === presentingOfferId);
+        if (!offerExists && store.offers.length) presentingOfferId = store.offers[0].id;
         updateStorePill(store);
         setLiveVideo(store.youtubeId);
         renderLive();
@@ -813,142 +777,71 @@
     }
 
     function getActiveStore() {
-      return (
-        stores.find(store => store.id === activeStoreId) ||
-        stores[0]
-      );
+      return stores.find(store => store.id === activeStoreId) || stores[0];
     }
 
     function findOffer(offerId) {
       for (const store of stores) {
-        const offer = store.offers.find(
-          item => item.id === offerId
-        );
-
-        if (offer) {
-          return { offer, store };
-        }
+        const offer = store.offers.find(item => item.id === offerId);
+        if (offer) return { offer, store };
       }
-
       return null;
     }
 
     function formatBRL(value) {
-      return Number(value || 0).toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-      });
+      return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function buildCupomUrl(offer) {
-      return `${CUPOM_BASE}/${encodeURIComponent(
-        offer.cupomCode
-      )}`;
+      return `${CUPOM_BASE}/${encodeURIComponent(offer.cupomCode)}`;
     }
 
     function updateStorePill(store) {
       const pill = document.getElementById('live-store-pill');
-
       if (!pill || !store) return;
-
-      const shortAddress = store.address
-        .split('•')[0]
-        .trim();
-
+      const shortAddress = store.address.split('•')[0].trim();
       pill.textContent = `${store.store} • ${shortAddress}`;
     }
 
     async function fetchCupom(code) {
       if (!code) return null;
-
-      const urls = [
-        OWN_FN + encodeURIComponent(code),
-        DIRECT_API + encodeURIComponent(code)
-      ];
-
+      const urls = [OWN_FN + encodeURIComponent(code), DIRECT_API + encodeURIComponent(code)];
       for (const url of urls) {
         try {
           const response = await fetch(url);
-
           if (!response.ok) continue;
-
-          const contentType =
-            response.headers.get('content-type') || '';
-
+          const contentType = response.headers.get('content-type') || '';
           if (contentType.includes('application/json')) {
             const data = await response.json();
             const source = data.data || data;
-
-            const image =
-              source.thumbnail_url ||
-              source.image ||
-              source.photo ||
-              source.og_image ||
-              '';
-
+            const image = source.thumbnail_url || source.image || source.photo || source.og_image || '';
             if (image || source.name || source.title) {
-              return {
-                thumbnail_url: image,
-                name: source.name || source.title || '',
-                price_store: source.price_store,
-                price: source.price
-              };
+              return { thumbnail_url: image, name: source.name || source.title || '', price_store: source.price_store, price: source.price };
             }
           } else {
             const html = await response.text();
-
-            const imageMatch =
-              html.match(
-                /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i
-              ) ||
-              html.match(
-                /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i
-              );
-
-            const titleMatch = html.match(
-              /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i
-            );
-
-            if (imageMatch?.[1]) {
-              return {
-                thumbnail_url: imageMatch[1],
-                name: titleMatch?.[1] || ''
-              };
-            }
+            const imageMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+              html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+            const titleMatch = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
+            if (imageMatch?.[1]) return { thumbnail_url: imageMatch[1], name: titleMatch?.[1] || '' };
           }
         } catch (error) {
           console.warn('Falha ao consultar cupom.', error);
         }
       }
-
       return null;
     }
 
     async function loadOfferImage(offer, force = false) {
       if (!force && offer.image) return true;
-
       const data = await fetchCupom(offer.cupomCode);
-
       if (!data?.thumbnail_url) return false;
-
       offer.image = data.thumbnail_url;
-
       if (force) {
-        if (data.name) {
-          offer.title = data.name;
-        }
-
-        if (data.price_store != null) {
-          offer.oldPrice =
-            parseFloat(data.price_store) || offer.oldPrice;
-        }
-
-        if (data.price != null) {
-          offer.price =
-            parseFloat(data.price) || offer.price;
-        }
+        if (data.name) offer.title = data.name;
+        if (data.price_store != null) offer.oldPrice = parseFloat(data.price_store) || offer.oldPrice;
+        if (data.price != null) offer.price = parseFloat(data.price) || offer.price;
       }
-
       return true;
     }
 
@@ -960,265 +853,108 @@
     function num(id, fallback) {
       const element = document.getElementById(id);
       const value = element ? parseFloat(element.value) : NaN;
-
       return Number.isFinite(value) ? value : fallback;
     }
 
     function val(id, fallback) {
       const element = document.getElementById(id);
       const value = element?.value?.trim();
-
       return value || fallback;
     }
 
     function renderUpperThird() {
       const store = getActiveStore();
       const box = document.getElementById('upper-third');
-
       if (!store || !box) return;
-
-      const offer =
-        store.offers.find(
-          item => item.id === presentingOfferId
-        ) || store.offers[0];
-
-      if (!offer) {
-        box.innerHTML = '';
-        return;
-      }
-
+      const offer = store.offers.find(item => item.id === presentingOfferId) || store.offers[0];
+      if (!offer) { box.innerHTML = ''; return; }
       const soldOut = offer.stock <= 0;
       const safeTitle = escapeHtml(offer.title);
       const safeSubsidy = escapeHtml(offer.subsidy);
-      const image = escapeHtml(
-        offer.image || svgPh('sem foto')
-      );
-
+      const image = escapeHtml(offer.image || svgPh('sem foto'));
       box.innerHTML = `
         <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500">
           <div class="flex items-center gap-3">
             <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-              <img
-                src="${image}"
-                alt="${safeTitle}"
-                class="w-full h-full object-cover"
-                onerror="imgFail(this)"
-              />
-
-              <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">
-                🔥 NO AR
-              </span>
+              <img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)" />
+              <span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span>
             </div>
-
             <div class="flex-1 min-w-0">
-              <p class="text-[10px] font-extrabold text-orange-600 truncate">
-                ${safeSubsidy}
-              </p>
-
-              <h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">
-                ${safeTitle}
-              </h3>
-
+              <p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p>
+              <h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3>
               <div class="flex items-baseline gap-1.5">
-                <span class="text-[11px] text-slate-400 line-through">
-                  ${formatBRL(offer.oldPrice)}
-                </span>
-
-                <span class="text-base font-black text-emerald-600">
-                  ${formatBRL(offer.price)}
-                </span>
-
-                <span class="text-[10px] text-slate-500">
-                  no Pix
-                </span>
+                <span class="text-[11px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span>
+                <span class="text-base font-black text-emerald-600">${formatBRL(offer.price)}</span>
+                <span class="text-[10px] text-slate-500">no Pix</span>
               </div>
             </div>
-
-            <button
-              type="button"
-              onclick="openCupomDrawer(${offer.id})"
-              ${soldOut ? 'disabled' : ''}
-              class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${
-                soldOut
-                  ? 'bg-slate-200 text-slate-400'
-                  : 'bg-emerald-600 active:scale-95 text-white shadow-md'
-              }">
+            <button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut ? 'disabled' : ''}
+              class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut ? 'bg-slate-200 text-slate-400' : 'bg-emerald-600 active:scale-95 text-white shadow-md'}">
               ${soldOut ? 'Esgotado' : '💠 Comprar'}
             </button>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderOffers() {
       const store = getActiveStore();
-      const container = document.getElementById(
-        'offers-container'
-      );
-
+      const container = document.getElementById('offers-container');
       if (!store || !container) return;
-
       const safeStore = escapeHtml(store.store);
-
       if (!store.offers.length) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 text-center text-slate-400 text-xs font-bold border border-slate-200">
-            🎟️ Nenhum cupom cadastrado para ${safeStore} ainda.
-          </div>
-        `;
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-400 text-xs font-bold border border-slate-200">🎟️ Nenhum cupom cadastrado para ${safeStore} ainda.</div>`;
         return;
       }
-
       container.innerHTML = store.offers.map((offer) => {
         const soldOut = offer.stock <= 0;
-
-        const percentage = offer.maxStock > 0
-          ? Math.max(
-              0,
-              Math.min(
-                100,
-                Math.round(
-                  (offer.stock / offer.maxStock) * 100
-                )
-              )
-            )
-          : 0;
-
-        const isPresenting =
-          offer.id === presentingOfferId;
-
-        const wasShown =
-          shownOfferIds.includes(offer.id);
-
+        const percentage = offer.maxStock > 0 ? Math.max(0, Math.min(100, Math.round((offer.stock / offer.maxStock) * 100))) : 0;
+        const isPresenting = offer.id === presentingOfferId;
+        const wasShown = shownOfferIds.includes(offer.id);
         const safeTitle = escapeHtml(offer.title);
         const safeSubsidy = escapeHtml(offer.subsidy);
-        const image = escapeHtml(
-          offer.image || svgPh('sem foto')
-        );
-
+        const image = escapeHtml(offer.image || svgPh('sem foto'));
         const statusBadge = isPresenting
-          ? `
-            <span class="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
-              🔥 NO AR AGORA
-            </span>
-          `
+          ? `<span class="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>🔥 NO AR AGORA</span>`
           : wasShown
-            ? `
-              <span class="inline-flex items-center gap-1 bg-slate-200 text-slate-600 text-[9px] font-extrabold px-2 py-0.5 rounded-full">
-                ✓ Já foi ao ar
-              </span>
-            `
-            : `
-              <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">
-                ⏳ Na fila
-              </span>
-            `;
-
+            ? `<span class="inline-flex items-center gap-1 bg-slate-200 text-slate-600 text-[9px] font-extrabold px-2 py-0.5 rounded-full">✓ Já foi ao ar</span>`
+            : `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">⏳ Na fila</span>`;
         return `
-          <article class="bg-white rounded-2xl p-3.5 transition shadow-sm border ${
-            isPresenting
-              ? 'border-orange-500 ring-2 ring-orange-500/20'
-              : 'border-slate-200'
-          } ${
-            wasShown && !isPresenting
-              ? 'opacity-70'
-              : ''
-          }">
-
+          <article class="bg-white rounded-2xl p-3.5 transition shadow-sm border ${isPresenting ? 'border-orange-500 ring-2 ring-orange-500/20' : 'border-slate-200'} ${wasShown && !isPresenting ? 'opacity-70' : ''}">
             <div class="flex items-center justify-between gap-2 mb-2">
               ${statusBadge}
-
-              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                ${safeSubsidy}
-              </span>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${safeSubsidy}</span>
             </div>
-
             <div class="flex gap-3">
               <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                <img
-                  src="${image}"
-                  alt="${safeTitle}"
-                  class="w-full h-full object-cover"
-                  onerror="imgFail(this)"
-                />
-
-                <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">
-                  1/CPF
-                </span>
+                <img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)" />
+                <span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span>
               </div>
-
               <div class="flex-1 min-w-0">
-                <p class="text-[11px] font-bold text-emerald-700 truncate">
-                  🏪 ${safeStore}
-                </p>
-
-                <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">
-                  ${safeTitle}
-                </h3>
-
+                <p class="text-[11px] font-bold text-emerald-700 truncate">🏪 ${safeStore}</p>
+                <h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">${safeTitle}</h3>
                 <div class="flex items-baseline gap-1.5 mt-1">
-                  <span class="text-xs text-slate-400 line-through">
-                    ${formatBRL(offer.oldPrice)}
-                  </span>
-
-                  <span class="text-lg font-black text-emerald-600">
-                    ${formatBRL(offer.price)}
-                  </span>
-
-                  <span class="text-[11px] text-slate-500 font-medium">
-                    no Pix
-                  </span>
+                  <span class="text-xs text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span>
+                  <span class="text-lg font-black text-emerald-600">${formatBRL(offer.price)}</span>
+                  <span class="text-[11px] text-slate-500 font-medium">no Pix</span>
                 </div>
               </div>
             </div>
-
             <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3">
               <div class="flex-1">
                 <div class="flex items-center justify-between text-[11px] mb-1">
-                  <span class="font-bold ${
-                    soldOut
-                      ? 'text-red-600'
-                      : 'text-orange-600'
-                  }">
-                    ${
-                      soldOut
-                        ? 'ESGOTADO'
-                        : `Restam ${offer.stock} de ${offer.maxStock} un.`
-                    }
-                  </span>
-
-                  <span class="text-slate-400 font-semibold">
-                    ${percentage}%
-                  </span>
+                  <span class="font-bold ${soldOut ? 'text-red-600' : 'text-orange-600'}">${soldOut ? 'ESGOTADO' : `Restam ${offer.stock} de ${offer.maxStock} un.`}</span>
+                  <span class="text-slate-400 font-semibold">${percentage}%</span>
                 </div>
-
                 <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div
-                    class="h-full ${
-                      soldOut
-                        ? 'bg-red-500'
-                        : 'bg-orange-500'
-                    } transition-all duration-300"
-                    style="width: ${percentage}%">
-                  </div>
+                  <div class="h-full ${soldOut ? 'bg-red-500' : 'bg-orange-500'} transition-all duration-300" style="width: ${percentage}%"></div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                onclick="openCupomDrawer(${offer.id})"
-                ${soldOut ? 'disabled' : ''}
-                class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] transition ${
-                  soldOut
-                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                    : 'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md'
-                }">
+              <button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut ? 'disabled' : ''}
+                class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] transition ${soldOut ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md'}">
                 ${soldOut ? 'Encerrado' : '💠 Comprar'}
               </button>
             </div>
-          </article>
-        `;
+          </article>`;
       }).join('');
     }
 
@@ -1229,531 +965,296 @@
 
     function openCupomDrawer(offerId) {
       const found = findOffer(offerId);
-
       if (!found) return;
-
       const title = document.getElementById('cupom-title');
       const store = document.getElementById('cupom-store');
       const iframe = document.getElementById('cupom-iframe');
       const external = document.getElementById('cupom-external');
-
       const url = buildCupomUrl(found.offer);
-
       title.textContent = found.offer.title;
-      store.textContent =
-        `${found.store.store} • ${found.store.address}`;
-
+      store.textContent = `${found.store.store} • ${found.store.address}`;
       iframe.src = url;
       external.href = url;
-
-      document
-        .getElementById('cupom-backdrop')
-        .classList.add('open');
-
-      document
-        .getElementById('cupom-drawer')
-        .classList.add('open');
+      document.getElementById('cupom-backdrop').classList.add('open');
+      document.getElementById('cupom-drawer').classList.add('open');
     }
 
     function closeCupomDrawer() {
-      document
-        .getElementById('cupom-drawer')
-        .classList.remove('open');
-
-      document
-        .getElementById('cupom-backdrop')
-        .classList.remove('open');
-
+      document.getElementById('cupom-drawer').classList.remove('open');
+      document.getElementById('cupom-backdrop').classList.remove('open');
       document.getElementById('cupom-iframe').src = '';
     }
 
     function toggleDirectorModal() {
       const modal = document.getElementById('director-modal');
-
       if (modal.classList.contains('hidden')) {
         modal.classList.remove('hidden');
-
-        setTimeout(() => {
-          modal.classList.add('open');
-        }, 10);
-
-        renderDirectorList();
+        setTimeout(() => modal.classList.add('open'), 10);
+        renderDirectorModal();
       } else {
         modal.classList.remove('open');
-
-        setTimeout(() => {
-          modal.classList.add('hidden');
-        }, 200);
+        setTimeout(() => modal.classList.add('hidden'), 200);
       }
     }
 
     function extractYouTubeId(input) {
-      if (!input) return '5fVPqfUqrgo';
-
+      if (!input) return '';
       const value = input.trim();
-
-      if (/^[a-zA-Z0-9_-]{11}$/.test(value)) {
-        return value;
-      }
-
+      if (/^[a-zA-Z0-9_-]{11}$/.test(value)) return value;
       const patterns = [
         /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
         /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
         /youtu\.be\/([a-zA-Z0-9_-]{11})/,
         /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
       ];
-
       for (const pattern of patterns) {
         const match = value.match(pattern);
-
-        if (match) {
-          return match[1];
-        }
+        if (match) return match[1];
       }
-
       return value;
     }
 
     /* ============================================================
-       MESA DE SWITCHER — fila, cores e numeração das CAMs
+       TIMELINE DE PROGRAMAÇÃO (controle principal)
        ============================================================ */
 
-    // Ordem da fila = ordem do array. PGM = no ar.
-    // PVW = primeira após o PGM (circular). Resto = fila laranja.
-    function getQueueOrder() {
+    function renderProgTimeline() {
+      const timeline = document.getElementById('prog-timeline');
+      const summary = document.getElementById('director-summary');
+      const nextBtn = document.getElementById('btn-next');
+
+      if (!timeline) return;
+
+      const totalOffers = stores.reduce((acc, s) => acc + (s.offers?.length || 0), 0);
+      const activeIdx = stores.findIndex(s => s.id === activeStoreId);
       const n = stores.length;
-      const activeIndex = stores.findIndex(
-        s => s.id === activeStoreId
-      );
 
+      if (summary) {
+        summary.textContent = `${n} CAM · ${totalOffers} cupons`;
+      }
+
+      if (nextBtn) {
+        nextBtn.disabled = n < 2;
+      }
+
+      if (n === 0) {
+        timeline.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-4 w-full">Nenhuma loja cadastrada.</div>`;
+        return;
+      }
+
+      // Monta a ordem circular começando pelo PGM
       const order = [];
-
-      if (n === 0) return { activeIndex: -1, order };
-
-      const start = activeIndex === -1 ? 0 : activeIndex;
-
-      for (let i = 1; i < n; i++) {
+      const start = activeIdx === -1 ? 0 : activeIdx;
+      for (let i = 0; i < n; i++) {
         order.push(stores[(start + i) % n]);
       }
 
-      return { activeIndex, order };
+      timeline.innerHTML = order.map((store, i) => {
+        const safeName = escapeHtml(store.store || '—');
+        const shortName = safeName.length > 14 ? safeName.slice(0, 13) + '…' : safeName;
+
+        let cellClass = 'prog-cell ';
+        let statusLabel = '';
+        let statusIcon = '';
+
+        if (i === 0) {
+          cellClass += 'pgm';
+          statusLabel = 'NO AR';
+          statusIcon = '🟢';
+        } else if (i === 1) {
+          cellClass += 'pvw';
+          statusLabel = 'PRÓXIMO';
+          statusIcon = '🔴';
+        } else {
+          const q = i - 1;
+          if (q === 1) cellClass += 'queue-1';
+          else if (q === 2) cellClass += 'queue-2';
+          else cellClass += 'queue-3';
+          statusLabel = `#${i + 1}`;
+          statusIcon = '🟠';
+        }
+
+        const onClick = i === 0
+          ? ''
+          : `onclick="jumpToStore(${store.id})"`;
+
+        return `
+          <div class="${cellClass}" ${onClick} title="${safeName}">
+            <div class="text-[10px] font-black leading-tight">${statusIcon} ${statusLabel}</div>
+            <div class="text-[11px] font-bold text-white leading-tight mt-0.5 truncate">${shortName}</div>
+          </div>
+          ${i < order.length - 1 ? '<div class="prog-arrow">→</div>' : ''}
+        `;
+      }).join('');
     }
 
-    function storeStatus(store) {
-      if (store.id === activeStoreId) {
-        return { kind: 'pgm', pos: 0 };
-      }
+    // Avança a fila: PGM vai pro final, PVW vira PGM, etc.
+    function advanceNext() {
+      if (stores.length < 2) return;
 
-      const { order } = getQueueOrder();
-      const q = order.findIndex(s => s.id === store.id);
+      collectAllStores();
 
-      if (q === 0) return { kind: 'pvw', pos: 1 };
-      if (q > 0) return { kind: 'queue', pos: q + 1 };
+      const activeIdx = stores.findIndex(s => s.id === activeStoreId);
+      if (activeIdx === -1) return;
 
-      return { kind: 'queue', pos: 1 };
+      // Rotaciona: remove o primeiro (PGM) e coloca no final
+      const [pgm] = stores.splice(activeIdx, 1);
+      stores.push(pgm);
+
+      // Nova loja no ar = primeira do array agora
+      const newActive = stores[0];
+      activeStoreId = newActive.id;
+      presentingOfferId = newActive.offers[0]?.id || null;
+      shownOfferIds = [];
+
+      updateStorePill(newActive);
+      setLiveVideo(newActive.youtubeId);
+      renderLive();
+      renderDirectorModal();
+      saveAllData(false);
+
+      showToast(`🟢 ${newActive.store} no ar`);
     }
 
-    const QUEUE_TONES = [
-      {
-        border: 'border-orange-500/70',
-        cam: 'bg-orange-500 text-white',
-        badge: 'bg-orange-500/20 text-orange-400 border border-orange-500/40'
-      },
-      {
-        border: 'border-orange-600/50',
-        cam: 'bg-orange-600 text-white',
-        badge: 'bg-orange-600/15 text-orange-300 border border-orange-600/40'
-      },
-      {
-        border: 'border-amber-600/50',
-        cam: 'bg-amber-600 text-white',
-        badge: 'bg-amber-600/15 text-amber-300 border border-amber-600/40'
-      },
-      {
-        border: 'border-amber-700/40',
-        cam: 'bg-amber-700 text-white',
-        badge: 'bg-amber-700/15 text-amber-400 border border-amber-700/40'
-      },
-      {
-        border: 'border-slate-700',
-        cam: 'bg-slate-600 text-slate-200',
-        badge: 'bg-slate-800 text-slate-400 border border-slate-700'
-      }
-    ];
-
-    function queueTone(pos) {
-      const i = Math.min(Math.max(pos - 2, 0), QUEUE_TONES.length - 1);
-      return QUEUE_TONES[i];
+    // Pula direto para uma loja específica (clicando na célula da timeline)
+    function jumpToStore(storeId) {
+      const store = stores.find(s => s.id === storeId);
+      if (!store) return;
+      activateStore(storeId);
     }
+
+    /* ============================================================
+       CARDS DE EDIÇÃO (apenas dados)
+       ============================================================ */
 
     function renderDirectorList() {
       const list = document.getElementById('director-list');
-
       if (!list) return;
-
-      const { order } = getQueueOrder();
-      const activeStore = stores.find(
-        s => s.id === activeStoreId
-      );
-      const nextStore = order[0];
-      const totalOffers = stores.reduce(
-        (acc, s) => acc + (s.offers?.length || 0),
-        0
-      );
-
-      const summary = document.getElementById('director-summary');
-
-      if (summary) {
-        summary.innerHTML = `
-          <span class="text-emerald-400 font-bold">🟢 ${escapeHtml(
-            activeStore?.store || '—'
-          )}</span>
-          <span class="text-slate-600 mx-1">→</span>
-          <span class="text-red-400 font-bold">🔴 ${escapeHtml(
-            nextStore?.store || '—'
-          )}</span>
-          <span class="text-slate-600 mx-1">·</span>
-          ${stores.length} CAM · ${totalOffers} cupons
-        `;
-      }
 
       const fallbackCamera = escapeHtml(svgPh('câmera'));
       const fallbackPhoto = escapeHtml(svgPh('sem foto'));
 
       list.innerHTML = stores.map((store, index) => {
-        const status = storeStatus(store);
-        const isActive = status.kind === 'pgm';
-        const isPreview = status.kind === 'pvw';
-
-        const cleanYoutubeId = store.youtubeId
-          ? extractYouTubeId(store.youtubeId)
-          : '';
-
+        const isActive = store.id === activeStoreId;
+        const cleanYoutubeId = store.youtubeId ? extractYouTubeId(store.youtubeId) : '';
         const thumbnail = cleanYoutubeId
-          ? escapeHtml(
-              `https://img.youtube.com/vi/${encodeURIComponent(
-                cleanYoutubeId
-              )}/hqdefault.jpg`
-            )
+          ? escapeHtml(`https://img.youtube.com/vi/${encodeURIComponent(cleanYoutubeId)}/hqdefault.jpg`)
           : '';
-
         const safeStore = escapeHtml(store.store);
         const safeAddress = escapeHtml(store.address);
         const safeYoutube = escapeHtml(store.youtubeId);
 
-        let sectionClass =
-          'bg-slate-950 rounded-xl p-3 space-y-2 border ';
-        let thumbBorder = 'border-slate-700';
-        let camBadgeClass = '';
-        let statusBadgeClass = '';
-        let statusBadgeText = '';
-        let overlayBadge = '';
-
-        if (isActive) {
-          sectionClass +=
-            'border-emerald-500/70 ring-2 ring-emerald-500';
-          thumbBorder = 'border-emerald-500';
-          camBadgeClass = 'bg-emerald-500 text-white';
-          statusBadgeClass =
-            'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
-          statusBadgeText = '🟢 NO AR · PGM';
-          overlayBadge = `
-            <span class="absolute top-1 left-1 bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
-              NO AR
-            </span>
-          `;
-        } else if (isPreview) {
-          sectionClass += 'border-red-500/70 ring-2 ring-red-500';
-          thumbBorder = 'border-red-500';
-          camBadgeClass = 'bg-red-600 text-white';
-          statusBadgeClass =
-            'bg-red-500/20 text-red-300 border border-red-500/50';
-          statusBadgeText = '🔴 PRÓXIMO · PVW';
-          overlayBadge = `
-            <span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>
-              PVW
-            </span>
-          `;
-        } else {
-          const tone = queueTone(status.pos);
-          sectionClass += tone.border;
-          camBadgeClass = tone.cam;
-          statusBadgeClass = tone.badge;
-          statusBadgeText = `🟠 FILA #${status.pos}`;
-        }
-
-        const actionBtn =
-          'w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition';
+        const sectionBorder = isActive ? 'border-emerald-500/60' : 'border-slate-800';
 
         return `
-          <section class="${sectionClass}">
+          <section class="bg-slate-950 border ${sectionBorder} rounded-xl p-3 space-y-2">
 
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="px-2 py-0.5 rounded text-[10px] font-black shrink-0 ${camBadgeClass}">
+                <span class="px-2 py-0.5 rounded text-[10px] font-black shrink-0 ${isActive ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'}">
                   CAM ${index + 1}
                 </span>
-
-                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${statusBadgeClass}">
-                  ${statusBadgeText}
-                </span>
+                <span class="text-[11px] font-bold text-white truncate">${safeStore}</span>
               </div>
 
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="moveStore(${store.id}, -1)"
-                  ${index === 0 ? 'disabled' : ''}
-                  class="${actionBtn}" title="Subir na fila">↑</button>
-
-                <button type="button" onclick="moveStore(${store.id}, 1)"
-                  ${index === stores.length - 1 ? 'disabled' : ''}
-                  class="${actionBtn}" title="Descer na fila">↓</button>
-
                 <button type="button" onclick="duplicateStore(${store.id})"
-                  class="${actionBtn}" title="Duplicar loja">⧉</button>
-
+                  class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] flex items-center justify-center transition" title="Duplicar loja">⧉</button>
                 <button type="button" onclick="removeStore(${store.id})"
-                  class="${actionBtn} hover:bg-red-600/40 text-red-300"
-                  title="Remover loja/CAM">🗑</button>
+                  class="w-6 h-6 rounded bg-slate-800 hover:bg-red-600/40 text-red-300 text-[11px] flex items-center justify-center transition" title="Remover loja/CAM">🗑</button>
               </div>
             </div>
 
-            <div class="relative w-full h-24 bg-black rounded-lg overflow-hidden border ${thumbBorder}">
-
-              <img
-                src="${thumbnail || fallbackCamera}"
-                alt="Prévia de ${safeStore}"
+            <div class="relative w-full h-20 bg-black rounded-lg overflow-hidden border border-slate-700">
+              <img src="${thumbnail || fallbackCamera}" alt="Prévia de ${safeStore}"
                 class="w-full h-full object-cover opacity-90"
-                onerror="this.onerror=null;this.src='${fallbackCamera}'"
-              />
-
-              ${overlayBadge}
-
-              <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
-                🏪 ${safeStore}
-              </span>
+                onerror="this.onerror=null;this.src='${fallbackCamera}'" />
+              <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">🏪 ${safeStore}</span>
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-              <input
-                type="text"
-                id="st-name-${store.id}"
-                value="${safeStore}"
-                placeholder="Nome da loja"
-                class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"
-              />
-
-              <input
-                type="text"
-                id="st-yt-${store.id}"
-                value="${safeYoutube}"
-                placeholder="ID ou URL do YouTube"
-                class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"
-              />
+              <input type="text" id="st-name-${store.id}" value="${safeStore}" placeholder="Nome da loja"
+                class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
+              <input type="text" id="st-yt-${store.id}" value="${safeYoutube}" placeholder="ID ou URL do YouTube"
+                class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
             </div>
 
-            <input
-              type="text"
-              id="st-addr-${store.id}"
-              value="${safeAddress}"
-              placeholder="Endereço da loja"
-              class="yt-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"
-            />
-
-            <button
-              type="button"
-              onclick="activateStore(${store.id})"
-              class="w-full px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition ${
-                isActive
-                  ? 'bg-emerald-600 text-white'
-                  : isPreview
-                    ? 'bg-red-500/25 text-red-300 hover:bg-red-500/40 border border-red-500/50'
-                    : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40'
-              }">
-              ${
-                isActive
-                  ? '🟢 NO AR'
-                  : isPreview
-                    ? '🔴 COLOCAR NO AR (PVW)'
-                    : '🎥 Colocar no ar'
-              }
-            </button>
+            <input type="text" id="st-addr-${store.id}" value="${safeAddress}" placeholder="Endereço da loja"
+              class="yt-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white" />
 
             <div class="border-t border-slate-800 pt-2 mt-1 space-y-2">
-              <p class="text-[10px] font-bold text-slate-400">
-                🎟️ Cupons desta loja:
-              </p>
+              <p class="text-[10px] font-bold text-slate-400">🎟️ Cupons desta loja:</p>
 
-              ${
-                store.offers.length === 0
-                  ? `<p class="text-[10px] text-slate-500 italic">Nenhum cupom ainda — adicione abaixo.</p>`
-                  : ''
-              }
+              ${store.offers.length === 0 ? `<p class="text-[10px] text-slate-500 italic">Nenhum cupom ainda.</p>` : ''}
 
               ${store.offers.map((offer) => {
-                const isPresenting =
-                  offer.id === presentingOfferId &&
-                  isActive;
-
-                const wasShown =
-                  shownOfferIds.includes(offer.id);
-
+                const isPresenting = offer.id === presentingOfferId && isActive;
+                const wasShown = shownOfferIds.includes(offer.id);
                 const safeTitle = escapeHtml(offer.title);
                 const safeCode = escapeHtml(offer.cupomCode);
                 const safeSubsidy = escapeHtml(offer.subsidy);
                 const safeImage = escapeHtml(offer.image || '');
-                const imageSource = escapeHtml(
-                  offer.image || fallbackPhoto
-                );
-
+                const imageSource = escapeHtml(offer.image || fallbackPhoto);
                 return `
-                  <div class="bg-slate-900 rounded-lg p-2 border ${
-                    isPresenting
-                      ? 'border-emerald-500'
-                      : 'border-slate-800'
-                  }">
-
+                  <div class="bg-slate-900 rounded-lg p-2 border ${isPresenting ? 'border-emerald-500' : 'border-slate-800'}">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
-                      <span class="text-[10px] font-bold ${
-                        isPresenting
-                          ? 'text-emerald-400'
-                          : wasShown
-                            ? 'text-slate-500'
-                            : 'text-amber-300'
-                      }">
-                        ${
-                          isPresenting
-                            ? '🔥 UPPER THIRD'
-                            : wasShown
-                              ? '✓ Já exibido'
-                              : '⏳ Na fila'
-                        }
+                      <span class="text-[10px] font-bold ${isPresenting ? 'text-emerald-400' : wasShown ? 'text-slate-500' : 'text-amber-300'}">
+                        ${isPresenting ? '🔥 UPPER THIRD' : wasShown ? '✓ Já exibido' : '⏳ Na fila'}
                       </span>
-
                       <div class="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onclick="presentOffer(${offer.id})"
-                          class="px-2 py-0.5 rounded text-[9px] font-extrabold ${
-                            isPresenting
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                          }">
+                        <button type="button" onclick="presentOffer(${offer.id})"
+                          class="px-2 py-0.5 rounded text-[9px] font-extrabold ${isPresenting ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
                           🎤 Apresentar
                         </button>
-                        <button
-                          type="button"
-                          onclick="removeOffer(${store.id}, ${offer.id})"
-                          class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-slate-800 text-red-300 hover:bg-red-600/40"
-                          title="Remover cupom">🗑</button>
+                        <button type="button" onclick="removeOffer(${store.id}, ${offer.id})"
+                          class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-slate-800 text-red-300 hover:bg-red-600/40" title="Remover cupom">🗑</button>
                       </div>
                     </div>
-
                     <div class="flex items-center gap-1.5 mb-1.5">
-                      <span class="text-[9px] text-slate-500">
-                        /c/
-                      </span>
-
-                      <input
-                        type="text"
-                        id="cp-code-${offer.id}"
-                        value="${safeCode}"
-                        class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
-                      />
-
-                      <button
-                        type="button"
-                        id="btn-search-${offer.id}"
-                        onclick="searchCupom(${offer.id})"
-                        class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">
-                        🔍 Buscar
-                      </button>
+                      <span class="text-[9px] text-slate-500">/c/</span>
+                      <input type="text" id="cp-code-${offer.id}" value="${safeCode}"
+                        class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                      <button type="button" id="btn-search-${offer.id}" onclick="searchCupom(${offer.id})"
+                        class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">🔍</button>
                     </div>
-
                     <div class="w-full h-20 rounded mb-1.5 overflow-hidden bg-slate-800">
-                      <img
-                        src="${imageSource}"
-                        alt="${safeTitle}"
-                        class="w-full h-full object-cover"
-                        onerror="imgFail(this)"
-                      />
+                      <img src="${imageSource}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)" />
                     </div>
-
                     <div class="flex items-center gap-1.5 mb-1.5">
-                      <input
-                        type="text"
-                        id="cp-img-${offer.id}"
-                        value="${safeImage}"
-                        placeholder="Cole a URL da foto..."
-                        class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600"
-                      />
-
-                      <button
-                        type="button"
-                        onclick="applyImg(${offer.id})"
-                        class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-500">
-                        ✔
-                      </button>
+                      <input type="text" id="cp-img-${offer.id}" value="${safeImage}" placeholder="Cole a URL da foto..."
+                        class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600" />
+                      <button type="button" onclick="applyImg(${offer.id})"
+                        class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-500">✔</button>
                     </div>
-
                     <div class="grid grid-cols-2 gap-1.5">
-                      <input
-                        type="text"
-                        id="cp-title-${offer.id}"
-                        value="${safeTitle}"
-                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
-                      />
-
-                      <input
-                        type="text"
-                        id="cp-subsidy-${offer.id}"
-                        value="${safeSubsidy}"
-                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
-                      />
-
-                      <input
-                        type="number"
-                        id="cp-old-${offer.id}"
-                        value="${offer.oldPrice}"
-                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
-                      />
-
-                      <input
-                        type="number"
-                        id="cp-new-${offer.id}"
-                        value="${offer.price}"
-                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
-                      />
-
-                      <input
-                        type="number"
-                        id="cp-stock-${offer.id}"
-                        value="${offer.stock}"
-                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
-                      />
-
-                      <input
-                        type="number"
-                        id="cp-max-${offer.id}"
-                        value="${offer.maxStock}"
-                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"
-                      />
+                      <input type="text" id="cp-title-${offer.id}" value="${safeTitle}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                      <input type="text" id="cp-subsidy-${offer.id}" value="${safeSubsidy}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                      <input type="number" id="cp-old-${offer.id}" value="${offer.oldPrice}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                      <input type="number" id="cp-new-${offer.id}" value="${offer.price}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                      <input type="number" id="cp-stock-${offer.id}" value="${offer.stock}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
+                      <input type="number" id="cp-max-${offer.id}" value="${offer.maxStock}"
+                        class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white" />
                     </div>
-                  </div>
-                `;
+                  </div>`;
               }).join('')}
 
-              <button
-                type="button"
-                onclick="addOffer(${store.id})"
+              <button type="button" onclick="addOffer(${store.id})"
                 class="w-full py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
-                ➕ Adicionar cupom a esta loja
+                ➕ Adicionar cupom
               </button>
             </div>
-          </section>
-        `;
+          </section>`;
       }).join('');
+    }
+
+    function renderDirectorModal() {
+      renderProgTimeline();
+      renderDirectorList();
     }
 
     function collectAllStores() {
@@ -1762,514 +1263,222 @@
 
     function addStore() {
       collectAllStores();
-
       const id = nextId();
-
-      stores.push({
-        id,
-        store: 'Nova Loja',
-        address: 'Rua Exemplo, 000 • Marília/SP',
-        youtubeId: '',
-        offers: []
-      });
-
-      renderDirectorList();
+      stores.push({ id, store: 'Nova Loja', address: 'Rua Exemplo, 000 • Marília/SP', youtubeId: '', offers: [] });
+      renderDirectorModal();
       saveAllData(false);
-
       setTimeout(() => {
         const el = document.getElementById(`st-name-${id}`);
-        if (el) {
-          el.focus();
-          el.select();
-        }
+        if (el) { el.focus(); el.select(); }
       }, 60);
-
       showToast('🎥 Nova loja/CAM adicionada ao fim da fila');
-    }
-
-    function moveStore(storeId, dir) {
-      const i = stores.findIndex(s => s.id === storeId);
-      const j = i + dir;
-
-      if (i < 0 || j < 0 || j >= stores.length) return;
-
-      collectAllStores();
-
-      [stores[i], stores[j]] = [stores[j], stores[i]];
-
-      renderDirectorList();
-      renderLive();
-      saveAllData(false);
-
-      showToast(
-        dir === -1
-          ? '⬆️ CAM subiu na fila'
-          : '⬇️ CAM desceu na fila'
-      );
     }
 
     function duplicateStore(storeId) {
       const idx = stores.findIndex(s => s.id === storeId);
-
       if (idx < 0) return;
-
       collectAllStores();
-
       const src = stores[idx];
       const copy = structuredClone(src);
-
       copy.id = nextId();
       copy.store = `${src.store || 'Loja'} (cópia)`;
-      copy.offers = (src.offers || []).map(o => ({
-        ...structuredClone(o),
-        id: nextId()
-      }));
-
+      copy.offers = (src.offers || []).map(o => ({ ...structuredClone(o), id: nextId() }));
       stores.splice(idx + 1, 0, copy);
-
-      renderDirectorList();
+      renderDirectorModal();
       saveAllData(false);
-
       showToast('⧉ Loja duplicada — ajuste nome e câmera');
     }
 
     function removeStore(storeId) {
       const store = stores.find(s => s.id === storeId);
-
       if (!store) return;
-
-      if (
-        !confirm(
-          `Remover "${store.store}" e todos os cupons dela?`
-        )
-      ) {
-        return;
-      }
-
+      if (!confirm(`Remover "${store.store}" e todos os cupons dela?`)) return;
       collectAllStores();
       stores = stores.filter(s => s.id !== storeId);
-
       if (activeStoreId === storeId) {
         const first = stores[0];
-
         activeStoreId = first ? first.id : null;
-        presentingOfferId =
-          first && first.offers[0] ? first.offers[0].id : null;
+        presentingOfferId = first && first.offers[0] ? first.offers[0].id : null;
         shownOfferIds = [];
-
-        if (first) {
-          updateStorePill(first);
-          setLiveVideo(first.youtubeId);
-        }
+        if (first) { updateStorePill(first); setLiveVideo(first.youtubeId); }
       }
-
       renderLive();
-      renderDirectorList();
+      renderDirectorModal();
       saveAllData(false);
-
       showToast('🗑 Loja removida');
     }
 
     function addOffer(storeId) {
       const store = stores.find(s => s.id === storeId);
-
       if (!store) return;
-
       collectStore(store);
-
       const id = nextId();
-
-      store.offers.push({
-        id,
-        title: 'Novo produto',
-        oldPrice: 0,
-        price: 0,
-        subsidy: '0% OFF',
-        stock: 1,
-        maxStock: 1,
-        image: '',
-        cupomCode: ''
-      });
-
-      renderDirectorList();
+      store.offers.push({ id, title: 'Novo produto', oldPrice: 0, price: 0, subsidy: '0% OFF', stock: 1, maxStock: 1, image: '', cupomCode: '' });
+      renderDirectorModal();
       saveAllData(false);
-
       setTimeout(() => {
         const el = document.getElementById(`cp-code-${id}`);
-        if (el) {
-          el.focus();
-          el.select();
-        }
+        if (el) { el.focus(); el.select(); }
       }, 60);
-
-      showToast(
-        '🎟️ Cupom criado — cole o código e clique em 🔍 Buscar'
-      );
+      showToast('🎟️ Cupom criado — cole o código e clique em 🔍');
     }
 
     function removeOffer(storeId, offerId) {
       const store = stores.find(s => s.id === storeId);
-
       if (!store) return;
-
       const offer = store.offers.find(o => o.id === offerId);
-
       if (!offer) return;
-
-      if (!confirm(`Remover o cupom "${offer.title}"?`)) {
-        return;
-      }
-
+      if (!confirm(`Remover o cupom "${offer.title}"?`)) return;
       collectStore(store);
       store.offers = store.offers.filter(o => o.id !== offerId);
-
-      if (presentingOfferId === offerId) {
-        presentingOfferId = store.offers[0]?.id || null;
-      }
-
+      if (presentingOfferId === offerId) presentingOfferId = store.offers[0]?.id || null;
       shownOfferIds = shownOfferIds.filter(id => id !== offerId);
-
       renderLive();
-      renderDirectorList();
+      renderDirectorModal();
       saveAllData(false);
-
       showToast('🗑 Cupom removido');
     }
 
     function collectStore(store) {
-      store.store = val(
-        `st-name-${store.id}`,
-        store.store
-      );
-
-      store.address = val(
-        `st-addr-${store.id}`,
-        store.address
-      );
-
-      store.youtubeId = val(
-        `st-yt-${store.id}`,
-        store.youtubeId
-      );
-
-      if (store.youtubeId) {
-        store.youtubeId = extractYouTubeId(store.youtubeId);
-      }
-
+      store.store = val(`st-name-${store.id}`, store.store);
+      store.address = val(`st-addr-${store.id}`, store.address);
+      store.youtubeId = val(`st-yt-${store.id}`, store.youtubeId);
+      if (store.youtubeId) store.youtubeId = extractYouTubeId(store.youtubeId);
       store.offers.forEach((offer) => {
-        offer.cupomCode = val(
-          `cp-code-${offer.id}`,
-          offer.cupomCode
-        );
-
-        offer.title = val(
-          `cp-title-${offer.id}`,
-          offer.title
-        );
-
-        offer.subsidy = val(
-          `cp-subsidy-${offer.id}`,
-          offer.subsidy
-        );
-
-        offer.oldPrice = num(
-          `cp-old-${offer.id}`,
-          offer.oldPrice
-        );
-
-        offer.price = num(
-          `cp-new-${offer.id}`,
-          offer.price
-        );
-
-        offer.stock = num(
-          `cp-stock-${offer.id}`,
-          offer.stock
-        );
-
-        offer.maxStock = num(
-          `cp-max-${offer.id}`,
-          offer.maxStock
-        );
-
-        const imageInput = document.getElementById(
-          `cp-img-${offer.id}`
-        );
-
-        if (imageInput) {
-          offer.image = imageInput.value.trim();
-        }
+        offer.cupomCode = val(`cp-code-${offer.id}`, offer.cupomCode);
+        offer.title = val(`cp-title-${offer.id}`, offer.title);
+        offer.subsidy = val(`cp-subsidy-${offer.id}`, offer.subsidy);
+        offer.oldPrice = num(`cp-old-${offer.id}`, offer.oldPrice);
+        offer.price = num(`cp-new-${offer.id}`, offer.price);
+        offer.stock = num(`cp-stock-${offer.id}`, offer.stock);
+        offer.maxStock = num(`cp-max-${offer.id}`, offer.maxStock);
+        const imageInput = document.getElementById(`cp-img-${offer.id}`);
+        if (imageInput) offer.image = imageInput.value.trim();
       });
     }
 
     function saveAllData(closeModal = true) {
       stores.forEach(collectStore);
-
-      localStorage.setItem(
-        'tokto_switcher_data',
-        JSON.stringify({
-          stores,
-          activeStoreId,
-          presentingOfferId,
-          shownOfferIds,
-          savedAt: Date.now()
-        })
-      );
-
+      localStorage.setItem('tokto_switcher_data', JSON.stringify({ stores, activeStoreId, presentingOfferId, shownOfferIds, savedAt: Date.now() }));
       pushLiveState();
       showToast('✅ Salvo e sincronizado!');
-
-      const modal = document.getElementById(
-        'director-modal'
-      );
-
-      if (
-        closeModal &&
-        modal &&
-        !modal.classList.contains('hidden')
-      ) {
-        setTimeout(() => {
-          toggleDirectorModal();
-        }, 400);
+      const modal = document.getElementById('director-modal');
+      if (closeModal && modal && !modal.classList.contains('hidden')) {
+        setTimeout(() => toggleDirectorModal(), 400);
       }
     }
 
     function activateStore(storeId, keepOfferId = null) {
-      const store = stores.find(
-        item => item.id === storeId
-      );
-
+      const store = stores.find(item => item.id === storeId);
       if (!store) return;
-
       collectStore(store);
-
       activeStoreId = storeId;
-      presentingOfferId =
-        keepOfferId || store.offers[0]?.id || null;
-
+      presentingOfferId = keepOfferId || store.offers[0]?.id || null;
       shownOfferIds = [];
-
       updateStorePill(store);
       setLiveVideo(store.youtubeId);
-
       renderLive();
-      renderDirectorList();
+      renderDirectorModal();
       saveAllData(false);
-
       store.offers.forEach((offer) => {
         loadOfferImage(offer, false).then((loaded) => {
           if (!loaded) return;
-
           renderLive();
           pushLiveState();
-
-          const modal = document.getElementById(
-            'director-modal'
-          );
-
-          if (modal && !modal.classList.contains('hidden')) {
-            renderDirectorList();
-          }
+          const modal = document.getElementById('director-modal');
+          if (modal && !modal.classList.contains('hidden')) renderDirectorModal();
         });
       });
     }
 
     function presentOffer(offerId) {
       const found = findOffer(offerId);
-
       if (!found) return;
-
       if (found.store.id !== activeStoreId) {
         activateStore(found.store.id, offerId);
       } else {
-        if (
-          presentingOfferId &&
-          !shownOfferIds.includes(presentingOfferId)
-        ) {
-          shownOfferIds.push(presentingOfferId);
-        }
-
+        if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
         presentingOfferId = offerId;
-
         renderLive();
-        renderDirectorList();
+        renderDirectorModal();
         pushLiveState();
       }
-
       setTimeout(() => {
-        const modal = document.getElementById(
-          'director-modal'
-        );
-
-        if (modal && !modal.classList.contains('hidden')) {
-          toggleDirectorModal();
-        }
+        const modal = document.getElementById('director-modal');
+        if (modal && !modal.classList.contains('hidden')) toggleDirectorModal();
       }, 350);
     }
 
     function resetStocks() {
-      stores.forEach((store) => {
-        store.offers.forEach((offer) => {
-          offer.stock = offer.maxStock;
-        });
-      });
-
+      stores.forEach((store) => { store.offers.forEach((offer) => { offer.stock = offer.maxStock; }); });
       shownOfferIds = [];
-
       saveAllData(false);
       renderLive();
-      renderDirectorList();
-
-      showToast(
-        '🔄 Estoques repostos para nova demonstração!'
-      );
+      renderDirectorModal();
+      showToast('🔄 Estoques repostos para nova demonstração!');
     }
 
     async function refreshAllImages() {
       const button = document.getElementById('btn-refresh');
-
-      if (button) {
-        button.disabled = true;
-        button.textContent = '⏳ Buscando fotos...';
-      }
-
-      let loaded = 0;
-      let failed = 0;
-
+      if (button) { button.disabled = true; button.textContent = '⏳ Buscando...'; }
+      let loaded = 0, failed = 0;
       for (const store of stores) {
         for (const offer of store.offers) {
-          const success = await loadOfferImage(
-            offer,
-            true
-          );
-
+          const success = await loadOfferImage(offer, true);
           success ? loaded++ : failed++;
         }
       }
-
       renderLive();
-      renderDirectorList();
+      renderDirectorModal();
       pushLiveState();
-
-      if (button) {
-        button.disabled = false;
-        button.textContent =
-          '🔄 Atualizar fotos de todas as lojas';
-      }
-
-      showToast(
-        failed === 0
-          ? `✅ ${loaded} fotos carregadas!`
-          : `⚠️ ${loaded} carregadas, ${failed} sem retorno`
-      );
+      if (button) { button.disabled = false; button.textContent = '🔄 Atualizar fotos'; }
+      showToast(failed === 0 ? `✅ ${loaded} fotos carregadas!` : `⚠️ ${loaded} carregadas, ${failed} sem retorno`);
     }
 
     async function searchCupom(offerId) {
       const found = findOffer(offerId);
-
       if (!found) return;
-
-      const codeInput = document.getElementById(
-        `cp-code-${offerId}`
-      );
-
-      if (codeInput?.value.trim()) {
-        found.offer.cupomCode =
-          codeInput.value.trim();
-      }
-
-      const button = document.getElementById(
-        `btn-search-${offerId}`
-      );
-
-      if (button) {
-        button.disabled = true;
-        button.textContent = '⏳';
-      }
-
-      const loaded = await loadOfferImage(
-        found.offer,
-        true
-      );
-
-      if (loaded) {
-        renderLive();
-        renderDirectorList();
-        pushLiveState();
-        showToast('✅ Foto carregada!');
-      } else {
-        showToast(
-          '⚠️ Verifique a API ou cole a URL da foto.'
-        );
-      }
-
-      if (button) {
-        button.disabled = false;
-        button.textContent = '🔍 Buscar';
-      }
+      const codeInput = document.getElementById(`cp-code-${offerId}`);
+      if (codeInput?.value.trim()) found.offer.cupomCode = codeInput.value.trim();
+      const button = document.getElementById(`btn-search-${offerId}`);
+      if (button) { button.disabled = true; button.textContent = '⏳'; }
+      const loaded = await loadOfferImage(found.offer, true);
+      if (loaded) { renderLive(); renderDirectorModal(); pushLiveState(); showToast('✅ Foto carregada!'); }
+      else showToast('⚠️ Verifique a API ou cole a URL da foto.');
+      if (button) { button.disabled = false; button.textContent = '🔍'; }
     }
 
     function applyImg(offerId) {
       const found = findOffer(offerId);
-
       if (!found) return;
-
-      const input = document.getElementById(
-        `cp-img-${offerId}`
-      );
-
+      const input = document.getElementById(`cp-img-${offerId}`);
       found.offer.image = input?.value.trim() || '';
-
       renderLive();
-      renderDirectorList();
+      renderDirectorModal();
       pushLiveState();
-
-      showToast(
-        found.offer.image
-          ? '✔ Foto aplicada'
-          : 'Foto removida'
-      );
+      showToast(found.offer.image ? '✔ Foto aplicada' : 'Foto removida');
     }
 
     function showToast(message) {
       const toast = document.getElementById('toast');
-
       if (!toast) return;
-
       toast.textContent = message;
       toast.classList.add('show');
-
       clearTimeout(toast._timer);
-
-      toast._timer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2200);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
     function spawnReaction(emoji) {
       const stage = document.getElementById('video-stage');
-
       if (!stage) return;
-
       const reaction = document.createElement('div');
-
       reaction.className = 'reaction-bubble text-2xl';
       reaction.textContent = emoji;
-
-      reaction.style.right =
-        `${18 + Math.random() * 32}px`;
-
-      reaction.style.bottom =
-        `${135 + Math.random() * 30}px`;
-
-      reaction.style.animationDuration =
-        `${1 + Math.random() * .35}s`;
-
+      reaction.style.right = `${18 + Math.random() * 32}px`;
+      reaction.style.bottom = `${135 + Math.random() * 30}px`;
+      reaction.style.animationDuration = `${1 + Math.random() * .35}s`;
       stage.appendChild(reaction);
-
-      setTimeout(() => {
-        reaction.remove();
-      }, 1500);
+      setTimeout(() => reaction.remove(), 1500);
     }
 
     let ytPlayer = null;
@@ -2278,43 +1487,22 @@
 
     function currentLiveId() {
       const store = getActiveStore();
-
-      return store
-        ? extractYouTubeId(store.youtubeId)
-        : '5fVPqfUqrgo';
+      return store ? extractYouTubeId(store.youtubeId) : '';
     }
 
     function setLiveVideo(videoId) {
       const offline = document.getElementById('yt-offline');
-
-      const cleanId =
-        videoId && String(videoId).trim()
-          ? extractYouTubeId(videoId)
-          : '';
-
+      const cleanId = videoId && String(videoId).trim() ? extractYouTubeId(videoId) : '';
       if (!cleanId) {
         currentVideoLoaded = null;
-
         if (offline) offline.classList.remove('hidden');
         return;
       }
-
       currentVideoLoaded = cleanId;
-
       if (offline) offline.classList.add('hidden');
-
-      if (
-        ytReady &&
-        ytPlayer &&
-        typeof ytPlayer.loadVideoById === 'function'
-      ) {
+      if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
         ytPlayer.loadVideoById(cleanId);
-
-        if (isMuted) {
-          ytPlayer.mute();
-        } else {
-          ytPlayer.unMute();
-        }
+        if (isMuted) ytPlayer.mute(); else ytPlayer.unMute();
       } else {
         pendingVideoId = cleanId;
       }
@@ -2322,276 +1510,111 @@
 
     function toggleMute() {
       isMuted = !isMuted;
-
       const button = document.getElementById('mute-btn');
-
       if (button) {
         button.textContent = isMuted ? '🔇' : '🔊';
-        button.setAttribute(
-          'aria-label',
-          isMuted
-            ? 'Ativar o som'
-            : 'Desativar o som'
-        );
+        button.setAttribute('aria-label', isMuted ? 'Ativar o som' : 'Desativar o som');
       }
-
       if (!ytReady || !ytPlayer) return;
-
-      if (isMuted) {
-        ytPlayer.mute();
-      } else {
-        ytPlayer.unMute();
-      }
+      if (isMuted) ytPlayer.mute(); else ytPlayer.unMute();
     }
 
     const youtubeScript = document.createElement('script');
-
-    youtubeScript.src =
-      'https://www.youtube.com/iframe_api';
-
+    youtubeScript.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(youtubeScript);
 
     window.onYouTubeIframeAPIReady = function () {
       currentVideoLoaded = currentLiveId();
-
       ytPlayer = new YT.Player('yt-player', {
-        width: '100%',
-        height: '100%',
-        videoId: currentVideoLoaded || undefined,
-
-        playerVars: {
-          autoplay: 1,
-          mute: 1,
-          controls: 0,
-          playsinline: 1,
-          modestbranding: 1,
-          rel: 0,
-          iv_load_policy: 3,
-          fs: 0,
-          disablekb: 1,
-          origin: window.location.origin
-        },
-
+        width: '100%', height: '100%', videoId: currentVideoLoaded || undefined,
+        playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, fs: 0, disablekb: 1, origin: window.location.origin },
         events: {
           onReady: function () {
             ytReady = true;
-
-            if (pendingVideoId) {
-              setLiveVideo(pendingVideoId);
-              pendingVideoId = null;
-            }
-
-            if (isMuted) {
-              ytPlayer.mute();
-            }
+            if (pendingVideoId) { setLiveVideo(pendingVideoId); pendingVideoId = null; }
+            if (isMuted) ytPlayer.mute();
           },
-
-          onError: function () {
-            document
-              .getElementById('yt-offline')
-              .classList.remove('hidden');
-          }
+          onError: function () { document.getElementById('yt-offline').classList.remove('hidden'); }
         }
       });
     };
 
     let secondsLeft = 7 * 60 + 10;
-
     function updateCountdown() {
-      const timer = document.getElementById(
-        'countdown-timer'
-      );
-
+      const timer = document.getElementById('countdown-timer');
       if (!timer) return;
-
-      const minutes = String(
-        Math.floor(secondsLeft / 60)
-      ).padStart(2, '0');
-
-      const seconds = String(
-        secondsLeft % 60
-      ).padStart(2, '0');
-
+      const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const seconds = String(secondsLeft % 60).padStart(2, '0');
       timer.textContent = `${minutes}:${seconds}`;
     }
-
     updateCountdown();
+    setInterval(() => { if (secondsLeft > 0) secondsLeft--; updateCountdown(); }, 1000);
 
-    setInterval(() => {
-      if (secondsLeft > 0) {
-        secondsLeft--;
-      }
-
-      updateCountdown();
-    }, 1000);
-
-    const CHAT_COLORS = [
-      'text-sky-400',
-      'text-amber-400',
-      'text-emerald-400',
-      'text-rose-400',
-      'text-violet-400',
-      'text-orange-400'
-    ];
-
+    const CHAT_COLORS = ['text-sky-400', 'text-amber-400', 'text-emerald-400', 'text-rose-400', 'text-violet-400', 'text-orange-400'];
     const DEMO_MESSAGES = [
-      {
-        author: 'Lucas M.',
-        text: 'Acabei de pagar no Pix!'
-      },
-      {
-        author: 'Camila S.',
-        text: 'Esse preço com subsídio está ótimo!'
-      },
-      {
-        author: 'João Pedro',
-        text: 'Posso retirar até que horas hoje?'
-      },
-      {
-        author: 'Fernanda R.',
-        text: 'Ainda bem que consegui antes de esgotar!'
-      },
-      {
-        author: 'Rodrigo V.',
-        text: 'Muito bom comprar sem pagar frete.'
-      },
-      {
-        author: 'Juliana C.',
-        text: 'Qual será a próxima loja?'
-      }
+      { author: 'Lucas M.', text: 'Acabei de pagar no Pix!' },
+      { author: 'Camila S.', text: 'Esse preço com subsídio está ótimo!' },
+      { author: 'João Pedro', text: 'Posso retirar até que horas hoje?' },
+      { author: 'Fernanda R.', text: 'Ainda bem que consegui antes de esgotar!' },
+      { author: 'Rodrigo V.', text: 'Muito bom comprar sem pagar frete.' },
+      { author: 'Juliana C.', text: 'Qual será a próxima loja?' }
     ];
-
     const chatBox = document.getElementById('chat-box');
-    const chatNameInput =
-      document.getElementById('chat-name');
-    const chatInput =
-      document.getElementById('chat-input');
-
+    const chatNameInput = document.getElementById('chat-name');
+    const chatInput = document.getElementById('chat-input');
     let demoIndex = 0;
 
     function pickColor(name) {
       let hash = 0;
-
-      for (let index = 0; index < name.length; index++) {
-        hash =
-          name.charCodeAt(index) +
-          ((hash << 5) - hash);
-      }
-
-      return CHAT_COLORS[
-        Math.abs(hash) % CHAT_COLORS.length
-      ];
+      for (let index = 0; index < name.length; index++) hash = name.charCodeAt(index) + ((hash << 5) - hash);
+      return CHAT_COLORS[Math.abs(hash) % CHAT_COLORS.length];
     }
 
-    function appendChatMessage(
-      author,
-      text,
-      highlight = false
-    ) {
+    function appendChatMessage(author, text, highlight = false) {
       if (!chatBox) return;
-
       const message = document.createElement('div');
-
-      message.className = `
-        chat-msg px-3 py-1.5 rounded-xl
-        text-[11px] text-white
-        ${
-          highlight
-            ? 'bg-amber-500/20 border border-amber-500/40'
-            : 'bg-slate-800/70'
-        }
-      `;
-
-      message.innerHTML = `
-        <span class="font-extrabold ${pickColor(author)}">
-          ${escapeHtml(author)}:
-        </span>
-        ${escapeHtml(text)}
-      `;
-
+      message.className = `chat-msg px-3 py-1.5 rounded-xl text-[11px] text-white ${highlight ? 'bg-amber-500/20 border border-amber-500/40' : 'bg-slate-800/70'}`;
+      message.innerHTML = `<span class="font-extrabold ${pickColor(author)}">${escapeHtml(author)}:</span> ${escapeHtml(text)}`;
       chatBox.appendChild(message);
-
-      while (chatBox.children.length > 25) {
-        chatBox.removeChild(chatBox.firstChild);
-      }
-
+      while (chatBox.children.length > 25) chatBox.removeChild(chatBox.firstChild);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     function sendChatMessage(event) {
       event.preventDefault();
-
-      const author = (
-        chatNameInput?.value.trim() || 'Você'
-      ).slice(0, 20);
-
-      const text = (
-        chatInput?.value.trim() || ''
-      ).slice(0, 140);
-
+      const author = (chatNameInput?.value.trim() || 'Você').slice(0, 20);
+      const text = (chatInput?.value.trim() || '').slice(0, 140);
       if (!text) return;
-
       appendChatMessage(author, text, true);
-
-      if (chatInput) {
-        chatInput.value = '';
-      }
+      if (chatInput) chatInput.value = '';
     }
 
     function scheduleNextDemoMessage() {
       const delay = 5000 + Math.random() * 4000;
-
       setTimeout(() => {
-        const message =
-          DEMO_MESSAGES[
-            demoIndex % DEMO_MESSAGES.length
-          ];
-
+        const message = DEMO_MESSAGES[demoIndex % DEMO_MESSAGES.length];
         demoIndex++;
-
-        appendChatMessage(
-          message.author,
-          message.text
-        );
-
+        appendChatMessage(message.author, message.text);
         scheduleNextDemoMessage();
       }, delay);
     }
 
     function startApplication() {
       renderLive();
-
       const store = getActiveStore();
-
       if (store) {
         updateStorePill(store);
         setLiveVideo(store.youtubeId);
-
         store.offers.forEach((offer) => {
           loadOfferImage(offer, false).then((loaded) => {
             if (!loaded) return;
-
             renderLive();
-
-            const modal = document.getElementById(
-              'director-modal'
-            );
-
-            if (
-              modal &&
-              !modal.classList.contains('hidden')
-            ) {
-              renderDirectorList();
-            }
+            const modal = document.getElementById('director-modal');
+            if (modal && !modal.classList.contains('hidden')) renderDirectorModal();
           });
         });
       }
-
-      if (!isDirector) {
-        pullLiveState();
-        setInterval(pullLiveState, 2000);
-      }
-
+      if (!isDirector) { pullLiveState(); setInterval(pullLiveState, 2000); }
       scheduleNextDemoMessage();
     }
 
