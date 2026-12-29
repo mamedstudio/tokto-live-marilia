@@ -1,54 +1,62 @@
-let memoryState = null;
+// api/live-state.js — Vercel Function (server-side, o navegador nunca vê o Supabase)
 
-async function redisCmd(url, token, command) {
-  const r = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(command)
-  });
-  const data = await r.json();
-  if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`);
-  return data.result;
+const SUPABASE_URL = 'https://tqyrjbpnlwtdsjgemfil.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxeXJqYnBubHd0ZHNqZ2VtZmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMjMwMTgsImV4cCI6MjA4MjU5OTAxOH0.7wzV8fnF_iXmh2g7d0ABwMww02lgsmL7UecfmNH1OaU';
+
+const HEADERS = {
+  apikey: SUPABASE_KEY,
+  Authorization: `Bearer ${SUPABASE_KEY}`,
+  'Content-Type': 'application/json'
+};
+
+async function readState() {
+  const r = await fetch(
+    `${SUPABASE_URL}/rest/v1/live_state?id=eq.1&select=data,updated_at`,
+    { headers: HEADERS, cache: 'no-store' }
+  );
+  if (!r.ok) throw new Error(`supabase GET ${r.status}`);
+  const rows = await r.json();
+  if (!rows || !rows.length || !rows[0].data) return null;
+  return {
+    ...rows[0].data,
+    updatedAt: new Date(rows[0].updated_at).getTime()
+  };
 }
 
-export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store, max-age=0");
-
-  const redisUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  const useRedis = Boolean(redisUrl && redisToken);
-
-  try {
-    if (req.method === "GET") {
-      const raw = useRedis ? await redisCmd(redisUrl, redisToken, ["GET", "tokto_live_state"]) : memoryState;
-      const state = typeof raw === "string" ? JSON.parse(raw) : raw;
-      return res.status(200).json({ ok: true, mode: useRedis ? "redis" : "memory", state: state || null });
-    }
-
-    if (req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
-      const nextState = {
+async function writeState(body) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/live_state`, {
+    method: 'POST',
+    headers: { ...HEADERS, Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({
+      id: 1,
+      data: {
         activeStoreId: body.activeStoreId,
         presentingOfferId: body.presentingOfferId,
         shownOfferIds: body.shownOfferIds || [],
-        stores: body.stores || null,
-        updatedAt: Date.now()
-      };
+        stores: body.stores || [],
+        activeOverlay: body.activeOverlay || null
+      },
+      updated_at: new Date().toISOString()
+    })
+  });
+  if (!r.ok) throw new Error(`supabase POST ${r.status}`);
+}
 
-      if (useRedis) {
-        await redisCmd(redisUrl, redisToken, ["SET", "tokto_live_state", JSON.stringify(nextState)]);
-      } else {
-        memoryState = nextState;
-      }
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
 
-      return res.status(200).json({ ok: true, mode: useRedis ? "redis" : "memory", updatedAt: nextState.updatedAt });
+  try {
+    if (req.method === 'GET') {
+      const state = await readState();
+      return res.json({ ok: true, state });
     }
-
-    return res.status(405).json({ error: "Método não permitido" });
+    if (req.method === 'POST') {
+      await writeState(req.body || {});
+      return res.json({ ok: true });
+    }
+    res.status(405).json({ error: 'Método não permitido' });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message });
+    console.error('[live-state]', err);
+    res.status(500).json({ error: 'Falha no proxy Supabase' });
   }
 }
