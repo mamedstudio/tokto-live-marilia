@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Liquida Centro Marília • ACIM + Tokto Live</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap-highlight-color:transparent}
@@ -225,16 +224,10 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 </div>
 
 <script>
-// ===== SUPABASE DIRECT (navegador fala direto com São Paulo) =====
-const { createClient } = supabase;
-const SUPABASE_URL = 'https://ivhufgggynnkwyfatvin.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2aHVmZ2dneW5ua3d5ZmF0dmluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMjMwMTgsImV4cCI6MjA4MjU5OTAxOH0.eylhGciOiJUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2aHVmZ2dneW5ua3d5ZmF0dmluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMjMwMTgsImV4cCI6MjA4MjU5OTAxOH0.ErnaCjyJp_grGBojPQPte9O7oNawE6ENN1Aa1m3LOOo';
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const LIVE_ROW_ID = 1;
-
 const CUPOM_BASE = 'https://cupomclic.tokto.com.br/c';
 const OWN_FN = '/api/cupom?code=';
 const DIRECT_API = 'https://api.cupomclic.tokto.com.br/c/';
+const LIVE_STATE_API = '/api/live-state';
 const isDirector = new URLSearchParams(location.search).get('diretor') === '1';
 if (isDirector) document.getElementById('btn-switcher').classList.remove('hidden');
 
@@ -298,44 +291,39 @@ function loadDataFromStorage(){
 }
 if(isDirector)loadDataFromStorage();
 
-// ===== SUPABASE: pushLiveState (direto do navegador) =====
+// ===== SYNC VIA LOCALSTORAGE (funciona entre abas do mesmo navegador) =====
 async function pushLiveState(){
   if(!isDirector)return;
+  const payload={activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay};
+  localStorage.setItem('tokto_live_state',JSON.stringify(payload));
+  // Tenta backend (pode falhar, não quebra nada)
   try{
-    const{error}=await sb.from('live_state').upsert({
-      id:LIVE_ROW_ID,
-      data:{activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay},
-      updated_at:new Date().toISOString()
-    });
-    if(error)console.warn('Supabase write error:',error);
-  }catch(error){console.warn('Supabase falhou:',error)}
+    await fetch(LIVE_STATE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  }catch(e){}
 }
 
-// ===== SUPABASE: Realtime sync (direto do navegador) =====
-function startSupabaseSync(){
+async function pullLiveState(){
   if(isDirector)return;
-  
-  // Carrega estado atual
-  sb.from('live_state').select('data,updated_at').eq('id',LIVE_ROW_ID).single()
-    .then(({data,error})=>{
-      if(error||!data?.data)return;
-      applyRemoteState(data.data);
-    })
-    .catch(e=>console.warn('Supabase read failed:',e));
-
-  // Escuta mudanças em tempo real
-  sb.channel('live')
-    .on('postgres_changes',{
-      event:'UPDATE',
-      schema:'public',
-      table:'live_state',
-      filter:`id=eq.${LIVE_ROW_ID}`
-    },(payload)=>{
-      applyRemoteState(payload.new.data);
-    })
-    .subscribe((status)=>{
-      console.log('Supabase subscription status:',status);
-    });
+  try{
+    const response=await fetch(`${LIVE_STATE_API}?t=${Date.now()}`);
+    if(response.ok){
+      const data=await response.json();
+      const state=data?.state;
+      if(state&&state.updatedAt&&state.updatedAt>lastSyncedAt){
+        lastSyncedAt=state.updatedAt;
+        applyRemoteState(state);
+        return;
+      }
+    }
+  }catch(e){}
+  // Fallback: localStorage
+  try{
+    const saved=JSON.parse(localStorage.getItem('tokto_live_state')||'null');
+    if(saved&&saved.updatedAt&&saved.updatedAt>lastSyncedAt){
+      lastSyncedAt=saved.updatedAt;
+      applyRemoteState(saved);
+    }
+  }catch(e){}
 }
 
 function applyRemoteState(state){
@@ -345,17 +333,28 @@ function applyRemoteState(state){
   presentingOfferId=state.presentingOfferId??presentingOfferId;
   shownOfferIds=Array.isArray(state.shownOfferIds)?state.shownOfferIds:[];
   activeOverlay=state.activeOverlay||null;
-
   const store=getActiveStore();
   if(!store)return;
   const offerExists=store.offers.some(o=>o.id===presentingOfferId);
   if(!offerExists&&store.offers.length)presentingOfferId=store.offers[0].id;
-
   updateStorePill(store);
   if(oldActiveStoreId!==activeStoreId)setLiveVideo(store.youtubeId);
   renderLive();
   renderActiveOverlay();
 }
+
+// Escuta mudanças entre abas (localStorage)
+window.addEventListener('storage',(e)=>{
+  if(e.key==='tokto_live_state'&&e.newValue){
+    try{
+      const data=JSON.parse(e.newValue);
+      if(data.updatedAt&&data.updatedAt>lastSyncedAt){
+        lastSyncedAt=data.updatedAt;
+        applyRemoteState(data);
+      }
+    }catch(err){}
+  }
+});
 
 function getActiveStore(){return stores.find(store=>store.id===activeStoreId)||stores[0]}
 function findOffer(offerId){for(const store of stores){const offer=store.offers.find(item=>item.id===offerId);if(offer)return{offer,store}}return null}
@@ -1086,8 +1085,7 @@ function startApplication(){
       });
     });
   }
-  // ✅ Supabase Realtime direto do navegador (sem proxy Vercel)
-  if(!isDirector){startSupabaseSync()}
+  if(!isDirector){pullLiveState();setInterval(pullLiveState,1500)}
   scheduleNextDemoMessage();
 }
 
