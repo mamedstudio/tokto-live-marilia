@@ -68,8 +68,16 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 /* ===== SLIDE LATERAL DO UPPER-THIRD ===== */
 @keyframes ut-exit-left{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-80px)}}
 @keyframes ut-enter-right{0%{opacity:0;transform:translateX(80px)}100%{opacity:1;transform:translateX(0)}}
+#upper-third{position:relative}
 .ut-exit{position:absolute;left:0;right:0;top:0;z-index:1;animation:ut-exit-left .22s ease-in forwards;pointer-events:none}
 .ut-enter{animation:ut-enter-right .35s cubic-bezier(.22,1,.36,1)}
+/* ===== BANNER DE TEXTO LIVRE ===== */
+@keyframes banner-in{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.banner-in{animation:banner-in .3s ease-out}
+#live-banner{display:none}
+#live-banner.show{display:block}
+.banner-chip{cursor:pointer;transition:all .15s ease}
+.banner-chip:active{transform:scale(.94)}
 </style>
 </head>
 <body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
@@ -109,7 +117,10 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
       <button onclick="spawnReaction('🔥')" aria-label="Enviar reação de fogo" class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">🔥</button>
       <button onclick="spawnReaction('❤️')" aria-label="Enviar reação de coração" class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">❤️</button>
     </div>
-    <div id="upper-third" class="absolute bottom-3 left-3 right-3 z-10"></div>
+    <div id="live-stack" class="absolute bottom-3 left-3 right-3 z-10 flex flex-col items-start gap-1.5">
+      <div id="live-banner"></div>
+      <div id="upper-third" class="w-full"></div>
+    </div>
     <div id="overlay-stage"></div>
   </section>
 
@@ -195,6 +206,18 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
         </div>
         <p class="text-[9px] text-slate-500 text-center leading-tight">Clique em QUALQUER cupom da fila para mandá-lo ao ar (o locutor pode pular a sequência).</p>
       </div>
+      <!-- 📢 BANNER DE TEXTO LIVRE -->
+      <div class="bg-slate-950 border border-sky-500/30 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">📢 Banner no ar</p>
+          <button type="button" onclick="clearBanner()" class="text-[9px] font-bold px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">↩️ Padrão</button>
+        </div>
+        <div class="flex gap-1.5">
+          <input id="banner-input" type="text" maxlength="60" placeholder="Ex: 🔥 Última unidade!" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBanner()}" class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder-slate-600"/>
+          <button type="button" onclick="sendBanner()" class="shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-extrabold bg-sky-500 text-white hover:bg-sky-400 shadow">📢 Enviar</button>
+        </div>
+        <div class="flex flex-wrap gap-1" id="banner-presets"></div>
+      </div>
       <div class="bg-slate-950 border border-orange-500/30 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">🎨 Overlays ao vivo</p>
@@ -263,7 +286,9 @@ let lastSyncedAt=0;
 let currentVideoLoaded=null;
 let idCounter=0;
 let activeOverlay=null;
-let utCurrentId=null; // ✅ guarda qual cupom está no DOM do upper-third
+let utCurrentId=null;
+let liveBanner=null; // { text, ts }
+let bannerLastText=null;
 
 function nextId(){return Date.now()*1000+(idCounter++)}
 
@@ -284,7 +309,7 @@ if(isDirector)loadDataFromStorage();
 
 async function pushLiveState(){
   if(!isDirector)return;
-  const payload={activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay};
+  const payload={activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay,liveBanner};
   localStorage.setItem('tokto_live_state',JSON.stringify(payload));
   try{
     await fetch(LIVE_STATE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
@@ -321,6 +346,7 @@ function applyRemoteState(state){
   presentingOfferId=state.presentingOfferId??presentingOfferId;
   shownOfferIds=Array.isArray(state.shownOfferIds)?state.shownOfferIds:[];
   activeOverlay=state.activeOverlay||null;
+  liveBanner=state.liveBanner||null;
   const store=getActiveStore();
   if(!store)return;
   const offerExists=store.offers.some(o=>o.id===presentingOfferId);
@@ -329,6 +355,7 @@ function applyRemoteState(state){
   if(oldActiveStoreId!==activeStoreId)setLiveVideo(store.youtubeId);
   renderLive();
   renderActiveOverlay();
+  renderLiveBanner();
 }
 
 window.addEventListener('storage',(e)=>{
@@ -403,7 +430,6 @@ function renderUpperThird(){
   const offer=store.offers.find(item=>item.id===presentingOfferId)||store.offers[0];
   if(!offer){box.innerHTML='';utCurrentId=null;return}
 
-  // ✅ MESMO cupom já no ar: NÃO re-inserir (evita a pilha). Só atualiza a foto se mudou.
   if(offer.id===utCurrentId){
     const img=box.querySelector('.ut-live:not(.ut-exit) img');
     const newSrc=offer.image||svgPh('sem foto');
@@ -415,16 +441,67 @@ function renderUpperThird(){
   const oldEl=box.querySelector('.ut-live:not(.ut-exit)');
 
   if(oldEl){
-    // antigo desliza pra esquerda e se remove; novo entra pela direita por cima
     oldEl.classList.remove('ut-enter');
     oldEl.classList.add('ut-exit');
     const rm=()=>{ if(oldEl.parentNode===box) oldEl.remove(); };
     oldEl.addEventListener('animationend',rm,{once:true});
-    setTimeout(rm,300); // fallback
+    setTimeout(rm,300);
     box.insertAdjacentHTML('beforeend',buildCardHTML(offer,true));
   }else{
     box.innerHTML=buildCardHTML(offer,true);
   }
+}
+
+// ===== BANNER DE TEXTO LIVRE =====
+function defaultBannerText(){
+  const d=new Date();
+  return `🔴 LIVE TOKTO • ${d.toLocaleDateString('pt-BR')}`;
+}
+
+function renderLiveBanner(){
+  const el=document.getElementById('live-banner');
+  if(!el)return;
+  const text=liveBanner?.text||defaultBannerText();
+  const isDefault=!liveBanner?.text;
+  // anima só quando o texto mudou
+  const animate=text!==bannerLastText;
+  bannerLastText=text;
+  el.innerHTML=`<div class="${animate?'banner-in ':''}inline-flex items-center gap-1.5 max-w-full bg-black/80 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1 rounded-full border ${isDefault?'border-white/15':'border-orange-400/70 shadow-[0_0_14px_rgba(249,115,22,.5)]'}"><span class="truncate">${escapeHtml(text)}</span></div>`;
+  el.classList.add('show');
+}
+
+const BANNER_PRESETS=['🔥 Última unidade!','⚡ Oferta exclusiva','⏰ Restam só 2','💰 Preço caiu','🚚 Frete grátis na retirada'];
+
+function renderBannerPresets(){
+  const box=document.getElementById('banner-presets');
+  if(!box)return;
+  box.innerHTML=BANNER_PRESETS.map(t=>`
+    <button type="button" onclick="setBannerPreset('${escapeHtml(t)}')" class="banner-chip text-[9px] font-bold px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700">${escapeHtml(t)}</button>
+  `).join('');
+}
+
+function sendBanner(){
+  const inp=document.getElementById('banner-input');
+  const txt=(inp?.value||'').trim().slice(0,60);
+  liveBanner=txt?{text:txt,ts:Date.now()}:null;
+  renderLiveBanner();
+  pushLiveState();
+  showToast(txt?`📢 Banner no ar: ${txt}`:'📢 Banner voltou ao padrão');
+  if(inp)inp.value='';
+}
+
+function setBannerPreset(t){
+  liveBanner={text:t,ts:Date.now()};
+  renderLiveBanner();
+  pushLiveState();
+  showToast(`📢 Banner no ar: ${t}`);
+}
+
+function clearBanner(){
+  liveBanner=null;
+  renderLiveBanner();
+  pushLiveState();
+  showToast('↩️ Banner padrão (Live Tokto + data)');
 }
 
 function renderOffers(){
@@ -651,7 +728,6 @@ function renderDirectorList(){
           const safeTitle=escapeHtml(offer.title);
           const safeCode=escapeHtml(offer.cupomCode);
           const safeSubsidy=escapeHtml(offer.subsidy);
-          const safeImage=escapeHtml(offer.image||'');
           const imageSource=escapeHtml(offer.image||fallbackPhoto);
           let cardClass='offer-card ';
           let statusBadgeHtml='',statusText='',statusColor='';
@@ -806,6 +882,7 @@ setInterval(renderSimAnalytics,3000);
 function renderDirectorModal(){
   renderCamTimeline();
   renderCupomTimeline();
+  renderBannerPresets();
   renderOverlayButtons();
   renderSimAnalytics();
   renderDirectorList();
@@ -1075,6 +1152,7 @@ function scheduleNextDemoMessage(){
 
 function startApplication(){
   renderLive();
+  renderLiveBanner();
   const store=getActiveStore();
   if(store){
     updateStorePill(store);
