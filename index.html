@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Liquida Centro Marília • ACIM + Tokto Live</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap-highlight-color:transparent}
@@ -225,13 +224,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 </div>
 
 <script>
-// ===== SUPABASE (UMD global) =====
-const { createClient } = supabase;
-const SUPABASE_URL = 'https://tqyrjbpnlwtdsjgemfil.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxeXJqYnBubHd0ZHNqZ2VtZmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMjMwMTgsImV4cCI6MjA4MjU5OTAxOH0.7wzV8fnF_iXmh2g7d0ABwMww02lgsmL7UecfmNH1OaU';
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const LIVE_ROW_ID = 1;
-
 const CUPOM_BASE = 'https://cupomclic.tokto.com.br/c';
 const OWN_FN = '/api/cupom?code=';
 const DIRECT_API = 'https://api.cupomclic.tokto.com.br/c/';
@@ -299,46 +291,46 @@ function loadDataFromStorage(){
 }
 if(isDirector)loadDataFromStorage();
 
-// ===== SUPABASE: pushLiveState =====
+// ===== SYNC VIA PROXY VERCEL (navegador nunca toca no Supabase) =====
 async function pushLiveState(){
   if(!isDirector)return;
   try{
-    await sb.from('live_state').upsert({
-      id:LIVE_ROW_ID,
-      data:{activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay},
-      updated_at:new Date().toISOString()
+    await fetch(LIVE_STATE_API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay})
     });
-  }catch(error){console.warn('Supabase falhou:',error)}
+  }catch(error){console.warn('Sincronização indisponível.',error)}
 }
 
-// ===== SUPABASE: Realtime sync =====
-function startSupabaseSync(){
+async function pullLiveState(){
   if(isDirector)return;
-  sb.from('live_state').select('data,updated_at').eq('id',LIVE_ROW_ID).single()
-    .then(({data,error})=>{if(error||!data?.data)return;applyRemoteState(data.data)});
-  sb.channel('live')
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'live_state',filter:`id=eq.${LIVE_ROW_ID}`},(payload)=>{
-      applyRemoteState(payload.new.data);
-    })
-    .subscribe();
-}
+  try{
+    const response=await fetch(`${LIVE_STATE_API}?t=${Date.now()}`);
+    if(!response.ok)return;
+    const data=await response.json();
+    const state=data?.state;
+    if(!state||!state.updatedAt||state.updatedAt<=lastSyncedAt)return;
+    lastSyncedAt=state.updatedAt;
 
-function applyRemoteState(state){
-  const oldActiveStoreId=activeStoreId;
-  if(Array.isArray(state.stores)&&state.stores.length)stores=state.stores;
-  activeStoreId=state.activeStoreId??activeStoreId;
-  presentingOfferId=state.presentingOfferId??presentingOfferId;
-  shownOfferIds=Array.isArray(state.shownOfferIds)?state.shownOfferIds:[];
-  activeOverlay=state.activeOverlay||null;
-  const store=getActiveStore();
-  if(!store)return;
-  const offerExists=store.offers.some(o=>o.id===presentingOfferId);
-  if(!offerExists&&store.offers.length)presentingOfferId=store.offers[0].id;
-  updateStorePill(store);
-  // ✅ SÓ muda vídeo se trocou de CAM
-  if(oldActiveStoreId!==activeStoreId)setLiveVideo(store.youtubeId);
-  renderLive();
-  renderActiveOverlay();
+    const oldActiveStoreId=activeStoreId;
+    if(Array.isArray(state.stores)&&state.stores.length)stores=state.stores;
+    activeStoreId=state.activeStoreId??activeStoreId;
+    presentingOfferId=state.presentingOfferId??presentingOfferId;
+    shownOfferIds=Array.isArray(state.shownOfferIds)?state.shownOfferIds:[];
+    activeOverlay=state.activeOverlay||null;
+
+    const store=getActiveStore();
+    if(!store)return;
+    const offerExists=store.offers.some(o=>o.id===presentingOfferId);
+    if(!offerExists&&store.offers.length)presentingOfferId=store.offers[0].id;
+
+    updateStorePill(store);
+    // ✅ SÓ recarrega o vídeo se MUDOU de CAM
+    if(oldActiveStoreId!==activeStoreId)setLiveVideo(store.youtubeId);
+    renderLive();
+    renderActiveOverlay();
+  }catch(error){console.warn('Não foi possível sincronizar a live.',error)}
 }
 
 function getActiveStore(){return stores.find(store=>store.id===activeStoreId)||stores[0]}
@@ -553,7 +545,6 @@ function advanceNextCupom(){
   const[pgm]=store.offers.splice(activeIdx,1);
   store.offers.push(pgm);
   presentingOfferId=store.offers[0].id;
-  // ❌ NÃO chama setLiveVideo — só mudou cupom
   renderLive();
   renderDirectorModal();
   pushLiveState();
@@ -915,7 +906,6 @@ function presentOffer(offerId){
   }else{
     if(presentingOfferId&&!shownOfferIds.includes(presentingOfferId))shownOfferIds.push(presentingOfferId);
     presentingOfferId=offerId;
-    // ❌ NÃO chama setLiveVideo — mesma loja
     renderLive();
     renderDirectorModal();
     pushLiveState();
@@ -1072,8 +1062,7 @@ function startApplication(){
       });
     });
   }
-  // ✅ Supabase Realtime no público (celular)
-  if(!isDirector){startSupabaseSync()}
+  if(!isDirector){pullLiveState();setInterval(pullLiveState,1500)}
   scheduleNextDemoMessage();
 }
 
