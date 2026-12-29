@@ -55,11 +55,11 @@
     @keyframes ov-pop         { 0%{transform:scale(0) rotate(-12deg)} 70%{transform:scale(1.12) rotate(4deg)} 100%{transform:scale(1) rotate(0)} }
     @keyframes ov-glow        { 0%,100%{box-shadow:0 0 18px rgba(249,115,22,.55)} 50%{box-shadow:0 0 34px rgba(249,115,22,.95)} }
     @keyframes ov-blink       { 0%,100%{opacity:1} 50%{opacity:.55} }
-    .ov-product    { top:52px; left:12px;  animation:ov-slide-left .5s ease-out; }
-    .ov-price      { top:52px; right:12px; animation:ov-slide-right .5s ease-out; }
-    .ov-flash      { top:52px; left:50%; transform:translateX(-50%); animation:ov-glow 1.8s infinite; white-space:nowrap; }
-    .ov-bestseller { top:52px; right:12px; animation:ov-pop .55s ease-out; }
-    .ov-last       { bottom:96px; left:12px; animation:ov-slide-up .5s ease-out; }
+    .ov-product    { top:16px; left:12px;  animation:ov-slide-left .5s ease-out; }
+    .ov-price      { top:16px; right:12px; animation:ov-slide-right .5s ease-out; }
+    .ov-flash      { top:16px; left:50%; transform:translateX(-50%); animation:ov-glow 1.8s infinite; white-space:nowrap; }
+    .ov-bestseller { top:16px; right:12px; animation:ov-pop .55s ease-out; }
+    .ov-last       { bottom:80px; left:12px; animation:ov-slide-up .5s ease-out; }
     .ov-flash-count{ font-variant-numeric:tabular-nums; animation:ov-blink 1s infinite; }
     .sim-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
     .sim-card{ background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:8px 6px; text-align:center; }
@@ -224,7 +224,14 @@
     <div id="toast" class="toast" role="status" aria-live="polite">✅ Salvo!</div>
   </div>
 
-  <script>
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://tqyrjbpnlwtdsjgemfil.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxeXJqYnBubHd0ZHNqZ2VtZmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMjMwMTgsImV4cCI6MjA4MjU5OTAxOH0.7wzV8fnF_iXmh2g7d0ABwMww02lgsmL7UecfmNH1OaU';
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const LIVE_ROW_ID = 1;
+
     const CUPOM_BASE = 'https://cupomclic.tokto.com.br/c';
     const OWN_FN = '/api/cupom?code=';
     const DIRECT_API = 'https://api.cupomclic.tokto.com.br/c/';
@@ -292,40 +299,60 @@
     }
     if (isDirector) loadDataFromStorage();
 
+    // ===== SUPABASE: pushLiveState =====
     async function pushLiveState() {
       if (!isDirector) return;
       try {
-        await fetch(LIVE_STATE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activeStoreId, presentingOfferId, shownOfferIds, stores, activeOverlay }) });
-      } catch (error) { console.warn('Sincronização indisponível.', error); }
+        await sb.from('live_state').upsert({
+          id: LIVE_ROW_ID,
+          data: { activeStoreId, presentingOfferId, shownOfferIds, stores, activeOverlay },
+          updated_at: new Date().toISOString()
+        });
+      } catch (error) { console.warn('Supabase falhou:', error); }
     }
 
-    async function pullLiveState() {
+    // ===== SUPABASE: pullLiveState via Realtime =====
+    function startSupabaseSync() {
       if (isDirector) return;
-      try {
-        const response = await fetch(`${LIVE_STATE_API}?t=${Date.now()}`);
-        if (!response.ok) return;
-        const data = await response.json();
-        const state = data?.state;
-        if (!state || !state.updatedAt || state.updatedAt <= lastSyncedAt) return;
-        lastSyncedAt = state.updatedAt;
-        const oldActiveStoreId = activeStoreId;
-        if (Array.isArray(state.stores) && state.stores.length) stores = state.stores;
-        activeStoreId = state.activeStoreId || activeStoreId;
-        presentingOfferId = state.presentingOfferId || presentingOfferId;
-        shownOfferIds = Array.isArray(state.shownOfferIds) ? state.shownOfferIds : [];
-        activeOverlay = state.activeOverlay || null;
-        const store = getActiveStore();
-        if (!store) return;
-        const offerExists = store.offers.some(offer => offer.id === presentingOfferId);
-        if (!offerExists && store.offers.length) presentingOfferId = store.offers[0].id;
-        updateStorePill(store);
-        // ✅ SÓ recarrega vídeo se MUDOU a loja (CAM)
-        if (oldActiveStoreId !== activeStoreId) {
-          setLiveVideo(store.youtubeId);
-        }
-        renderLive();
-        renderActiveOverlay();
-      } catch (error) { console.warn('Não foi possível sincronizar a live.', error); }
+
+      // Carrega estado atual
+      sb.from('live_state').select('data, updated_at').eq('id', LIVE_ROW_ID).single()
+        .then(({ data, error }) => {
+          if (error || !data?.data) return;
+          applyRemoteState(data.data);
+        });
+
+      // Escuta mudanças em tempo real
+      sb.channel('live')
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'live_state',
+          filter: `id=eq.${LIVE_ROW_ID}`
+        }, (payload) => {
+          applyRemoteState(payload.new.data);
+        })
+        .subscribe();
+    }
+
+    function applyRemoteState(state) {
+      const oldActiveStoreId = activeStoreId;
+      if (Array.isArray(state.stores) && state.stores.length) stores = state.stores;
+      activeStoreId = state.activeStoreId ?? activeStoreId;
+      presentingOfferId = state.presentingOfferId ?? presentingOfferId;
+      shownOfferIds = Array.isArray(state.shownOfferIds) ? state.shownOfferIds : [];
+      activeOverlay = state.activeOverlay || null;
+
+      const store = getActiveStore();
+      if (!store) return;
+      const offerExists = store.offers.some(o => o.id === presentingOfferId);
+      if (!offerExists && store.offers.length) presentingOfferId = store.offers[0].id;
+
+      updateStorePill(store);
+      // ✅ SÓ muda vídeo se trocou de CAM
+      if (oldActiveStoreId !== activeStoreId) setLiveVideo(store.youtubeId);
+      renderLive();
+      renderActiveOverlay();
     }
 
     function getActiveStore() { return stores.find(store => store.id === activeStoreId) || stores[0]; }
@@ -485,7 +512,6 @@
       activeStoreId = newActive.id;
       presentingOfferId = newActive.offers[0]?.id || null;
       shownOfferIds = [];
-      // ✅ Aqui SIM recarrega o vídeo (mudou de loja)
       updateStorePill(newActive);
       setLiveVideo(newActive.youtubeId);
       renderLive();
@@ -541,7 +567,6 @@
       const [pgm] = store.offers.splice(activeIdx, 1);
       store.offers.push(pgm);
       presentingOfferId = store.offers[0].id;
-      // ❌ NÃO chama setLiveVideo() — só mudou o cupom
       renderLive();
       renderDirectorModal();
       pushLiveState();
@@ -681,15 +706,33 @@
       const sub   = escapeHtml(o?.subsidy || '');
       let html = '';
       if (activeOverlay.type === 'product') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-br from-orange-500 to-amber-500 text-white p-3 rounded-xl shadow-2xl max-w-[200px]"><p class="text-[9px] font-black opacity-90">🎁 NOVO NO AR</p><h4 class="text-[13px] font-black leading-tight mt-0.5">${title}</h4><p class="text-xl font-black mt-1">${price}</p><p class="text-[10px] opacity-90 line-through">${old} · ${sub}</p></div>`;
+        html = `<div class="ov ${def.cls}" style="background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);max-width:170px;">
+          <p style="font-size:8px;font-weight:900;opacity:.85;margin:0;">🎁 NOVO NO AR</p>
+          <h4 style="font-size:11px;font-weight:900;line-height:1.2;margin:3px 0 0;">${title}</h4>
+          <p style="font-size:16px;font-weight:900;margin:2px 0 0;">${price}</p>
+          <p style="font-size:9px;opacity:.85;margin:0;text-decoration:line-through;">${old} · ${sub}</p>
+        </div>`;
       } else if (activeOverlay.type === 'price') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-br from-emerald-500 to-green-600 text-white p-3 rounded-xl shadow-2xl"><p class="text-[9px] font-black opacity-90">💰 PREÇO CAIU AGORA</p><p class="text-2xl font-black mt-1">${price}</p><p class="text-[10px] line-through opacity-70">${old}</p></div>`;
+        html = `<div class="ov ${def.cls}" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);">
+          <p style="font-size:8px;font-weight:900;opacity:.85;margin:0;">💰 PREÇO CAIU</p>
+          <p style="font-size:18px;font-weight:900;margin:2px 0 0;">${price}</p>
+          <p style="font-size:9px;opacity:.7;margin:0;text-decoration:line-through;">${old}</p>
+        </div>`;
       } else if (activeOverlay.type === 'flash') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-r from-red-600 to-rose-600 text-white px-4 py-2 rounded-full shadow-2xl flex items-center gap-2"><span class="text-[12px] font-black">⚡ FLASH SALE</span><span class="ov-flash-count text-[13px] font-black" id="flash-count">05:00</span></div>`;
+        html = `<div class="ov ${def.cls}" style="background:linear-gradient(90deg,#dc2626,#f43f5e);color:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 4px 16px rgba(220,38,38,.5);display:flex;align-items:center;gap:6px;">
+          <span style="font-size:10px;font-weight:900;">⚡ FLASH SALE</span>
+          <span class="ov-flash-count" id="flash-count" style="font-size:11px;font-weight:900;">05:00</span>
+        </div>`;
       } else if (activeOverlay.type === 'bestseller') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-br from-amber-500 to-yellow-500 text-white px-3 py-1.5 rounded-full shadow-2xl"><span class="text-[11px] font-black">🏆 MAIS VENDIDO</span></div>`;
+        html = `<div class="ov ${def.cls}" style="background:linear-gradient(135deg,#f59e0b,#eab308);color:#fff;padding:5px 10px;border-radius:999px;box-shadow:0 4px 16px rgba(245,158,11,.5);">
+          <span style="font-size:9px;font-weight:900;">🏆 MAIS VENDIDO</span>
+        </div>`;
       } else if (activeOverlay.type === 'last') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-br from-red-600 to-rose-700 text-white p-3 rounded-xl shadow-2xl max-w-[210px]"><p class="text-[9px] font-black opacity-90">⏰ ÚLTIMA CHANCE</p><h4 class="text-[12px] font-black leading-tight mt-0.5">${title}</h4><p class="text-[10px] mt-1 opacity-90">Restam poucas unidades · ${price}</p></div>`;
+        html = `<div class="ov ${def.cls}" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);max-width:180px;">
+          <p style="font-size:8px;font-weight:900;opacity:.85;margin:0;">⏰ ÚLTIMA CHANCE</p>
+          <h4 style="font-size:11px;font-weight:900;line-height:1.2;margin:3px 0 0;">${title}</h4>
+          <p style="font-size:9px;opacity:.9;margin:2px 0 0;">Restam poucas · ${price}</p>
+        </div>`;
       }
       stage.innerHTML = html;
     }
@@ -885,7 +928,6 @@
       } else {
         if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
         presentingOfferId = offerId;
-        // ❌ NÃO chama setLiveVideo() — mesma loja, só mudou cupom
         renderLive();
         renderDirectorModal();
         pushLiveState();
@@ -1042,7 +1084,8 @@
           });
         });
       }
-      if (!isDirector) { pullLiveState(); setInterval(pullLiveState, 2000); }
+      // ✅ Supabase Realtime no público (celular)
+      if (!isDirector) { startSupabaseSync(); }
       scheduleNextDemoMessage();
     }
 
