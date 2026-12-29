@@ -140,6 +140,29 @@
     .offer-card.status-q1 { border-color: rgba(249, 115, 22, .5); }
     .offer-card.status-q2 { border-color: rgba(217, 119, 6, .4); }
     .offer-card.status-q3 { border-color: rgba(120, 113, 108, .4); }
+
+    /* ===== OVERLAYS ANIMADOS (PLAY) ===== */
+    #overlay-stage { position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden; }
+    .ov { position:absolute; pointer-events:auto; }
+    @keyframes ov-slide-right { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+    @keyframes ov-slide-left  { from{transform:translateX(-120%);opacity:0} to{transform:translateX(0);opacity:1} }
+    @keyframes ov-slide-up    { from{transform:translateY(120%);opacity:0}  to{transform:translateY(0);opacity:1} }
+    @keyframes ov-pop         { 0%{transform:scale(0) rotate(-12deg)} 70%{transform:scale(1.12) rotate(4deg)} 100%{transform:scale(1) rotate(0)} }
+    @keyframes ov-glow        { 0%,100%{box-shadow:0 0 18px rgba(249,115,22,.55)} 50%{box-shadow:0 0 34px rgba(249,115,22,.95)} }
+    @keyframes ov-blink       { 0%,100%{opacity:1} 50%{opacity:.55} }
+    .ov-product    { top:52px; left:12px;  animation:ov-slide-left .5s ease-out; }
+    .ov-price      { top:52px; right:12px; animation:ov-slide-right .5s ease-out; }
+    .ov-flash      { top:52px; left:50%; transform:translateX(-50%); animation:ov-glow 1.8s infinite; white-space:nowrap; }
+    .ov-bestseller { top:52px; right:12px; animation:ov-pop .55s ease-out; }
+    .ov-last       { bottom:96px; left:12px; animation:ov-slide-up .5s ease-out; }
+    .ov-flash-count{ font-variant-numeric:tabular-nums; animation:ov-blink 1s infinite; }
+
+    /* ===== ANALYTICS SIMULADO (só switcher) ===== */
+    .sim-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .sim-card{ background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:8px 6px; text-align:center; }
+    .sim-label{ font-size:9px; color:#64748b; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+    .sim-val{ font-size:15px; font-weight:900; margin-top:2px; }
+    .sim-row{ display:flex; justify-content:space-between; align-items:center; background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:5px 8px; font-size:10px; }
   </style>
 </head>
 
@@ -182,6 +205,7 @@
         <button onclick="spawnReaction('❤️')" aria-label="Enviar reação de coração" class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base">❤️</button>
       </div>
       <div id="upper-third" class="absolute bottom-3 left-3 right-3 z-10"></div>
+      <div id="overlay-stage"></div>
     </section>
 
     <section class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
@@ -251,9 +275,7 @@
           <button type="button" onclick="addStore()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[10px] font-extrabold text-emerald-300 border border-emerald-500/40 shadow transition">➕ Nova loja / CAM</button>
         </div>
 
-        <!-- ============================================================
-             TIMELINE 1: CAMs (lojas)
-             ============================================================ -->
+        <!-- TIMELINE 1: CAMs -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">📺 Programação de CAMs</p>
@@ -266,9 +288,7 @@
           <p class="text-[9px] text-slate-500 text-center leading-tight">A CAM no ar vai para o final da fila. A próxima assume o PGM.</p>
         </div>
 
-        <!-- ============================================================
-             TIMELINE 2: CUPONS (da CAM ativa)
-             ============================================================ -->
+        <!-- TIMELINE 2: CUPONS -->
         <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">🎟️ Programação de cupons</p>
@@ -281,9 +301,31 @@
           <p class="text-[9px] text-slate-500 text-center leading-tight">Avança o produto apresentado no upper-third da CAM ativa.</p>
         </div>
 
-        <!-- ============================================================
-             CARDS DE EDIÇÃO (com cores de status)
-             ============================================================ -->
+        <!-- 🎨 OVERLAYS AO VIVO -->
+        <div class="bg-slate-950 border border-orange-500/30 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">🎨 Overlays ao vivo</p>
+            <button type="button" onclick="clearOverlay()" class="text-[9px] font-bold px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">🧹 Limpar</button>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="overlay-btns"></div>
+        </div>
+
+        <!-- 📊 ANALYTICS SIMULADO -->
+        <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">📊 Analytics <span class="text-slate-500 normal-case">(simulado)</span></p>
+            <span class="text-[9px] text-slate-500">🔴 ao vivo</span>
+          </div>
+          <div class="sim-grid">
+            <div class="sim-card"><div class="sim-label">Views</div><div class="sim-val text-white" id="sim-views">0</div></div>
+            <div class="sim-card"><div class="sim-label">Cliques</div><div class="sim-val text-amber-400" id="sim-clicks">0</div></div>
+            <div class="sim-card"><div class="sim-label">Checkouts</div><div class="sim-val text-emerald-400" id="sim-checkouts">0</div></div>
+            <div class="sim-card"><div class="sim-label">Conv.</div><div class="sim-val text-sky-400" id="sim-conv">0%</div></div>
+          </div>
+          <div id="sim-table" class="space-y-1"></div>
+        </div>
+
+        <!-- CARDS DE EDIÇÃO -->
         <div class="border-t border-slate-800 pt-2">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">📝 Edição das lojas e cupons</p>
           <div id="director-list" class="space-y-3"></div>
@@ -338,6 +380,7 @@
     let lastSyncedAt = 0;
     let currentVideoLoaded = null;
     let idCounter = 0;
+    let activeOverlay = null; // { type, offerId, ts }
 
     function nextId() { return Date.now() * 1000 + (idCounter++); }
 
@@ -376,7 +419,7 @@
     async function pushLiveState() {
       if (!isDirector) return;
       try {
-        await fetch(LIVE_STATE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activeStoreId, presentingOfferId, shownOfferIds, stores }) });
+        await fetch(LIVE_STATE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activeStoreId, presentingOfferId, shownOfferIds, stores, activeOverlay }) });
       } catch (error) { console.warn('Sincronização indisponível.', error); }
     }
 
@@ -393,6 +436,8 @@
         activeStoreId = state.activeStoreId || activeStoreId;
         presentingOfferId = state.presentingOfferId || presentingOfferId;
         shownOfferIds = Array.isArray(state.shownOfferIds) ? state.shownOfferIds : [];
+        activeOverlay = state.activeOverlay || null;
+        renderActiveOverlay();
         const store = getActiveStore();
         if (!store) return;
         const offerExists = store.offers.some(offer => offer.id === presentingOfferId);
@@ -774,9 +819,144 @@
       }).join('');
     }
 
+    /* ============================================================
+       OVERLAYS ANIMADOS (desenhados no PLAY, disparados no SWITCHER)
+       ============================================================ */
+    const OVERLAY_DEFS = {
+      product:    { label:'🎁 Produto',   dur:6000,  cls:'ov-product' },
+      price:      { label:'💰 Preço caiu', dur:5000,  cls:'ov-price' },
+      flash:      { label:'⚡ Flash Sale', dur:0,     cls:'ov-flash' },
+      bestseller: { label:'🏆 Top vendas', dur:6000,  cls:'ov-bestseller' },
+      last:       { label:'⏰ Última chance', dur:10000, cls:'ov-last' }
+    };
+
+    function renderActiveOverlay() {
+      const stage = document.getElementById('overlay-stage');
+      if (!stage) return;
+
+      if (!activeOverlay) { stage.innerHTML = ''; return; }
+
+      const def = OVERLAY_DEFS[activeOverlay.type];
+      if (!def) { stage.innerHTML = ''; return; }
+
+      if (def.dur > 0 && Date.now() - activeOverlay.ts > def.dur) {
+        stage.innerHTML = '';
+        return;
+      }
+
+      const found = findOffer(activeOverlay.offerId) || findOffer(presentingOfferId);
+      const o = found?.offer;
+      const title = escapeHtml(o?.title || 'Produto');
+      const price = o ? formatBRL(o.price) : '';
+      const old   = o ? formatBRL(o.oldPrice) : '';
+      const sub   = escapeHtml(o?.subsidy || '');
+
+      let html = '';
+      if (activeOverlay.type === 'product') {
+        html = `<div class="ov ${def.cls} bg-gradient-to-br from-orange-500 to-amber-500 text-white p-3 rounded-xl shadow-2xl max-w-[200px]">
+          <p class="text-[9px] font-black opacity-90">🎁 NOVO NO AR</p>
+          <h4 class="text-[13px] font-black leading-tight mt-0.5">${title}</h4>
+          <p class="text-xl font-black mt-1">${price}</p>
+          <p class="text-[10px] opacity-90 line-through">${old} · ${sub}</p>
+        </div>`;
+      } else if (activeOverlay.type === 'price') {
+        html = `<div class="ov ${def.cls} bg-gradient-to-br from-emerald-500 to-green-600 text-white p-3 rounded-xl shadow-2xl">
+          <p class="text-[9px] font-black opacity-90">💰 PREÇO CAIU AGORA</p>
+          <p class="text-2xl font-black mt-1">${price}</p>
+          <p class="text-[10px] line-through opacity-70">${old}</p>
+        </div>`;
+      } else if (activeOverlay.type === 'flash') {
+        html = `<div class="ov ${def.cls} bg-gradient-to-r from-red-600 to-rose-600 text-white px-4 py-2 rounded-full shadow-2xl flex items-center gap-2">
+          <span class="text-[12px] font-black">⚡ FLASH SALE</span>
+          <span class="ov-flash-count text-[13px] font-black" id="flash-count">05:00</span>
+        </div>`;
+      } else if (activeOverlay.type === 'bestseller') {
+        html = `<div class="ov ${def.cls} bg-gradient-to-br from-amber-500 to-yellow-500 text-white px-3 py-1.5 rounded-full shadow-2xl">
+          <span class="text-[11px] font-black">🏆 MAIS VENDIDO</span>
+        </div>`;
+      } else if (activeOverlay.type === 'last') {
+        html = `<div class="ov ${def.cls} bg-gradient-to-br from-red-600 to-rose-700 text-white p-3 rounded-xl shadow-2xl max-w-[210px]">
+          <p class="text-[9px] font-black opacity-90">⏰ ÚLTIMA CHANCE</p>
+          <h4 class="text-[12px] font-black leading-tight mt-0.5">${title}</h4>
+          <p class="text-[10px] mt-1 opacity-90">Restam poucas unidades · ${price}</p>
+        </div>`;
+      }
+      stage.innerHTML = html;
+    }
+
+    setInterval(() => {
+      const el = document.getElementById('flash-count');
+      if (!el || !activeOverlay || activeOverlay.type !== 'flash') return;
+      const left = Math.max(0, 300 - Math.floor((Date.now() - activeOverlay.ts) / 1000));
+      el.textContent = `${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
+    }, 1000);
+
+    function renderOverlayButtons() {
+      const box = document.getElementById('overlay-btns');
+      if (!box) return;
+      box.innerHTML = Object.entries(OVERLAY_DEFS).map(([k, d]) => `
+        <button type="button" onclick="triggerOverlay('${k}')"
+          class="text-[9px] font-extrabold py-1.5 rounded-lg border transition ${
+            activeOverlay?.type === k
+              ? 'bg-orange-500/30 border-orange-500 text-orange-300'
+              : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+          }">${d.label}</button>
+      `).join('');
+    }
+
+    function triggerOverlay(type) {
+      activeOverlay = { type, offerId: presentingOfferId, ts: Date.now() };
+      renderActiveOverlay();
+      renderOverlayButtons();
+      pushLiveState();
+      showToast(`🎨 Overlay no ar: ${OVERLAY_DEFS[type].label}`);
+    }
+
+    function clearOverlay() {
+      activeOverlay = null;
+      renderActiveOverlay();
+      renderOverlayButtons();
+      pushLiveState();
+      showToast('🧹 Overlay limpo');
+    }
+
+    /* ---- ANALYTICS SIMULADO (só diretor) ---- */
+    let simBase = { views: 1200, clicks: 84, checkouts: 31 };
+    function renderSimAnalytics() {
+      if (!isDirector) return;
+      simBase.views += Math.floor(Math.random() * 6);
+      simBase.clicks += Math.random() > 0.6 ? 1 : 0;
+      simBase.checkouts += Math.random() > 0.8 ? 1 : 0;
+      const conv = simBase.views ? (simBase.checkouts / simBase.views * 100) : 0;
+
+      const v = document.getElementById('sim-views');
+      const c = document.getElementById('sim-clicks');
+      const k = document.getElementById('sim-checkouts');
+      const x = document.getElementById('sim-conv');
+      if (v) v.textContent = simBase.views.toLocaleString('pt-BR');
+      if (c) c.textContent = simBase.clicks;
+      if (k) k.textContent = simBase.checkouts;
+      if (x) x.textContent = conv.toFixed(1).replace('.', ',') + '%';
+
+      const tbl = document.getElementById('sim-table');
+      if (tbl) {
+        const store = getActiveStore();
+        tbl.innerHTML = (store?.offers || []).slice(0, 4).map(o => {
+          const iv = Math.max(1, Math.round(simBase.views * (0.2 + Math.random() * 0.2)));
+          const ic = Math.round(iv * (0.06 + Math.random() * 0.08));
+          return `<div class="sim-row"><span class="truncate max-w-[55%] text-white">${escapeHtml(o.title)}</span>
+            <span class="text-slate-500">${iv}👁 ${ic}👆</span>
+            <span class="font-bold ${ic/iv > 0.08 ? 'text-emerald-400' : 'text-amber-400'}">${(ic/iv*100).toFixed(1).replace('.', ',')}%</span></div>`;
+        }).join('');
+      }
+    }
+    setInterval(renderSimAnalytics, 3000);
+
     function renderDirectorModal() {
       renderCamTimeline();
       renderCupomTimeline();
+      renderOverlayButtons();
+      renderSimAnalytics();
       renderDirectorList();
     }
 
