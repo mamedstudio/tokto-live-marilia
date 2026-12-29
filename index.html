@@ -416,35 +416,40 @@
 
     if (isDirector) loadDataFromStorage();
 
-    async function pushLiveState() {
-      if (!isDirector) return;
-      try {
-        await fetch(LIVE_STATE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activeStoreId, presentingOfferId, shownOfferIds, stores, activeOverlay }) });
-      } catch (error) { console.warn('Sincronização indisponível.', error); }
+  async function pullLiveState() {
+  if (isDirector) return;
+  try {
+    const response = await fetch(`${LIVE_STATE_API}?t=${Date.now()}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    const state = data?.state;
+    if (!state || !state.updatedAt || state.updatedAt <= lastSyncedAt) return;
+    lastSyncedAt = state.updatedAt;
+
+    const oldActiveStoreId = activeStoreId;
+    const oldPresentingOfferId = presentingOfferId;
+
+    if (Array.isArray(state.stores) && state.stores.length) stores = state.stores;
+    activeStoreId = state.activeStoreId || activeStoreId;
+    presentingOfferId = state.presentingOfferId || presentingOfferId;
+    shownOfferIds = Array.isArray(state.shownOfferIds) ? state.shownOfferIds : [];
+    activeOverlay = state.activeOverlay || null;
+
+    const store = getActiveStore();
+    if (!store) return;
+    const offerExists = store.offers.some(offer => offer.id === presentingOfferId);
+    if (!offerExists && store.offers.length) presentingOfferId = store.offers[0].id;
+
+    // ⚠️ SÓ recarrega vídeo se MUDOU a loja (CAM)
+    if (oldActiveStoreId !== activeStoreId) {
+      updateStorePill(store);
+      setLiveVideo(store.youtubeId);
     }
 
-    async function pullLiveState() {
-      if (isDirector) return;
-      try {
-        const response = await fetch(`${LIVE_STATE_API}?t=${Date.now()}`);
-        if (!response.ok) return;
-        const data = await response.json();
-        const state = data?.state;
-        if (!state || !state.updatedAt || state.updatedAt <= lastSyncedAt) return;
-        lastSyncedAt = state.updatedAt;
-        if (Array.isArray(state.stores) && state.stores.length) stores = state.stores;
-        activeStoreId = state.activeStoreId || activeStoreId;
-        presentingOfferId = state.presentingOfferId || presentingOfferId;
-        shownOfferIds = Array.isArray(state.shownOfferIds) ? state.shownOfferIds : [];
-        activeOverlay = state.activeOverlay || null;
-        renderActiveOverlay();
-        const store = getActiveStore();
-        if (!store) return;
-        const offerExists = store.offers.some(offer => offer.id === presentingOfferId);
-        if (!offerExists && store.offers.length) presentingOfferId = store.offers[0].id;
-        updateStorePill(store); setLiveVideo(store.youtubeId); renderLive();
-      } catch (error) { console.warn('Não foi possível sincronizar a live.', error); }
-    }
+    renderLive();
+    renderActiveOverlay();
+  } catch (error) { console.warn('Não foi possível sincronizar a live.', error); }
+}
 
     function getActiveStore() { return stores.find(store => store.id === activeStoreId) || stores[0]; }
     function findOffer(offerId) { for (const store of stores) { const offer = store.offers.find(item => item.id === offerId); if (offer) return { offer, store }; } return null; }
@@ -605,21 +610,27 @@
       }).join('');
     }
 
-    function advanceNextCam() {
-      if (stores.length < 2) return;
-      collectAllStores();
-      const activeIdx = stores.findIndex(s => s.id === activeStoreId);
-      if (activeIdx === -1) return;
-      const [pgm] = stores.splice(activeIdx, 1);
-      stores.push(pgm);
-      const newActive = stores[0];
-      activeStoreId = newActive.id;
-      presentingOfferId = newActive.offers[0]?.id || null;
-      shownOfferIds = [];
-      updateStorePill(newActive); setLiveVideo(newActive.youtubeId);
-      renderLive(); renderDirectorModal(); saveAllData(false);
-      showToast(`🟢 ${newActive.store} no ar`);
-    }
+  function advanceNextCam() {
+  if (stores.length < 2) return;
+  collectAllStores();
+  const activeIdx = stores.findIndex(s => s.id === activeStoreId);
+  if (activeIdx === -1) return;
+  const [pgm] = stores.splice(activeIdx, 1);
+  stores.push(pgm);
+  const newActive = stores[0];
+  activeStoreId = newActive.id;
+  presentingOfferId = newActive.offers[0]?.id || null;
+  shownOfferIds = [];
+
+  // ✅ Aqui SIM recarrega o vídeo (mudou de loja)
+  updateStorePill(newActive);
+  setLiveVideo(newActive.youtubeId);
+
+  renderLive();
+  renderDirectorModal();
+  saveAllData(false);
+  showToast(`🟢 ${newActive.store} no ar`);
+}
 
     function jumpToStore(storeId) { activateStore(storeId); }
 
@@ -669,19 +680,23 @@
       }).join('');
     }
 
-    function advanceNextCupom() {
-      const store = getActiveStore();
-      if (!store || store.offers.length < 2) return;
-      collectAllStores();
-      const activeIdx = store.offers.findIndex(o => o.id === presentingOfferId);
-      if (activeIdx === -1) return;
-      if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
-      const [pgm] = store.offers.splice(activeIdx, 1);
-      store.offers.push(pgm);
-      presentingOfferId = store.offers[0].id;
-      renderLive(); renderDirectorModal(); pushLiveState();
-      showToast(`🟢 ${pgm.title} → fila · ${store.offers[0].title} no ar`);
-    }
+function advanceNextCupom() {
+  const store = getActiveStore();
+  if (!store || store.offers.length < 2) return;
+  collectAllStores();
+  const activeIdx = store.offers.findIndex(o => o.id === presentingOfferId);
+  if (activeIdx === -1) return;
+  if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
+  const [pgm] = store.offers.splice(activeIdx, 1);
+  store.offers.push(pgm);
+  presentingOfferId = store.offers[0].id;
+
+  // ❌ NÃO chama setLiveVideo() — só muda o cupom
+  renderLive();
+  renderDirectorModal();
+  pushLiveState();
+  showToast(`🟢 ${pgm.title} → fila · ${store.offers[0].title} no ar`);
+}
 
     function jumpToCupom(offerId) {
       const found = findOffer(offerId);
@@ -904,13 +919,13 @@
       `).join('');
     }
 
-    function triggerOverlay(type) {
-      activeOverlay = { type, offerId: presentingOfferId, ts: Date.now() };
-      renderActiveOverlay();
-      renderOverlayButtons();
-      pushLiveState();
-      showToast(`🎨 Overlay no ar: ${OVERLAY_DEFS[type].label}`);
-    }
+  function triggerOverlay(type) {
+  activeOverlay = { type, offerId: presentingOfferId, ts: Date.now() };
+  renderActiveOverlay();
+  renderOverlayButtons();
+  pushLiveState();
+  showToast(`🎨 Overlay no ar: ${OVERLAY_DEFS[type].label}`);
+}
 
     function clearOverlay() {
       activeOverlay = null;
@@ -1073,24 +1088,28 @@
       });
     }
 
-    function presentOffer(offerId) {
-      const found = findOffer(offerId);
-      if (!found) return;
-      if (found.store.id !== activeStoreId) activateStore(found.store.id, offerId);
-      else {
-        if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
-        presentingOfferId = offerId;
-        renderLive(); renderDirectorModal(); pushLiveState();
-      }
-      setTimeout(() => { const modal = document.getElementById('director-modal'); if (modal && !modal.classList.contains('hidden')) toggleDirectorModal(); }, 350);
-    }
+ function presentOffer(offerId) {
+  const found = findOffer(offerId);
+  if (!found) return;
 
-    function resetStocks() {
-      stores.forEach((store) => { store.offers.forEach((offer) => { offer.stock = offer.maxStock; }); });
-      shownOfferIds = [];
-      saveAllData(false); renderLive(); renderDirectorModal();
-      showToast('🔄 Estoques repostos para nova demonstração!');
-    }
+  // ✅ Só muda loja se o cupom é de outra loja
+  if (found.store.id !== activeStoreId) {
+    activateStore(found.store.id, offerId); // esta SIM recarrega vídeo
+  } else {
+    if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
+    presentingOfferId = offerId;
+
+    // ❌ NÃO chama setLiveVideo() — mesma loja, só mudou cupom
+    renderLive();
+    renderDirectorModal();
+    pushLiveState();
+  }
+
+  setTimeout(() => {
+    const modal = document.getElementById('director-modal');
+    if (modal && !modal.classList.contains('hidden')) toggleDirectorModal();
+  }, 350);
+}
 
     async function refreshAllImages() {
       const button = document.getElementById('btn-refresh');
@@ -1242,7 +1261,26 @@
       if (!isDirector) { pullLiveState(); setInterval(pullLiveState, 2000); }
       scheduleNextDemoMessage();
     }
+// Sincronização via localStorage (só funciona entre abas do mesmo navegador)
+if (!isDirector) {
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'tokto_overlay_sync' && e.newValue) {
+      try {
+        const data = JSON.parse(e.newValue);
+        activeOverlay = data.activeOverlay || null;
+        renderActiveOverlay();
+      } catch (err) {}
+    }
+  });
+}
 
+// No diretor, grava no localStorage quando muda overlay
+const _origPushLiveState = pushLiveState;
+pushLiveState = async function() {
+  await _origPushLiveState();
+  // Grava overlay no localStorage para outras abas
+  localStorage.setItem('tokto_overlay_sync', JSON.stringify({ activeOverlay, ts: Date.now() }));
+};
     startApplication();
   </script>
 </body>
