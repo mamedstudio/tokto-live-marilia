@@ -65,9 +65,10 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .sim-label{font-size:9px;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .sim-val{font-size:15px;font-weight:900;margin-top:2px}
 .sim-row{display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:5px 8px;font-size:10px}
+/* ===== SLIDE LATERAL DO UPPER-THIRD ===== */
 @keyframes ut-exit-left{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-80px)}}
 @keyframes ut-enter-right{0%{opacity:0;transform:translateX(80px)}100%{opacity:1;transform:translateX(0)}}
-.ut-exit{animation:ut-exit-left .22s ease-in forwards;pointer-events:none}
+.ut-exit{position:absolute;left:0;right:0;top:0;z-index:1;animation:ut-exit-left .22s ease-in forwards;pointer-events:none}
 .ut-enter{animation:ut-enter-right .35s cubic-bezier(.22,1,.36,1)}
 </style>
 </head>
@@ -192,7 +193,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
         <div class="flex items-center justify-center">
           <button type="button" id="btn-next-cupom" onclick="advanceNextCupom()" class="prog-next-btn btn-cupom">▶ PRÓXIMO CUPOM</button>
         </div>
-        <p class="text-[9px] text-slate-500 text-center leading-tight">Avança o produto apresentado no upper-third da CAM ativa.</p>
+        <p class="text-[9px] text-slate-500 text-center leading-tight">Clique em QUALQUER cupom da fila para mandá-lo ao ar (o locutor pode pular a sequência).</p>
       </div>
       <div class="bg-slate-950 border border-orange-500/30 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
@@ -262,6 +263,7 @@ let lastSyncedAt=0;
 let currentVideoLoaded=null;
 let idCounter=0;
 let activeOverlay=null;
+let utCurrentId=null; // ✅ guarda qual cupom está no DOM do upper-third
 
 function nextId(){return Date.now()*1000+(idCounter++)}
 
@@ -368,17 +370,11 @@ async function fetchCupom(code){
 
 async function loadOfferImage(offer,force=false){
   if(!offer.cupomCode)return false;
-  // ✅ Sempre usa o PROXY (nunca expira)
   const proxyUrl=`${IMG_PROXY}${encodeURIComponent(offer.cupomCode)}`;
-  
   if(!force&&offer.image)return true;
-  
   const data=await fetchCupom(offer.cupomCode);
   if(!data?.thumbnail_url)return false;
-  
-  // Guarda o proxy, não a URL do S3
   offer.image=proxyUrl;
-  
   if(force){
     if(data.name)offer.title=data.name;
     if(data.price_store!=null)offer.oldPrice=parseFloat(data.price_store)||offer.oldPrice;
@@ -391,34 +387,44 @@ function imgFail(image){image.onerror=null;image.src=svgPh('sem foto')}
 function num(id,fallback){const el=document.getElementById(id);const v=el?parseFloat(el.value):NaN;return Number.isFinite(v)?v:fallback}
 function val(id,fallback){const el=document.getElementById(id);const v=el?.value?.trim();return v||fallback}
 
+// ===== UPPER-THIRD com SLIDE LATERAL (sem duplicar) =====
+function buildCardHTML(offer,animate){
+  const soldOut=offer.stock<=0;
+  const safeTitle=escapeHtml(offer.title);
+  const safeSubsidy=escapeHtml(offer.subsidy);
+  const image=escapeHtml(offer.image||svgPh('sem foto'));
+  return `<div class="ut-live ${animate?'ut-enter ':''}bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3"><div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[11px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-base font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[10px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
+}
+
 function renderUpperThird(){
   const store=getActiveStore();
   const box=document.getElementById('upper-third');
   if(!store||!box)return;
   const offer=store.offers.find(item=>item.id===presentingOfferId)||store.offers[0];
-  if(!offer){box.innerHTML='';return}
-  const soldOut=offer.stock<=0;
-  const safeTitle=escapeHtml(offer.title);
-  const safeSubsidy=escapeHtml(offer.subsidy);
-  const image=escapeHtml(offer.image||svgPh('sem foto'));
+  if(!offer){box.innerHTML='';utCurrentId=null;return}
 
-  const oldEl=box.firstElementChild;
-
-  // Se já tem cupom no ar, anima saída antes de trocar
-  if(oldEl){
-    oldEl.classList.add('ut-exit');
-    oldEl.addEventListener('animationend',()=>{
-      oldEl.remove();
-      insertNewCupom(box,offer,soldOut,safeTitle,safeSubsidy,image);
-    },{once:true});
-  }else{
-    insertNewCupom(box,offer,soldOut,safeTitle,safeSubsidy,image);
+  // ✅ MESMO cupom já no ar: NÃO re-inserir (evita a pilha). Só atualiza a foto se mudou.
+  if(offer.id===utCurrentId){
+    const img=box.querySelector('.ut-live:not(.ut-exit) img');
+    const newSrc=offer.image||svgPh('sem foto');
+    if(img&&img.getAttribute('src')!==newSrc)img.src=newSrc;
+    return;
   }
-}
 
-function insertNewCupom(box,offer,soldOut,safeTitle,safeSubsidy,image){
-  const html=`<div class="ut-enter bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3"><div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[11px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-base font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[10px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
-  box.insertAdjacentHTML('beforeend',html);
+  utCurrentId=offer.id;
+  const oldEl=box.querySelector('.ut-live:not(.ut-exit)');
+
+  if(oldEl){
+    // antigo desliza pra esquerda e se remove; novo entra pela direita por cima
+    oldEl.classList.remove('ut-enter');
+    oldEl.classList.add('ut-exit');
+    const rm=()=>{ if(oldEl.parentNode===box) oldEl.remove(); };
+    oldEl.addEventListener('animationend',rm,{once:true});
+    setTimeout(rm,300); // fallback
+    box.insertAdjacentHTML('beforeend',buildCardHTML(offer,true));
+  }else{
+    box.innerHTML=buildCardHTML(offer,true);
+  }
 }
 
 function renderOffers(){
