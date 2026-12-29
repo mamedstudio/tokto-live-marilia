@@ -4,7 +4,8 @@ let state = {
   presentingOfferId: 101,
   shownOfferIds: [],
   stores: [],
-  activeOverlay: null
+  activeOverlay: null,
+  liveBanner: null
 };
 
 export default function handler(req, res) {
@@ -21,6 +22,7 @@ export default function handler(req, res) {
       shownOfferIds: body.shownOfferIds ?? state.shownOfferIds,
       stores: body.stores ?? state.stores,
       activeOverlay: body.activeOverlay ?? state.activeOverlay,
+      liveBanner: ('liveBanner' in body) ? body.liveBanner : state.liveBanner,
       updatedAt: Date.now()
     };
     return res.json({ ok: true, state });
