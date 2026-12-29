@@ -4,59 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Liquida Centro Marília • ACIM + Tokto Live</title>
-
   <script src="https://cdn.tailwindcss.com"></script>
-
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #060b14;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    body { font-family: 'Inter', sans-serif; background: #060b14; color: #0f172a; -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @keyframes pulse-live {
-      0%, 100% { opacity: 1; }
-      50% { opacity: .65; }
-    }
+    @keyframes pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
     .dot-live { animation: pulse-live 1.6s ease-in-out infinite; }
-
-    @keyframes reaction-float {
-      0% { opacity: 0; transform: translateY(12px) scale(.8); }
-      15% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-125px) scale(1.18); }
-    }
-    .reaction-bubble {
-      position: absolute; right: 18px; bottom: 150px; z-index: 25;
-      pointer-events: none; opacity: 0;
-      animation: reaction-float 1.2s ease-out forwards;
-      will-change: transform, opacity;
-    }
-
-    @keyframes chat-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes reaction-float { 0% { opacity: 0; transform: translateY(12px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-125px) scale(1.18); } }
+    .reaction-bubble { position: absolute; right: 18px; bottom: 150px; z-index: 25; pointer-events: none; opacity: 0; animation: reaction-float 1.2s ease-out forwards; will-change: transform, opacity; }
+    @keyframes chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .chat-msg { animation: chat-in .25s ease-out; }
-
     #yt-player { position: absolute; inset: 0; z-index: 0; }
     #yt-player iframe { display: block; width: 100% !important; height: 100% !important; }
     .yt-input:focus { outline: none; box-shadow: 0 0 0 2px rgba(245, 158, 11, .5); }
-
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; z-index: 200;
-      padding: 10px 20px; border-radius: 12px; color: #fff;
-      background: #059669; font-size: 13px; font-weight: 700;
-      opacity: 0; transform: translate(-50%, 100px);
-      transition: transform .3s ease, opacity .3s ease;
-    }
+    .toast { position: fixed; bottom: 20px; left: 50%; z-index: 200; padding: 10px 20px; border-radius: 12px; color: #fff; background: #059669; font-size: 13px; font-weight: 700; opacity: 0; transform: translate(-50%, 100px); transition: transform .3s ease, opacity .3s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
     #chat-box { max-height: 104px; overflow-y: auto; scroll-behavior: smooth; }
     #cupom-backdrop { opacity: 0; pointer-events: none; transition: opacity .25s ease; }
     #cupom-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -64,84 +28,25 @@
     #cupom-drawer.open { transform: translateY(0); }
     #director-modal { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
     #director-modal.open { opacity: 1; pointer-events: auto; }
-
-    /* ===== TIMELINE (CAMs e Cupons) ===== */
-    .prog-timeline {
-      display: flex; align-items: stretch; gap: 0;
-      overflow-x: auto; scroll-behavior: smooth;
-    }
-    .prog-cell {
-      flex: 0 0 auto; min-width: 100px; max-width: 130px;
-      padding: 8px 10px; border-radius: 10px;
-      text-align: center; cursor: pointer;
-      transition: all .2s ease; border: 2px solid transparent;
-      position: relative;
-    }
+    .prog-timeline { display: flex; align-items: stretch; gap: 0; overflow-x: auto; scroll-behavior: smooth; }
+    .prog-cell { flex: 0 0 auto; min-width: 100px; max-width: 130px; padding: 8px 10px; border-radius: 10px; text-align: center; cursor: pointer; transition: all .2s ease; border: 2px solid transparent; position: relative; }
     .prog-cell:active { transform: scale(.96); }
-
-    .prog-cell.pgm {
-      background: linear-gradient(135deg, #059669, #10b981);
-      border-color: #34d399;
-      box-shadow: 0 0 12px rgba(16, 185, 129, .4);
-    }
-    .prog-cell.pvw {
-      background: linear-gradient(135deg, #dc2626, #ef4444);
-      border-color: #f87171;
-      box-shadow: 0 0 12px rgba(239, 68, 68, .4);
-    }
-    .prog-cell.queue-1 {
-      background: rgba(249, 115, 22, .25);
-      border-color: rgba(249, 115, 22, .5);
-    }
-    .prog-cell.queue-2 {
-      background: rgba(217, 119, 6, .2);
-      border-color: rgba(217, 119, 6, .4);
-    }
-    .prog-cell.queue-3 {
-      background: rgba(120, 113, 108, .25);
-      border-color: rgba(120, 113, 108, .4);
-    }
-    .prog-arrow {
-      flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
-      color: #475569; font-size: 14px; padding: 0 4px;
-    }
-    .prog-next-btn {
-      background: linear-gradient(135deg, #f59e0b, #f97316);
-      color: #fff; font-weight: 900; font-size: 13px;
-      padding: 10px 18px; border-radius: 12px; border: none;
-      cursor: pointer; box-shadow: 0 4px 14px rgba(249, 115, 22, .4);
-      transition: all .15s ease; display: flex; align-items: center; gap: 6px;
-    }
+    .prog-cell.pgm { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; box-shadow: 0 0 12px rgba(16, 185, 129, .4); }
+    .prog-cell.pvw { background: linear-gradient(135deg, #dc2626, #ef4444); border-color: #f87171; box-shadow: 0 0 12px rgba(239, 68, 68, .4); }
+    .prog-cell.queue-1 { background: rgba(249, 115, 22, .25); border-color: rgba(249, 115, 22, .5); }
+    .prog-cell.queue-2 { background: rgba(217, 119, 6, .2); border-color: rgba(217, 119, 6, .4); }
+    .prog-cell.queue-3 { background: rgba(120, 113, 108, .25); border-color: rgba(120, 113, 108, .4); }
+    .prog-arrow { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: #475569; font-size: 14px; padding: 0 4px; }
+    .prog-next-btn { background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff; font-weight: 900; font-size: 13px; padding: 10px 18px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(249, 115, 22, .4); transition: all .15s ease; display: flex; align-items: center; gap: 6px; }
     .prog-next-btn:active { transform: scale(.95); }
     .prog-next-btn:disabled { opacity: .4; cursor: not-allowed; }
-
-    .prog-next-btn.btn-cupom {
-      background: linear-gradient(135deg, #059669, #10b981);
-      box-shadow: 0 4px 14px rgba(16, 185, 129, .4);
-    }
-
-    /* ===== CARDS DE EDIÇÃO COM CORES DE STATUS ===== */
-    .offer-card {
-      border-radius: 10px; padding: 8px;
-      border: 2px solid #1e293b;
-      background: #0f172a;
-      transition: all .2s ease;
-    }
-    .offer-card.status-pgm {
-      border-color: #10b981;
-      background: rgba(16, 185, 129, .08);
-      box-shadow: 0 0 8px rgba(16, 185, 129, .2);
-    }
-    .offer-card.status-pvw {
-      border-color: #ef4444;
-      background: rgba(239, 68, 68, .08);
-      box-shadow: 0 0 8px rgba(239, 68, 68, .2);
-    }
+    .prog-next-btn.btn-cupom { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 4px 14px rgba(16, 185, 129, .4); }
+    .offer-card { border-radius: 10px; padding: 8px; border: 2px solid #1e293b; background: #0f172a; transition: all .2s ease; }
+    .offer-card.status-pgm { border-color: #10b981; background: rgba(16, 185, 129, .08); box-shadow: 0 0 8px rgba(16, 185, 129, .2); }
+    .offer-card.status-pvw { border-color: #ef4444; background: rgba(239, 68, 68, .08); box-shadow: 0 0 8px rgba(239, 68, 68, .2); }
     .offer-card.status-q1 { border-color: rgba(249, 115, 22, .5); }
     .offer-card.status-q2 { border-color: rgba(217, 119, 6, .4); }
     .offer-card.status-q3 { border-color: rgba(120, 113, 108, .4); }
-
-    /* ===== OVERLAYS ANIMADOS (PLAY) ===== */
     #overlay-stage { position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden; }
     .ov { position:absolute; pointer-events:auto; }
     @keyframes ov-slide-right { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
@@ -156,8 +61,6 @@
     .ov-bestseller { top:52px; right:12px; animation:ov-pop .55s ease-out; }
     .ov-last       { bottom:96px; left:12px; animation:ov-slide-up .5s ease-out; }
     .ov-flash-count{ font-variant-numeric:tabular-nums; animation:ov-blink 1s infinite; }
-
-    /* ===== ANALYTICS SIMULADO (só switcher) ===== */
     .sim-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
     .sim-card{ background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:8px 6px; text-align:center; }
     .sim-label{ font-size:9px; color:#64748b; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
@@ -165,10 +68,8 @@
     .sim-row{ display:flex; justify-content:space-between; align-items:center; background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:5px 8px; font-size:10px; }
   </style>
 </head>
-
 <body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
   <div class="w-full max-w-[430px] bg-slate-50 min-h-screen sm:min-h-[860px] sm:rounded-[34px] flex flex-col shadow-2xl border border-slate-800 relative overflow-hidden">
-
     <header class="px-3.5 py-2.5 bg-[#0b131e] text-white flex items-center justify-between border-b border-slate-800/80 z-20 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-white text-base shrink-0 shadow">T</div>
@@ -238,7 +139,6 @@
     </footer>
 
     <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] z-40"></div>
-
     <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
       <header class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl">
         <div class="min-w-0">
@@ -256,26 +156,19 @@
 
     <section id="director-modal" role="dialog" aria-modal="true" aria-labelledby="director-title" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
       <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
-
         <header class="flex items-center justify-between">
           <h3 id="director-title" class="text-sm font-extrabold text-amber-400">🎛️ Switcher · Controle da live</h3>
           <button type="button" onclick="toggleDirectorModal()" aria-label="Fechar painel do diretor" class="text-slate-400 hover:text-white font-bold">✕</button>
         </header>
-
-        <!-- LEGENDA -->
         <div class="flex items-center justify-center gap-3 text-[10px] font-bold bg-slate-950 border border-slate-800 rounded-lg py-1.5">
           <span class="text-emerald-400">🟢 NO AR (PGM)</span>
           <span class="text-red-400">🔴 PRÓXIMO (PVW)</span>
           <span class="text-orange-400">🟠 FILA</span>
         </div>
-
-        <!-- AÇÕES GERAIS -->
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="refreshAllImages()" id="btn-refresh" class="py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-[10px] font-extrabold text-white shadow transition">🔄 Atualizar fotos</button>
           <button type="button" onclick="addStore()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[10px] font-extrabold text-emerald-300 border border-emerald-500/40 shadow transition">➕ Nova loja / CAM</button>
         </div>
-
-        <!-- TIMELINE 1: CAMs -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">📺 Programação de CAMs</p>
@@ -287,8 +180,6 @@
           </div>
           <p class="text-[9px] text-slate-500 text-center leading-tight">A CAM no ar vai para o final da fila. A próxima assume o PGM.</p>
         </div>
-
-        <!-- TIMELINE 2: CUPONS -->
         <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">🎟️ Programação de cupons</p>
@@ -300,8 +191,6 @@
           </div>
           <p class="text-[9px] text-slate-500 text-center leading-tight">Avança o produto apresentado no upper-third da CAM ativa.</p>
         </div>
-
-        <!-- 🎨 OVERLAYS AO VIVO -->
         <div class="bg-slate-950 border border-orange-500/30 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">🎨 Overlays ao vivo</p>
@@ -309,8 +198,6 @@
           </div>
           <div class="grid grid-cols-5 gap-1.5" id="overlay-btns"></div>
         </div>
-
-        <!-- 📊 ANALYTICS SIMULADO -->
         <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">📊 Analytics <span class="text-slate-500 normal-case">(simulado)</span></p>
@@ -324,20 +211,16 @@
           </div>
           <div id="sim-table" class="space-y-1"></div>
         </div>
-
-        <!-- CARDS DE EDIÇÃO -->
         <div class="border-t border-slate-800 pt-2">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">📝 Edição das lojas e cupons</p>
           <div id="director-list" class="space-y-3"></div>
         </div>
-
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button type="button" onclick="saveAllData()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow transition">💾 Salvar</button>
           <button type="button" onclick="resetStocks()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">🔄 Repor estoques</button>
         </div>
       </div>
     </section>
-
     <div id="toast" class="toast" role="status" aria-live="polite">✅ Salvo!</div>
   </div>
 
@@ -346,17 +229,11 @@
     const OWN_FN = '/api/cupom?code=';
     const DIRECT_API = 'https://api.cupomclic.tokto.com.br/c/';
     const LIVE_STATE_API = '/api/live-state';
-
     const isDirector = new URLSearchParams(location.search).get('diretor') === '1';
     if (isDirector) document.getElementById('btn-switcher').classList.remove('hidden');
 
-    function escapeHtml(value) {
-      return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-    }
-
-    function svgPh(label = 'sem foto') {
-      return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1e293b"/><text x="100" y="95" font-family="Arial" font-size="15" fill="#64748b" text-anchor="middle">Tokto Live</text><text x="100" y="118" font-family="Arial" font-size="11" fill="#475569" text-anchor="middle">${escapeHtml(label)}</text></svg>`);
-    }
+    function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
+    function svgPh(label = 'sem foto') { return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1e293b"/><text x="100" y="95" font-family="Arial" font-size="15" fill="#64748b" text-anchor="middle">Tokto Live</text><text x="100" y="118" font-family="Arial" font-size="11" fill="#475569" text-anchor="middle">${escapeHtml(label)}</text></svg>`); }
 
     const initialStores = [
       { id: 1, store: 'ArmaZén 677', address: 'Rua Coronel Galdino de Almeida, 677 • Marília/SP', youtubeId: '5fVPqfUqrgo', offers: [
@@ -380,7 +257,7 @@
     let lastSyncedAt = 0;
     let currentVideoLoaded = null;
     let idCounter = 0;
-    let activeOverlay = null; // { type, offerId, ts }
+    let activeOverlay = null;
 
     function nextId() { return Date.now() * 1000 + (idCounter++); }
 
@@ -413,54 +290,49 @@
         });
       } catch (error) { console.warn('Não foi possível carregar os dados locais.', error); }
     }
-
     if (isDirector) loadDataFromStorage();
 
-  async function pullLiveState() {
-  if (isDirector) return;
-  try {
-    const response = await fetch(`${LIVE_STATE_API}?t=${Date.now()}`);
-    if (!response.ok) return;
-    const data = await response.json();
-    const state = data?.state;
-    if (!state || !state.updatedAt || state.updatedAt <= lastSyncedAt) return;
-    lastSyncedAt = state.updatedAt;
-
-    const oldActiveStoreId = activeStoreId;
-    const oldPresentingOfferId = presentingOfferId;
-
-    if (Array.isArray(state.stores) && state.stores.length) stores = state.stores;
-    activeStoreId = state.activeStoreId || activeStoreId;
-    presentingOfferId = state.presentingOfferId || presentingOfferId;
-    shownOfferIds = Array.isArray(state.shownOfferIds) ? state.shownOfferIds : [];
-    activeOverlay = state.activeOverlay || null;
-
-    const store = getActiveStore();
-    if (!store) return;
-    const offerExists = store.offers.some(offer => offer.id === presentingOfferId);
-    if (!offerExists && store.offers.length) presentingOfferId = store.offers[0].id;
-
-    // ⚠️ SÓ recarrega vídeo se MUDOU a loja (CAM)
-    if (oldActiveStoreId !== activeStoreId) {
-      updateStorePill(store);
-      setLiveVideo(store.youtubeId);
+    async function pushLiveState() {
+      if (!isDirector) return;
+      try {
+        await fetch(LIVE_STATE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activeStoreId, presentingOfferId, shownOfferIds, stores, activeOverlay }) });
+      } catch (error) { console.warn('Sincronização indisponível.', error); }
     }
 
-    renderLive();
-    renderActiveOverlay();
-  } catch (error) { console.warn('Não foi possível sincronizar a live.', error); }
-}
+    async function pullLiveState() {
+      if (isDirector) return;
+      try {
+        const response = await fetch(`${LIVE_STATE_API}?t=${Date.now()}`);
+        if (!response.ok) return;
+        const data = await response.json();
+        const state = data?.state;
+        if (!state || !state.updatedAt || state.updatedAt <= lastSyncedAt) return;
+        lastSyncedAt = state.updatedAt;
+        const oldActiveStoreId = activeStoreId;
+        if (Array.isArray(state.stores) && state.stores.length) stores = state.stores;
+        activeStoreId = state.activeStoreId || activeStoreId;
+        presentingOfferId = state.presentingOfferId || presentingOfferId;
+        shownOfferIds = Array.isArray(state.shownOfferIds) ? state.shownOfferIds : [];
+        activeOverlay = state.activeOverlay || null;
+        const store = getActiveStore();
+        if (!store) return;
+        const offerExists = store.offers.some(offer => offer.id === presentingOfferId);
+        if (!offerExists && store.offers.length) presentingOfferId = store.offers[0].id;
+        updateStorePill(store);
+        // ✅ SÓ recarrega vídeo se MUDOU a loja (CAM)
+        if (oldActiveStoreId !== activeStoreId) {
+          setLiveVideo(store.youtubeId);
+        }
+        renderLive();
+        renderActiveOverlay();
+      } catch (error) { console.warn('Não foi possível sincronizar a live.', error); }
+    }
 
     function getActiveStore() { return stores.find(store => store.id === activeStoreId) || stores[0]; }
     function findOffer(offerId) { for (const store of stores) { const offer = store.offers.find(item => item.id === offerId); if (offer) return { offer, store }; } return null; }
     function formatBRL(value) { return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function buildCupomUrl(offer) { return `${CUPOM_BASE}/${encodeURIComponent(offer.cupomCode)}`; }
-
-    function updateStorePill(store) {
-      const pill = document.getElementById('live-store-pill');
-      if (!pill || !store) return;
-      pill.textContent = `${store.store} • ${store.address.split('•')[0].trim()}`;
-    }
+    function updateStorePill(store) { const pill = document.getElementById('live-store-pill'); if (!pill || !store) return; pill.textContent = `${store.store} • ${store.address.split('•')[0].trim()}`; }
 
     async function fetchCupom(code) {
       if (!code) return null;
@@ -575,28 +447,20 @@
       return value;
     }
 
-    /* ============================================================
-       TIMELINE 1: CAMs
-       ============================================================ */
     function renderCamTimeline() {
       const timeline = document.getElementById('cam-timeline');
       const summary = document.getElementById('cam-summary');
       const nextBtn = document.getElementById('btn-next-cam');
       if (!timeline) return;
-
       const totalOffers = stores.reduce((acc, s) => acc + (s.offers?.length || 0), 0);
       const activeIdx = stores.findIndex(s => s.id === activeStoreId);
       const n = stores.length;
-
       if (summary) summary.textContent = `${n} CAM · ${totalOffers} cupons`;
       if (nextBtn) nextBtn.disabled = n < 2;
-
       if (n === 0) { timeline.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-4 w-full">Nenhuma loja.</div>`; return; }
-
       const order = [];
       const start = activeIdx === -1 ? 0 : activeIdx;
       for (let i = 0; i < n; i++) order.push(stores[(start + i) % n]);
-
       timeline.innerHTML = order.map((store, i) => {
         const safeName = escapeHtml(store.store || '—');
         const shortName = safeName.length > 12 ? safeName.slice(0, 11) + '…' : safeName;
@@ -610,33 +474,28 @@
       }).join('');
     }
 
-  function advanceNextCam() {
-  if (stores.length < 2) return;
-  collectAllStores();
-  const activeIdx = stores.findIndex(s => s.id === activeStoreId);
-  if (activeIdx === -1) return;
-  const [pgm] = stores.splice(activeIdx, 1);
-  stores.push(pgm);
-  const newActive = stores[0];
-  activeStoreId = newActive.id;
-  presentingOfferId = newActive.offers[0]?.id || null;
-  shownOfferIds = [];
-
-  // ✅ Aqui SIM recarrega o vídeo (mudou de loja)
-  updateStorePill(newActive);
-  setLiveVideo(newActive.youtubeId);
-
-  renderLive();
-  renderDirectorModal();
-  saveAllData(false);
-  showToast(`🟢 ${newActive.store} no ar`);
-}
+    function advanceNextCam() {
+      if (stores.length < 2) return;
+      collectAllStores();
+      const activeIdx = stores.findIndex(s => s.id === activeStoreId);
+      if (activeIdx === -1) return;
+      const [pgm] = stores.splice(activeIdx, 1);
+      stores.push(pgm);
+      const newActive = stores[0];
+      activeStoreId = newActive.id;
+      presentingOfferId = newActive.offers[0]?.id || null;
+      shownOfferIds = [];
+      // ✅ Aqui SIM recarrega o vídeo (mudou de loja)
+      updateStorePill(newActive);
+      setLiveVideo(newActive.youtubeId);
+      renderLive();
+      renderDirectorModal();
+      saveAllData(false);
+      showToast(`🟢 ${newActive.store} no ar`);
+    }
 
     function jumpToStore(storeId) { activateStore(storeId); }
 
-    /* ============================================================
-       TIMELINE 2: CUPONS (da CAM ativa)
-       ============================================================ */
     function getCupomOrder() {
       const store = getActiveStore();
       if (!store) return { order: [], activeIdx: -1 };
@@ -653,20 +512,12 @@
       const summary = document.getElementById('cupom-summary');
       const nextBtn = document.getElementById('btn-next-cupom');
       if (!timeline) return;
-
       const store = getActiveStore();
       const n = store?.offers?.length || 0;
-
       if (summary) summary.textContent = store ? `${escapeHtml(store.store)} · ${n} cupons` : '—';
       if (nextBtn) nextBtn.disabled = n < 2;
-
-      if (!store || n === 0) {
-        timeline.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-4 w-full">Sem cupons na CAM ativa.</div>`;
-        return;
-      }
-
+      if (!store || n === 0) { timeline.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-4 w-full">Sem cupons na CAM ativa.</div>`; return; }
       const { order } = getCupomOrder();
-
       timeline.innerHTML = order.map((offer, i) => {
         const safeTitle = escapeHtml(offer.title || '—');
         const shortTitle = safeTitle.length > 14 ? safeTitle.slice(0, 13) + '…' : safeTitle;
@@ -680,23 +531,22 @@
       }).join('');
     }
 
-function advanceNextCupom() {
-  const store = getActiveStore();
-  if (!store || store.offers.length < 2) return;
-  collectAllStores();
-  const activeIdx = store.offers.findIndex(o => o.id === presentingOfferId);
-  if (activeIdx === -1) return;
-  if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
-  const [pgm] = store.offers.splice(activeIdx, 1);
-  store.offers.push(pgm);
-  presentingOfferId = store.offers[0].id;
-
-  // ❌ NÃO chama setLiveVideo() — só muda o cupom
-  renderLive();
-  renderDirectorModal();
-  pushLiveState();
-  showToast(`🟢 ${pgm.title} → fila · ${store.offers[0].title} no ar`);
-}
+    function advanceNextCupom() {
+      const store = getActiveStore();
+      if (!store || store.offers.length < 2) return;
+      collectAllStores();
+      const activeIdx = store.offers.findIndex(o => o.id === presentingOfferId);
+      if (activeIdx === -1) return;
+      if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
+      const [pgm] = store.offers.splice(activeIdx, 1);
+      store.offers.push(pgm);
+      presentingOfferId = store.offers[0].id;
+      // ❌ NÃO chama setLiveVideo() — só mudou o cupom
+      renderLive();
+      renderDirectorModal();
+      pushLiveState();
+      showToast(`🟢 ${pgm.title} → fila · ${store.offers[0].title} no ar`);
+    }
 
     function jumpToCupom(offerId) {
       const found = findOffer(offerId);
@@ -705,13 +555,12 @@ function advanceNextCupom() {
       else {
         if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
         presentingOfferId = offerId;
-        renderLive(); renderDirectorModal(); pushLiveState();
+        renderLive();
+        renderDirectorModal();
+        pushLiveState();
       }
     }
 
-    /* ============================================================
-       CARDS DE EDIÇÃO (com cores de status)
-       ============================================================ */
     function getOfferStatus(store, offer) {
       if (store.id !== activeStoreId) return { kind: 'other', pos: 0 };
       const { order } = getCupomOrder();
@@ -725,10 +574,8 @@ function advanceNextCupom() {
     function renderDirectorList() {
       const list = document.getElementById('director-list');
       if (!list) return;
-
       const fallbackCamera = escapeHtml(svgPh('câmera'));
       const fallbackPhoto = escapeHtml(svgPh('sem foto'));
-
       list.innerHTML = stores.map((store, index) => {
         const isActive = store.id === activeStoreId;
         const cleanYoutubeId = store.youtubeId ? extractYouTubeId(store.youtubeId) : '';
@@ -736,12 +583,8 @@ function advanceNextCupom() {
         const safeStore = escapeHtml(store.store);
         const safeAddress = escapeHtml(store.address);
         const safeYoutube = escapeHtml(store.youtubeId);
-
         const sectionBorder = isActive ? 'border-emerald-500/60' : 'border-slate-800';
-        const camBadge = isActive
-          ? 'bg-emerald-500 text-white'
-          : 'bg-slate-700 text-slate-300';
-
+        const camBadge = isActive ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300';
         return `<section class="bg-slate-950 border ${sectionBorder} rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -773,30 +616,11 @@ function advanceNextCupom() {
               const safeSubsidy = escapeHtml(offer.subsidy);
               const safeImage = escapeHtml(offer.image || '');
               const imageSource = escapeHtml(offer.image || fallbackPhoto);
-
               let cardClass = 'offer-card ';
-              let statusBadgeHtml = '';
-              let statusText = '';
-              let statusColor = '';
-
-              if (status.kind === 'pgm') {
-                cardClass += 'status-pgm';
-                statusBadgeHtml = '🟢 NO AR';
-                statusText = '🔥 UPPER THIRD';
-                statusColor = 'text-emerald-400';
-              } else if (status.kind === 'pvw') {
-                cardClass += 'status-pvw';
-                statusBadgeHtml = '🔴 PRÓXIMO';
-                statusText = wasShown ? '✓ Já exibido' : '⏳ Próximo da fila';
-                statusColor = 'text-red-400';
-              } else {
-                const q = status.pos;
-                cardClass += q === 1 ? 'status-q1' : q === 2 ? 'status-q2' : 'status-q3';
-                statusBadgeHtml = `🟠 FILA #${q + 1}`;
-                statusText = wasShown ? '✓ Já exibido' : `⏳ Na fila #${q + 1}`;
-                statusColor = q === 1 ? 'text-orange-400' : q === 2 ? 'text-amber-400' : 'text-slate-400';
-              }
-
+              let statusBadgeHtml = '', statusText = '', statusColor = '';
+              if (status.kind === 'pgm') { cardClass += 'status-pgm'; statusBadgeHtml = '🟢 NO AR'; statusText = '🔥 UPPER THIRD'; statusColor = 'text-emerald-400'; }
+              else if (status.kind === 'pvw') { cardClass += 'status-pvw'; statusBadgeHtml = '🔴 PRÓXIMO'; statusText = wasShown ? '✓ Já exibido' : '⏳ Próximo da fila'; statusColor = 'text-red-400'; }
+              else { const q = status.pos; cardClass += q === 1 ? 'status-q1' : q === 2 ? 'status-q2' : 'status-q3'; statusBadgeHtml = `🟠 FILA #${q + 1}`; statusText = wasShown ? '✓ Já exibido' : `⏳ Na fila #${q + 1}`; statusColor = q === 1 ? 'text-orange-400' : q === 2 ? 'text-amber-400' : 'text-slate-400'; }
               return `<div class="${cardClass}">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                   <span class="text-[9px] font-black px-1.5 py-0.5 rounded ${status.kind === 'pgm' ? 'bg-emerald-500/20 text-emerald-300' : status.kind === 'pvw' ? 'bg-red-500/20 text-red-300' : 'bg-slate-800 text-slate-400'}">${statusBadgeHtml}</span>
@@ -834,9 +658,6 @@ function advanceNextCupom() {
       }).join('');
     }
 
-    /* ============================================================
-       OVERLAYS ANIMADOS (desenhados no PLAY, disparados no SWITCHER)
-       ============================================================ */
     const OVERLAY_DEFS = {
       product:    { label:'🎁 Produto',   dur:6000,  cls:'ov-product' },
       price:      { label:'💰 Preço caiu', dur:5000,  cls:'ov-price' },
@@ -848,53 +669,27 @@ function advanceNextCupom() {
     function renderActiveOverlay() {
       const stage = document.getElementById('overlay-stage');
       if (!stage) return;
-
       if (!activeOverlay) { stage.innerHTML = ''; return; }
-
       const def = OVERLAY_DEFS[activeOverlay.type];
       if (!def) { stage.innerHTML = ''; return; }
-
-      if (def.dur > 0 && Date.now() - activeOverlay.ts > def.dur) {
-        stage.innerHTML = '';
-        return;
-      }
-
+      if (def.dur > 0 && Date.now() - activeOverlay.ts > def.dur) { stage.innerHTML = ''; return; }
       const found = findOffer(activeOverlay.offerId) || findOffer(presentingOfferId);
       const o = found?.offer;
       const title = escapeHtml(o?.title || 'Produto');
       const price = o ? formatBRL(o.price) : '';
       const old   = o ? formatBRL(o.oldPrice) : '';
       const sub   = escapeHtml(o?.subsidy || '');
-
       let html = '';
       if (activeOverlay.type === 'product') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-br from-orange-500 to-amber-500 text-white p-3 rounded-xl shadow-2xl max-w-[200px]">
-          <p class="text-[9px] font-black opacity-90">🎁 NOVO NO AR</p>
-          <h4 class="text-[13px] font-black leading-tight mt-0.5">${title}</h4>
-          <p class="text-xl font-black mt-1">${price}</p>
-          <p class="text-[10px] opacity-90 line-through">${old} · ${sub}</p>
-        </div>`;
+        html = `<div class="ov ${def.cls} bg-gradient-to-br from-orange-500 to-amber-500 text-white p-3 rounded-xl shadow-2xl max-w-[200px]"><p class="text-[9px] font-black opacity-90">🎁 NOVO NO AR</p><h4 class="text-[13px] font-black leading-tight mt-0.5">${title}</h4><p class="text-xl font-black mt-1">${price}</p><p class="text-[10px] opacity-90 line-through">${old} · ${sub}</p></div>`;
       } else if (activeOverlay.type === 'price') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-br from-emerald-500 to-green-600 text-white p-3 rounded-xl shadow-2xl">
-          <p class="text-[9px] font-black opacity-90">💰 PREÇO CAIU AGORA</p>
-          <p class="text-2xl font-black mt-1">${price}</p>
-          <p class="text-[10px] line-through opacity-70">${old}</p>
-        </div>`;
+        html = `<div class="ov ${def.cls} bg-gradient-to-br from-emerald-500 to-green-600 text-white p-3 rounded-xl shadow-2xl"><p class="text-[9px] font-black opacity-90">💰 PREÇO CAIU AGORA</p><p class="text-2xl font-black mt-1">${price}</p><p class="text-[10px] line-through opacity-70">${old}</p></div>`;
       } else if (activeOverlay.type === 'flash') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-r from-red-600 to-rose-600 text-white px-4 py-2 rounded-full shadow-2xl flex items-center gap-2">
-          <span class="text-[12px] font-black">⚡ FLASH SALE</span>
-          <span class="ov-flash-count text-[13px] font-black" id="flash-count">05:00</span>
-        </div>`;
+        html = `<div class="ov ${def.cls} bg-gradient-to-r from-red-600 to-rose-600 text-white px-4 py-2 rounded-full shadow-2xl flex items-center gap-2"><span class="text-[12px] font-black">⚡ FLASH SALE</span><span class="ov-flash-count text-[13px] font-black" id="flash-count">05:00</span></div>`;
       } else if (activeOverlay.type === 'bestseller') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-br from-amber-500 to-yellow-500 text-white px-3 py-1.5 rounded-full shadow-2xl">
-          <span class="text-[11px] font-black">🏆 MAIS VENDIDO</span>
-        </div>`;
+        html = `<div class="ov ${def.cls} bg-gradient-to-br from-amber-500 to-yellow-500 text-white px-3 py-1.5 rounded-full shadow-2xl"><span class="text-[11px] font-black">🏆 MAIS VENDIDO</span></div>`;
       } else if (activeOverlay.type === 'last') {
-        html = `<div class="ov ${def.cls} bg-gradient-to-br from-red-600 to-rose-700 text-white p-3 rounded-xl shadow-2xl max-w-[210px]">
-          <p class="text-[9px] font-black opacity-90">⏰ ÚLTIMA CHANCE</p>
-          <h4 class="text-[12px] font-black leading-tight mt-0.5">${title}</h4>
-          <p class="text-[10px] mt-1 opacity-90">Restam poucas unidades · ${price}</p>
-        </div>`;
+        html = `<div class="ov ${def.cls} bg-gradient-to-br from-red-600 to-rose-700 text-white p-3 rounded-xl shadow-2xl max-w-[210px]"><p class="text-[9px] font-black opacity-90">⏰ ÚLTIMA CHANCE</p><h4 class="text-[12px] font-black leading-tight mt-0.5">${title}</h4><p class="text-[10px] mt-1 opacity-90">Restam poucas unidades · ${price}</p></div>`;
       }
       stage.innerHTML = html;
     }
@@ -910,22 +705,17 @@ function advanceNextCupom() {
       const box = document.getElementById('overlay-btns');
       if (!box) return;
       box.innerHTML = Object.entries(OVERLAY_DEFS).map(([k, d]) => `
-        <button type="button" onclick="triggerOverlay('${k}')"
-          class="text-[9px] font-extrabold py-1.5 rounded-lg border transition ${
-            activeOverlay?.type === k
-              ? 'bg-orange-500/30 border-orange-500 text-orange-300'
-              : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
-          }">${d.label}</button>
+        <button type="button" onclick="triggerOverlay('${k}')" class="text-[9px] font-extrabold py-1.5 rounded-lg border transition ${activeOverlay?.type === k ? 'bg-orange-500/30 border-orange-500 text-orange-300' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">${d.label}</button>
       `).join('');
     }
 
-  function triggerOverlay(type) {
-  activeOverlay = { type, offerId: presentingOfferId, ts: Date.now() };
-  renderActiveOverlay();
-  renderOverlayButtons();
-  pushLiveState();
-  showToast(`🎨 Overlay no ar: ${OVERLAY_DEFS[type].label}`);
-}
+    function triggerOverlay(type) {
+      activeOverlay = { type, offerId: presentingOfferId, ts: Date.now() };
+      renderActiveOverlay();
+      renderOverlayButtons();
+      pushLiveState();
+      showToast(`🎨 Overlay no ar: ${OVERLAY_DEFS[type].label}`);
+    }
 
     function clearOverlay() {
       activeOverlay = null;
@@ -935,7 +725,6 @@ function advanceNextCupom() {
       showToast('🧹 Overlay limpo');
     }
 
-    /* ---- ANALYTICS SIMULADO (só diretor) ---- */
     let simBase = { views: 1200, clicks: 84, checkouts: 31 };
     function renderSimAnalytics() {
       if (!isDirector) return;
@@ -943,7 +732,6 @@ function advanceNextCupom() {
       simBase.clicks += Math.random() > 0.6 ? 1 : 0;
       simBase.checkouts += Math.random() > 0.8 ? 1 : 0;
       const conv = simBase.views ? (simBase.checkouts / simBase.views * 100) : 0;
-
       const v = document.getElementById('sim-views');
       const c = document.getElementById('sim-clicks');
       const k = document.getElementById('sim-checkouts');
@@ -952,16 +740,13 @@ function advanceNextCupom() {
       if (c) c.textContent = simBase.clicks;
       if (k) k.textContent = simBase.checkouts;
       if (x) x.textContent = conv.toFixed(1).replace('.', ',') + '%';
-
       const tbl = document.getElementById('sim-table');
       if (tbl) {
         const store = getActiveStore();
         tbl.innerHTML = (store?.offers || []).slice(0, 4).map(o => {
           const iv = Math.max(1, Math.round(simBase.views * (0.2 + Math.random() * 0.2)));
           const ic = Math.round(iv * (0.06 + Math.random() * 0.08));
-          return `<div class="sim-row"><span class="truncate max-w-[55%] text-white">${escapeHtml(o.title)}</span>
-            <span class="text-slate-500">${iv}👁 ${ic}👆</span>
-            <span class="font-bold ${ic/iv > 0.08 ? 'text-emerald-400' : 'text-amber-400'}">${(ic/iv*100).toFixed(1).replace('.', ',')}%</span></div>`;
+          return `<div class="sim-row"><span class="truncate max-w-[55%] text-white">${escapeHtml(o.title)}</span><span class="text-slate-500">${iv}👁 ${ic}👆</span><span class="font-bold ${ic/iv > 0.08 ? 'text-emerald-400' : 'text-amber-400'}">${(ic/iv*100).toFixed(1).replace('.', ',')}%</span></div>`;
         }).join('');
       }
     }
@@ -1076,40 +861,44 @@ function advanceNextCupom() {
       activeStoreId = storeId;
       presentingOfferId = keepOfferId || store.offers[0]?.id || null;
       shownOfferIds = [];
-      updateStorePill(store); setLiveVideo(store.youtubeId);
-      renderLive(); renderDirectorModal(); saveAllData(false);
+      updateStorePill(store);
+      setLiveVideo(store.youtubeId);
+      renderLive();
+      renderDirectorModal();
+      saveAllData(false);
       store.offers.forEach((offer) => {
         loadOfferImage(offer, false).then((loaded) => {
           if (!loaded) return;
-          renderLive(); pushLiveState();
+          renderLive();
+          pushLiveState();
           const modal = document.getElementById('director-modal');
           if (modal && !modal.classList.contains('hidden')) renderDirectorModal();
         });
       });
     }
 
- function presentOffer(offerId) {
-  const found = findOffer(offerId);
-  if (!found) return;
+    function presentOffer(offerId) {
+      const found = findOffer(offerId);
+      if (!found) return;
+      if (found.store.id !== activeStoreId) {
+        activateStore(found.store.id, offerId);
+      } else {
+        if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
+        presentingOfferId = offerId;
+        // ❌ NÃO chama setLiveVideo() — mesma loja, só mudou cupom
+        renderLive();
+        renderDirectorModal();
+        pushLiveState();
+      }
+      setTimeout(() => { const modal = document.getElementById('director-modal'); if (modal && !modal.classList.contains('hidden')) toggleDirectorModal(); }, 350);
+    }
 
-  // ✅ Só muda loja se o cupom é de outra loja
-  if (found.store.id !== activeStoreId) {
-    activateStore(found.store.id, offerId); // esta SIM recarrega vídeo
-  } else {
-    if (presentingOfferId && !shownOfferIds.includes(presentingOfferId)) shownOfferIds.push(presentingOfferId);
-    presentingOfferId = offerId;
-
-    // ❌ NÃO chama setLiveVideo() — mesma loja, só mudou cupom
-    renderLive();
-    renderDirectorModal();
-    pushLiveState();
-  }
-
-  setTimeout(() => {
-    const modal = document.getElementById('director-modal');
-    if (modal && !modal.classList.contains('hidden')) toggleDirectorModal();
-  }, 350);
-}
+    function resetStocks() {
+      stores.forEach((store) => { store.offers.forEach((offer) => { offer.stock = offer.maxStock; }); });
+      shownOfferIds = [];
+      saveAllData(false); renderLive(); renderDirectorModal();
+      showToast('🔄 Estoques repostos para nova demonstração!');
+    }
 
     async function refreshAllImages() {
       const button = document.getElementById('btn-refresh');
@@ -1160,7 +949,6 @@ function advanceNextCupom() {
     }
 
     let ytPlayer = null, ytReady = false, pendingVideoId = null;
-
     function currentLiveId() { const store = getActiveStore(); return store ? extractYouTubeId(store.youtubeId) : ''; }
 
     function setLiveVideo(videoId) {
@@ -1198,10 +986,7 @@ function advanceNextCupom() {
     };
 
     let secondsLeft = 7 * 60 + 10;
-    function updateCountdown() {
-      const timer = document.getElementById('countdown-timer'); if (!timer) return;
-      timer.textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
-    }
+    function updateCountdown() { const timer = document.getElementById('countdown-timer'); if (!timer) return; timer.textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`; }
     updateCountdown();
     setInterval(() => { if (secondsLeft > 0) secondsLeft--; updateCountdown(); }, 1000);
 
@@ -1220,7 +1005,6 @@ function advanceNextCupom() {
     let demoIndex = 0;
 
     function pickColor(name) { let hash = 0; for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash); return CHAT_COLORS[Math.abs(hash) % CHAT_COLORS.length]; }
-
     function appendChatMessage(author, text, highlight = false) {
       if (!chatBox) return;
       const message = document.createElement('div');
@@ -1230,7 +1014,6 @@ function advanceNextCupom() {
       while (chatBox.children.length > 25) chatBox.removeChild(chatBox.firstChild);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
-
     function sendChatMessage(event) {
       event.preventDefault();
       const author = (chatNameInput?.value.trim() || 'Você').slice(0, 20);
@@ -1239,7 +1022,6 @@ function advanceNextCupom() {
       appendChatMessage(author, text, true);
       if (chatInput) chatInput.value = '';
     }
-
     function scheduleNextDemoMessage() {
       const delay = 5000 + Math.random() * 4000;
       setTimeout(() => { const message = DEMO_MESSAGES[demoIndex % DEMO_MESSAGES.length]; demoIndex++; appendChatMessage(message.author, message.text); scheduleNextDemoMessage(); }, delay);
@@ -1249,10 +1031,12 @@ function advanceNextCupom() {
       renderLive();
       const store = getActiveStore();
       if (store) {
-        updateStorePill(store); setLiveVideo(store.youtubeId);
+        updateStorePill(store);
+        setLiveVideo(store.youtubeId);
         store.offers.forEach((offer) => {
           loadOfferImage(offer, false).then((loaded) => {
-            if (!loaded) return; renderLive();
+            if (!loaded) return;
+            renderLive();
             const modal = document.getElementById('director-modal');
             if (modal && !modal.classList.contains('hidden')) renderDirectorModal();
           });
@@ -1261,26 +1045,7 @@ function advanceNextCupom() {
       if (!isDirector) { pullLiveState(); setInterval(pullLiveState, 2000); }
       scheduleNextDemoMessage();
     }
-// Sincronização via localStorage (só funciona entre abas do mesmo navegador)
-if (!isDirector) {
-  window.addEventListener('storage', (e) => {
-    if (e.key === 'tokto_overlay_sync' && e.newValue) {
-      try {
-        const data = JSON.parse(e.newValue);
-        activeOverlay = data.activeOverlay || null;
-        renderActiveOverlay();
-      } catch (err) {}
-    }
-  });
-}
 
-// No diretor, grava no localStorage quando muda overlay
-const _origPushLiveState = pushLiveState;
-pushLiveState = async function() {
-  await _origPushLiveState();
-  // Grava overlay no localStorage para outras abas
-  localStorage.setItem('tokto_overlay_sync', JSON.stringify({ activeOverlay, ts: Date.now() }));
-};
     startApplication();
   </script>
 </body>
