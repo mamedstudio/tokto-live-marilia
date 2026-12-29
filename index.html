@@ -400,11 +400,15 @@ function renderUpperThird(){
   const safeSubsidy=escapeHtml(offer.subsidy);
   const image=escapeHtml(offer.image||svgPh('sem foto'));
   
-  // ✅ Força a animação: limpa, espera 1 frame, insere
-  box.innerHTML='';
-  requestAnimationFrame(()=>{
-    box.innerHTML=`<div class="ut-animate bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3"><div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[11px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-base font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[10px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
-  });
+  // ✅ Técnica "force reflow" — garante animação sempre
+  box.innerHTML=`<div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3"><div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[11px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-base font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[10px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
+  
+  // Força reflow e adiciona animação
+  const el=box.firstElementChild;
+  if(el){
+    el.offsetHeight; // força reflow
+    el.classList.add('ut-animate');
+  }
 }
 
 function renderOffers(){
