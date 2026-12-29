@@ -1,4 +1,4 @@
-// api/live-state.js — estado em memória (versão original que funcionava)
+// api/live-state.js — estado em memória (versão corrigida)
 
 let state = {
   updatedAt: Date.now(),
@@ -21,9 +21,7 @@ export default function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    if (req.query.diretor !== '1') {
-      return res.status(403).json({ error: 'Acesso negado. Use ?diretor=1' });
-    }
+    // ✅ SEM verificação de diretor — aceita de qualquer um
     const body = req.body || {};
     state = {
       ...state,
