@@ -225,6 +225,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 
 <script>
 const CUPOM_BASE = 'https://cupomclic.tokto.com.br/c';
+const IMG_PROXY = '/api/img/';
 const OWN_FN = '/api/cupom?code=';
 const DIRECT_API = 'https://api.cupomclic.tokto.com.br/c/';
 const LIVE_STATE_API = '/api/live-state';
@@ -271,32 +272,14 @@ function loadDataFromStorage(){
       if(saved.presentingOfferId)presentingOfferId=saved.presentingOfferId;
       return;
     }
-    stores.forEach((store)=>{
-      const savedStore=saved.stores?.[store.id];
-      if(savedStore){store.store=savedStore.store||store.store;store.address=savedStore.address||store.address;store.youtubeId=savedStore.youtubeId||store.youtubeId}
-      store.offers.forEach((offer)=>{
-        const savedOffer=saved.offers?.[offer.id];
-        if(!savedOffer)return;
-        offer.cupomCode=savedOffer.cupomCode||offer.cupomCode;
-        offer.title=savedOffer.title||offer.title;
-        offer.oldPrice=savedOffer.oldPrice??offer.oldPrice;
-        offer.price=savedOffer.price??offer.price;
-        offer.stock=savedOffer.stock??offer.stock;
-        offer.maxStock=savedOffer.maxStock??offer.maxStock;
-        offer.subsidy=savedOffer.subsidy||offer.subsidy;
-        offer.image=savedOffer.image||'';
-      });
-    });
   }catch(error){console.warn('Não foi possível carregar os dados locais.',error)}
 }
 if(isDirector)loadDataFromStorage();
 
-// ===== SYNC VIA LOCALSTORAGE (funciona entre abas do mesmo navegador) =====
 async function pushLiveState(){
   if(!isDirector)return;
   const payload={activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay};
   localStorage.setItem('tokto_live_state',JSON.stringify(payload));
-  // Tenta backend (pode falhar, não quebra nada)
   try{
     await fetch(LIVE_STATE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   }catch(e){}
@@ -316,7 +299,6 @@ async function pullLiveState(){
       }
     }
   }catch(e){}
-  // Fallback: localStorage
   try{
     const saved=JSON.parse(localStorage.getItem('tokto_live_state')||'null');
     if(saved&&saved.updatedAt&&saved.updatedAt>lastSyncedAt){
@@ -343,7 +325,6 @@ function applyRemoteState(state){
   renderActiveOverlay();
 }
 
-// Escuta mudanças entre abas (localStorage)
 window.addEventListener('storage',(e)=>{
   if(e.key==='tokto_live_state'&&e.newValue){
     try{
@@ -375,11 +356,6 @@ async function fetchCupom(code){
         const source=data.data||data;
         const image=source.thumbnail_url||source.image||source.photo||source.og_image||'';
         if(image||source.name||source.title)return{thumbnail_url:image,name:source.name||source.title||'',price_store:source.price_store,price:source.price};
-      }else{
-        const html=await response.text();
-        const imageMatch=html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)||html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-        const titleMatch=html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
-        if(imageMatch?.[1])return{thumbnail_url:imageMatch[1],name:titleMatch?.[1]||''};
       }
     }catch(error){console.warn('Falha ao consultar cupom.',error)}
   }
@@ -387,10 +363,18 @@ async function fetchCupom(code){
 }
 
 async function loadOfferImage(offer,force=false){
+  if(!offer.cupomCode)return false;
+  // ✅ Sempre usa o PROXY (nunca expira)
+  const proxyUrl=`${IMG_PROXY}${encodeURIComponent(offer.cupomCode)}`;
+  
   if(!force&&offer.image)return true;
+  
   const data=await fetchCupom(offer.cupomCode);
   if(!data?.thumbnail_url)return false;
-  offer.image=data.thumbnail_url;
+  
+  // Guarda o proxy, não a URL do S3
+  offer.image=proxyUrl;
+  
   if(force){
     if(data.name)offer.title=data.name;
     if(data.price_store!=null)offer.oldPrice=parseFloat(data.price_store)||offer.oldPrice;
@@ -413,7 +397,7 @@ function renderUpperThird(){
   const safeTitle=escapeHtml(offer.title);
   const safeSubsidy=escapeHtml(offer.subsidy);
   const image=escapeHtml(offer.image||svgPh('sem foto'));
-  box.innerHTML=`<div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3"><div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[11px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-base font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[10px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
+  box.innerHTML=`<div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3"><div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[11px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-base font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[10px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
 }
 
 function renderOffers(){
@@ -431,7 +415,7 @@ function renderOffers(){
     const safeSubsidy=escapeHtml(offer.subsidy);
     const image=escapeHtml(offer.image||svgPh('sem foto'));
     const statusBadge=isPresenting?`<span class="inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>🔥 NO AR AGORA</span>`:wasShown?`<span class="inline-flex items-center gap-1 bg-slate-200 text-slate-600 text-[9px] font-extrabold px-2 py-0.5 rounded-full">✓ Já foi ao ar</span>`:`<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">⏳ Na fila</span>`;
-    return `<article class="bg-white rounded-2xl p-3.5 transition shadow-sm border ${isPresenting?'border-orange-500 ring-2 ring-orange-500/20':'border-slate-200'} ${wasShown&&!isPresenting?'opacity-70':''}"><div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${safeSubsidy}</span></div><div class="flex gap-3"><div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)"/><span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span></div><div class="flex-1 min-w-0"><p class="text-[11px] font-bold text-emerald-700 truncate">🏪 ${safeStore}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">${safeTitle}</h3><div class="flex items-baseline gap-1.5 mt-1"><span class="text-xs text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-lg font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[11px] text-slate-500 font-medium">no Pix</span></div></div></div><div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3"><div class="flex-1"><div class="flex items-center justify-between text-[11px] mb-1"><span class="font-bold ${soldOut?'text-red-600':'text-orange-600'}">${soldOut?'ESGOTADO':`Restam ${offer.stock} de ${offer.maxStock} un.`}</span><span class="text-slate-400 font-semibold">${percentage}%</span></div><div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${soldOut?'bg-red-500':'bg-orange-500'} transition-all duration-300" style="width:${percentage}%"></div></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] transition ${soldOut?'bg-slate-200 text-slate-400 cursor-not-allowed':'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md'}">${soldOut?'Encerrado':'💠 Comprar'}</button></div></article>`;
+    return `<article class="bg-white rounded-2xl p-3.5 transition shadow-sm border ${isPresenting?'border-orange-500 ring-2 ring-orange-500/20':'border-slate-200'} ${wasShown&&!isPresenting?'opacity-70':''}"><div class="flex items-center justify-between gap-2 mb-2">${statusBadge}<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${safeSubsidy}</span></div><div class="flex gap-3"><div class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute bottom-0.5 left-0.5 bg-slate-900/90 text-white text-[8px] font-extrabold px-1 py-0.5 rounded">1/CPF</span></div><div class="flex-1 min-w-0"><p class="text-[11px] font-bold text-emerald-700 truncate">🏪 ${safeStore}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">${safeTitle}</h3><div class="flex items-baseline gap-1.5 mt-1"><span class="text-xs text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-lg font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[11px] text-slate-500 font-medium">no Pix</span></div></div></div><div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3"><div class="flex-1"><div class="flex items-center justify-between text-[11px] mb-1"><span class="font-bold ${soldOut?'text-red-600':'text-orange-600'}">${soldOut?'ESGOTADO':`Restam ${offer.stock} de ${offer.maxStock} un.`}</span><span class="text-slate-400 font-semibold">${percentage}%</span></div><div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${soldOut?'bg-red-500':'bg-orange-500'} transition-all duration-300" style="width:${percentage}%"></div></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] transition ${soldOut?'bg-slate-200 text-slate-400 cursor-not-allowed':'bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-md'}">${soldOut?'Encerrado':'💠 Comprar'}</button></div></article>`;
   }).join('');
 }
 
@@ -662,11 +646,7 @@ function renderDirectorList(){
               <button type="button" id="btn-search-${offer.id}" onclick="searchCupom(${offer.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-blue-600 text-white hover:bg-blue-500">🔍</button>
             </div>
             <div class="w-full h-20 rounded mb-1.5 overflow-hidden bg-slate-800">
-              <img src="${imageSource}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="imgFail(this)"/>
-            </div>
-            <div class="flex items-center gap-1.5 mb-1.5">
-              <input type="text" id="cp-img-${offer.id}" value="${safeImage}" placeholder="Cole a URL da foto..." class="yt-input flex-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[9px] text-white placeholder-slate-600"/>
-              <button type="button" onclick="applyImg(${offer.id})" class="shrink-0 px-2 py-1 rounded text-[9px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-500">✔</button>
+              <img src="${imageSource}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
               <input type="text" id="cp-title-${offer.id}" value="${safeTitle}" class="yt-input w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-white"/>
@@ -884,8 +864,6 @@ function collectStore(store){
     offer.price=num(`cp-new-${offer.id}`,offer.price);
     offer.stock=num(`cp-stock-${offer.id}`,offer.stock);
     offer.maxStock=num(`cp-max-${offer.id}`,offer.maxStock);
-    const imageInput=document.getElementById(`cp-img-${offer.id}`);
-    if(imageInput)offer.image=imageInput.value.trim();
   });
 }
 
@@ -947,7 +925,11 @@ async function refreshAllImages(){
   const button=document.getElementById('btn-refresh');
   if(button){button.disabled=true;button.textContent='⏳ Buscando...'}
   let loaded=0,failed=0;
-  for(const store of stores)for(const offer of store.offers){const s=await loadOfferImage(offer,true);s?loaded++:failed++}
+  for(const store of stores)for(const offer of store.offers){
+    offer.image='';
+    const s=await loadOfferImage(offer,true);
+    s?loaded++:failed++;
+  }
   renderLive();renderDirectorModal();pushLiveState();
   if(button){button.disabled=false;button.textContent='🔄 Atualizar fotos'}
   showToast(failed===0?`✅ ${loaded} fotos carregadas!`:`⚠️ ${loaded} carregadas, ${failed} sem retorno`);
@@ -959,18 +941,11 @@ async function searchCupom(offerId){
   if(codeInput?.value.trim())found.offer.cupomCode=codeInput.value.trim();
   const button=document.getElementById(`btn-search-${offerId}`);
   if(button){button.disabled=true;button.textContent='⏳'}
+  found.offer.image='';
   const loaded=await loadOfferImage(found.offer,true);
   if(loaded){renderLive();renderDirectorModal();pushLiveState();showToast('✅ Foto carregada!')}
-  else showToast('⚠️ Verifique a API ou cole a URL da foto.');
+  else showToast('⚠️ Verifique o código /c/');
   if(button){button.disabled=false;button.textContent='🔍'}
-}
-
-function applyImg(offerId){
-  const found=findOffer(offerId);if(!found)return;
-  const input=document.getElementById(`cp-img-${offerId}`);
-  found.offer.image=input?.value.trim()||'';
-  renderLive();renderDirectorModal();pushLiveState();
-  showToast(found.offer.image?'✔ Foto aplicada':'Foto removida');
 }
 
 function showToast(message){
@@ -998,6 +973,7 @@ function setLiveVideo(videoId){
   const offline=document.getElementById('yt-offline');
   const cleanId=videoId&&String(videoId).trim()?extractYouTubeId(videoId):'';
   if(!cleanId){currentVideoLoaded=null;if(offline)offline.classList.remove('hidden');return}
+  if(currentVideoLoaded===cleanId)return;
   currentVideoLoaded=cleanId;
   if(offline)offline.classList.add('hidden');
   if(ytReady&&ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(cleanId);if(isMuted)ytPlayer.mute();else ytPlayer.unMute()}
@@ -1022,7 +998,7 @@ window.onYouTubeIframeAPIReady=function(){
     width:'100%',height:'100%',videoId:currentVideoLoaded||undefined,
     playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,modestbranding:1,rel:0,iv_load_policy:3,fs:0,disablekb:1,origin:window.location.origin},
     events:{
-      onReady:function(){ytReady=true;if(pendingVideoId){setLiveVideo(pendingVideoId);pendingVideoId=null}if(isMuted)ytPlayer.mute()},
+      onReady:function(){ytReady=true;if(pendingVideoId){const id=pendingVideoId;pendingVideoId=null;currentVideoLoaded=null;setLiveVideo(id)}if(isMuted)ytPlayer.mute()},
       onError:function(){document.getElementById('yt-offline').classList.remove('hidden')}
     }
   });
