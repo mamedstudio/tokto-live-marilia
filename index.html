@@ -126,7 +126,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
   </footer>
 
   <!-- ✅ BACKDROP E DRAWER COM TOP:376PX (não cobrem o vídeo) -->
-  <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-x-0 bottom-0 bg-black/60 backdrop-blur-[1px]"></div>
+  <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-x-0 bottom-0 bg-black/60"></div>
   <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-2xl flex flex-col">
     <header class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl shrink-0">
       <div class="min-w-0">
@@ -569,7 +569,6 @@ function renderOffers(){
 
 function renderLive(){renderUpperThird();renderOffers()}
 
-// ✅ OPEN: backdrop/drawer abrem abaixo do vídeo (top:376px)
 function openCupomDrawer(offerId){
   const found=findOffer(offerId);if(!found)return;
   document.getElementById('cupom-title').textContent=found.offer.title;
@@ -577,8 +576,24 @@ function openCupomDrawer(offerId){
   const url=buildCupomUrl(found.offer);
   document.getElementById('cupom-iframe').src=url;
   document.getElementById('cupom-external').href=url;
-  document.getElementById('cupom-backdrop').classList.add('open');
-  document.getElementById('cupom-drawer').classList.add('open');
+
+  // ✅ Calcula exatamente onde o vídeo termina na tela
+  const videoRect=document.getElementById('video-stage').getBoundingClientRect();
+  const topPx=Math.max(0,Math.round(videoRect.bottom));
+  const backdrop=document.getElementById('cupom-backdrop');
+  const drawer=document.getElementById('cupom-drawer');
+
+  backdrop.style.top=topPx+'px';
+  drawer.style.top=topPx+'px';
+  drawer.style.height=`calc(100dvh - ${topPx}px)`;
+
+  backdrop.classList.add('open');
+  drawer.classList.add('open');
+
+  // ✅ Garante que a Twitch não pause ao abrir o iframe do cupom
+  if(currentPlayerType==='twitch'&&twitchPlayer&&twitchReady){
+    setTimeout(()=>{try{twitchPlayer.play()}catch(e){}},150);
+  }
 }
 
 // ✅ CLOSE: retoma o play caso o navegador tenha pausado
