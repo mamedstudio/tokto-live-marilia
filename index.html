@@ -16,8 +16,8 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .reaction-bubble{position:absolute;right:18px;bottom:150px;z-index:25;pointer-events:none;opacity:0;animation:reaction-float 1.2s ease-out forwards;will-change:transform,opacity}
 @keyframes chat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .chat-msg{animation:chat-in .25s ease-out}
-#yt-player{position:absolute;inset:0;z-index:0}
-#yt-player iframe,#yt-player video,#yt-player mux-player{display:block;width:100%!important;height:100%!important}
+#yt-player{position:absolute;inset:0;z-index:0;display:block!important;visibility:visible!important;opacity:1!important}
+#yt-player iframe,#yt-player video,#yt-player mux-player{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;border:0}
 .yt-input:focus{outline:none;box-shadow:0 0 0 2px rgba(245,158,11,.5)}
 .toast{position:fixed;bottom:20px;left:50%;z-index:200;padding:10px 20px;border-radius:12px;color:#fff;background:#059669;font-size:13px;font-weight:700;opacity:0;transform:translate(-50%,100px);transition:transform .3s ease,opacity .3s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -104,7 +104,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
       <p class="text-xs font-bold text-slate-300">Conectando câmera da loja...</p>
       <p class="text-[10px] text-slate-500 mt-0.5">Os cupons abaixo continuam disponíveis</p>
     </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/90 z-[5]"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/90 z-[5] pointer-events-none"></div>
     <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
       <div class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10 max-w-[82%]">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
@@ -350,27 +350,16 @@ function setLiveVideo(raw){
       pendingVideo={type:'yt',raw};
     }
   } else {
-    // ✅ Usa requestAnimationFrame para garantir que o container está visível
-    requestAnimationFrame(()=>{
-      const playerContainer=document.getElementById('yt-player');
-      // ✅ Garante que o container está visível
-      playerContainer.style.display='block';
-      playerContainer.style.visibility='visible';
-      playerContainer.style.opacity='1';
-      playerContainer.style.position='absolute';
-      playerContainer.style.inset='0';
-      playerContainer.style.width='100%';
-      playerContainer.style.height='100%';
-      
-      // ✅ Segundo frame para garantir renderização
-      requestAnimationFrame(()=>{
-        playerContainer.innerHTML=`<iframe 
-          src="https://player.twitch.tv/?channel=${ref.id}&parent=${location.hostname}&muted=true&autoplay=true&controls=false" 
-          style="width:100%;height:100%;border:0;position:absolute;inset:0;" 
-          allowfullscreen 
-          allow="autoplay; encrypted-media"></iframe>`;
-      });
-    });
+    // ✅ Iframe direto — autoplay funciona porque o container já está visível no DOM
+    const playerContainer=document.getElementById('yt-player');
+    playerContainer.style.display='block';
+    playerContainer.style.visibility='visible';
+    playerContainer.style.opacity='1';
+    playerContainer.innerHTML=`<iframe
+      src="https://player.twitch.tv/?channel=${ref.id}&parent=${location.hostname}&muted=true&autoplay=true&controls=false"
+      style="width:100%;height:100%;border:0;position:absolute;inset:0;visibility:visible;opacity:1;display:block;"
+      allowfullscreen
+      allow="autoplay; encrypted-media"></iframe>`;
   }
 }
 
@@ -378,17 +367,21 @@ function toggleMute(){
   isMuted=!isMuted;
   const button=document.getElementById('mute-btn');
   if(button){button.textContent=isMuted?'🔇':'🔊';button.setAttribute('aria-label',isMuted?'Ativar o som':'Desativar o som')}
-  
-  // YouTube
   if(currentPlayerType==='yt'&&ytPlayer&&ytReady){
     isMuted?ytPlayer.mute():ytPlayer.unMute();
-  }
-  // Twitch: não dá pra controlar via JS com iframe direto
-  // O usuário clica no vídeo pra ativar o som
-  else if(currentPlayerType==='twitch'){
+  } else if(currentPlayerType==='twitch'){
     showToast(isMuted?'🔇 Clique no vídeo para ativar o som':'🔊 Som ativado');
   }
 }
+
+const youtubeScript=document.createElement('script');
+youtubeScript.src='https://www.youtube.com/iframe_api';
+document.head.appendChild(youtubeScript);
+
+window.onYouTubeIframeAPIReady=function(){
+  ytReady=true;
+  if(pendingVideo&&pendingVideo.type==='yt'){const v=pendingVideo;pendingVideo=null;currentVideoLoaded=null;setLiveVideo(v.raw)}
+};
 
 function nextId(){return Date.now()*1000+(idCounter++)}
 
