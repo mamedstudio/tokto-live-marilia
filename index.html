@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Liquida Centro Marília • ACIM + Tokto Live</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://player.twitch.tv/js/embed/v1.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap-highlight-color:transparent}
@@ -16,7 +17,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 @keyframes chat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .chat-msg{animation:chat-in .25s ease-out}
 #yt-player{position:absolute;inset:0;z-index:0}
-#yt-player iframe{display:block;width:100%!important;height:100%!important}
+#yt-player iframe,#yt-player video,#yt-player mux-player{display:block;width:100%!important;height:100%!important}
 .yt-input:focus{outline:none;box-shadow:0 0 0 2px rgba(245,158,11,.5)}
 .toast{position:fixed;bottom:20px;left:50%;z-index:200;padding:10px 20px;border-radius:12px;color:#fff;background:#059669;font-size:13px;font-weight:700;opacity:0;transform:translate(-50%,100px);transition:transform .3s ease,opacity .3s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -65,13 +66,11 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .sim-label{font-size:9px;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .sim-val{font-size:15px;font-weight:900;margin-top:2px}
 .sim-row{display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:5px 8px;font-size:10px}
-/* ===== SLIDE LATERAL DO UPPER-THIRD ===== */
 @keyframes ut-exit-left{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-80px)}}
 @keyframes ut-enter-right{0%{opacity:0;transform:translateX(80px)}100%{opacity:1;transform:translateX(0)}}
 #upper-third{position:relative}
 .ut-exit{position:absolute;left:0;right:0;top:0;z-index:1;animation:ut-exit-left .22s ease-in forwards;pointer-events:none}
 .ut-enter{animation:ut-enter-right .35s cubic-bezier(.22,1,.36,1)}
-/* ===== BANNER DE TEXTO LIVRE ===== */
 @keyframes banner-in{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .banner-in{animation:banner-in .3s ease-out}
 #live-banner{display:none}
@@ -206,7 +205,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
         </div>
         <p class="text-[9px] text-slate-500 text-center leading-tight">Clique em QUALQUER cupom da fila para mandá-lo ao ar (o locutor pode pular a sequência).</p>
       </div>
-      <!-- 📢 BANNER DE TEXTO LIVRE -->
       <div class="bg-slate-950 border border-sky-500/30 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">📢 Banner no ar</p>
@@ -264,15 +262,15 @@ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'
 function svgPh(label='sem foto'){return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1e293b"/><text x="100" y="95" font-family="Arial" font-size="15" fill="#64748b" text-anchor="middle">Tokto Live</text><text x="100" y="118" font-family="Arial" font-size="11" fill="#475569" text-anchor="middle">${escapeHtml(label)}</text></svg>`)}
 
 const initialStores=[
-  {id:1,store:'ArmaZén 677',address:'Rua Coronel Galdino de Almeida, 677 • Marília/SP',youtubeId:'5fVPqfUqrgo',offers:[
+  {id:1,store:'ArmaZén 677',address:'Rua Coronel Galdino de Almeida, 677 • Marília/SP',youtubeId:'toktolive',offers:[
     {id:101,title:'Churrasqueira Bafinho',oldPrice:125,price:60,subsidy:'52% OFF',stock:3,maxStock:10,image:'',cupomCode:'ut0t'},
     {id:102,title:'2 Espetos Alumínio 60cm',oldPrice:60,price:32,subsidy:'47% OFF',stock:6,maxStock:10,image:'',cupomCode:'w0bf'},
     {id:103,title:'Kit de Alicates · 3 peças',oldPrice:80,price:30,subsidy:'62% OFF',stock:8,maxStock:12,image:'',cupomCode:'nvc5'}
   ]},
-  {id:2,store:'Boutique Bella Rua',address:'Rua São Luiz, 412 • Marília/SP',youtubeId:'5fVPqfUqrgo',offers:[
+  {id:2,store:'Boutique Bella Rua',address:'Rua São Luiz, 412 • Marília/SP',youtubeId:'toktolive',offers:[
     {id:201,title:'Blazer Alfaiataria Linho',oldPrice:120,price:60,subsidy:'50% OFF',stock:3,maxStock:10,image:'',cupomCode:'blazer01'}
   ]},
-  {id:3,store:'Farmácia Magistral',address:'Av. Sampaio Vidal, 290 • Marília/SP',youtubeId:'5fVPqfUqrgo',offers:[
+  {id:3,store:'Farmácia Magistral',address:'Av. Sampaio Vidal, 290 • Marília/SP',youtubeId:'toktolive',offers:[
     {id:301,title:'Kit Colágeno Verisol',oldPrice:110,price:55,subsidy:'50% OFF',stock:5,maxStock:10,image:'',cupomCode:'colageno01'}
   ]}
 ];
@@ -284,11 +282,100 @@ let shownOfferIds=[];
 let isMuted=true;
 let lastSyncedAt=0;
 let currentVideoLoaded=null;
+let currentPlayerType=null;
 let idCounter=0;
 let activeOverlay=null;
 let utCurrentId=null;
-let liveBanner=null; // { text, ts }
+let liveBanner=null;
 let bannerLastText=null;
+
+// ===== PLAYERS (YouTube + Twitch) =====
+let ytPlayer=null,ytReady=false,twitchPlayer=null,twitchReady=false;
+let pendingVideo=null;
+
+(function ensureTwitch(){
+  if(typeof Twitch!=='undefined'){twitchReady=true;return}
+  const s=document.createElement('script');
+  s.src='https://player.twitch.tv/js/embed/v1.js';
+  s.onload=()=>{twitchReady=true;if(pendingVideo&&pendingVideo.type==='twitch'){const v=pendingVideo;pendingVideo=null;setLiveVideo(v.raw)}};
+  document.head.appendChild(s);
+})();
+
+function extractYouTubeId(input){
+  if(!input)return '';
+  const value=input.trim();
+  if(/^[a-zA-Z0-9_-]{11}$/.test(value))return value;
+  const patterns=[/youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,/youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,/youtu\.be\/([a-zA-Z0-9_-]{11})/,/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/];
+  for(const pattern of patterns){const match=value.match(pattern);if(match)return match[1]}
+  return '';
+}
+
+function parseVideoRef(raw){
+  const v=String(raw||'').trim();
+  if(!v)return null;
+  if(/^twitch:/i.test(v))return{type:'twitch',id:v.replace(/^twitch:/i,'').trim(),raw:v};
+  if(/^yt:/i.test(v))return{type:'yt',id:extractYouTubeId(v.replace(/^yt:/i,'')),raw:v};
+  const tw=v.match(/twitch\.tv\/([a-zA-Z0-9_]+)/i);
+  if(tw)return{type:'twitch',id:tw[1],raw:v};
+  const ytId=extractYouTubeId(v);
+  if(ytId&&/^[a-zA-Z0-9_-]{11}$/.test(ytId)&&!/twitch/i.test(v))return{type:'yt',id:ytId,raw:v};
+  return{type:'twitch',id:v,raw:v};
+}
+
+function destroyPlayers(){
+  try{if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy()}catch(e){}
+  try{if(twitchPlayer&&twitchPlayer.destroy)twitchPlayer.destroy()}catch(e){}
+  ytPlayer=null;twitchPlayer=null;
+  document.getElementById('yt-player').innerHTML='';
+}
+
+function setLiveVideo(raw){
+  const offline=document.getElementById('yt-offline');
+  const ref=parseVideoRef(raw);
+  if(!ref){currentVideoLoaded=null;currentPlayerType=null;destroyPlayers();if(offline)offline.classList.remove('hidden');return}
+  const key=ref.type+':'+ref.id;
+  if(currentVideoLoaded===key)return;
+  currentVideoLoaded=key;currentPlayerType=ref.type;
+  if(offline)offline.classList.add('hidden');
+  destroyPlayers();
+
+  if(ref.type==='yt'){
+    if(ytReady){
+      ytPlayer=new YT.Player('yt-player',{
+        width:'100%',height:'100%',videoId:ref.id,
+        playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,modestbranding:1,rel:0,iv_load_policy:3,fs:0,disablekb:1,origin:window.location.origin},
+        events:{onReady:()=>{if(isMuted)ytPlayer.mute()},onError:()=>{if(offline)offline.classList.remove('hidden')}}
+      });
+    } else {
+      pendingVideo={type:'yt',raw};
+    }
+  } else {
+    if(!twitchReady){pendingVideo={type:'twitch',raw};return}
+    twitchPlayer=new Twitch.Player('yt-player',{
+      width:'100%',height:'100%',channel:ref.id,
+      parent:location.hostname,muted:isMuted,autoplay:true,controls:false
+    });
+    twitchPlayer.addEventListener(Twitch.Player.READY,()=>{if(isMuted)twitchPlayer.setMuted(true)});
+    twitchPlayer.addEventListener(Twitch.Player.OFFLINE,()=>{if(offline)offline.classList.remove('hidden')});
+  }
+}
+
+function toggleMute(){
+  isMuted=!isMuted;
+  const button=document.getElementById('mute-btn');
+  if(button){button.textContent=isMuted?'🔇':'🔊';button.setAttribute('aria-label',isMuted?'Ativar o som':'Desativar o som')}
+  if(currentPlayerType==='yt'&&ytPlayer&&ytReady){isMuted?ytPlayer.mute():ytPlayer.unMute()}
+  else if(currentPlayerType==='twitch'&&twitchPlayer&&twitchReady){try{twitchPlayer.setMuted(isMuted)}catch(e){}}
+}
+
+const youtubeScript=document.createElement('script');
+youtubeScript.src='https://www.youtube.com/iframe_api';
+document.head.appendChild(youtubeScript);
+
+window.onYouTubeIframeAPIReady=function(){
+  ytReady=true;
+  if(pendingVideo&&pendingVideo.type==='yt'){const v=pendingVideo;pendingVideo=null;currentVideoLoaded=null;setLiveVideo(v.raw)}
+};
 
 function nextId(){return Date.now()*1000+(idCounter++)}
 
@@ -414,7 +501,6 @@ function imgFail(image){image.onerror=null;image.src=svgPh('sem foto')}
 function num(id,fallback){const el=document.getElementById(id);const v=el?parseFloat(el.value):NaN;return Number.isFinite(v)?v:fallback}
 function val(id,fallback){const el=document.getElementById(id);const v=el?.value?.trim();return v||fallback}
 
-// ===== UPPER-THIRD com SLIDE LATERAL (sem duplicar) =====
 function buildCardHTML(offer,animate){
   const soldOut=offer.stock<=0;
   const safeTitle=escapeHtml(offer.title);
@@ -452,7 +538,6 @@ function renderUpperThird(){
   }
 }
 
-// ===== BANNER DE TEXTO LIVRE =====
 function defaultBannerText(){
   const d=new Date();
   return `🔴 LIVE TOKTO • ${d.toLocaleDateString('pt-BR')}`;
@@ -463,7 +548,6 @@ function renderLiveBanner(){
   if(!el)return;
   const text=liveBanner?.text||defaultBannerText();
   const isDefault=!liveBanner?.text;
-  // anima só quando o texto mudou
   const animate=text!==bannerLastText;
   bannerLastText=text;
   el.innerHTML=`<div class="${animate?'banner-in ':''}inline-flex items-center gap-1.5 max-w-full bg-black/80 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1 rounded-full border ${isDefault?'border-white/15':'border-orange-400/70 shadow-[0_0_14px_rgba(249,115,22,.5)]'}"><span class="truncate">${escapeHtml(text)}</span></div>`;
@@ -552,15 +636,6 @@ function toggleDirectorModal(){
     modal.classList.remove('open');
     setTimeout(()=>modal.classList.add('hidden'),200);
   }
-}
-
-function extractYouTubeId(input){
-  if(!input)return '';
-  const value=input.trim();
-  if(/^[a-zA-Z0-9_-]{11}$/.test(value))return value;
-  const patterns=[/youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,/youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,/youtu\.be\/([a-zA-Z0-9_-]{11})/,/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/];
-  for(const pattern of patterns){const match=value.match(pattern);if(match)return match[1]}
-  return value;
 }
 
 function renderCamTimeline(){
@@ -716,7 +791,7 @@ function renderDirectorList(){
       </div>
       <div class="grid grid-cols-2 gap-1.5">
         <input type="text" id="st-name-${store.id}" value="${safeStore}" placeholder="Nome da loja" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"/>
-        <input type="text" id="st-yt-${store.id}" value="${safeYoutube}" placeholder="ID ou URL do YouTube" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"/>
+        <input type="text" id="st-yt-${store.id}" value="${safeYoutube}" placeholder="YouTube ou Twitch (ex: toktolive)" class="yt-input bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"/>
       </div>
       <input type="text" id="st-addr-${store.id}" value="${safeAddress}" placeholder="Endereço da loja" class="yt-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white"/>
       <div class="border-t border-slate-800 pt-2 mt-1 space-y-2">
@@ -893,7 +968,7 @@ function collectAllStores(){stores.forEach(collectStore)}
 function addStore(){
   collectAllStores();
   const id=nextId();
-  stores.push({id,store:'Nova Loja',address:'Rua Exemplo, 000 • Marília/SP',youtubeId:'',offers:[]});
+  stores.push({id,store:'Nova Loja',address:'Rua Exemplo, 000 • Marília/SP',youtubeId:'toktolive',offers:[]});
   renderDirectorModal();saveAllData(false);
   setTimeout(()=>{const el=document.getElementById(`st-name-${id}`);if(el){el.focus();el.select()}},60);
   showToast('🎥 Nova loja/CAM adicionada ao fim da fila');
@@ -959,7 +1034,6 @@ function collectStore(store){
   store.store=val(`st-name-${store.id}`,store.store);
   store.address=val(`st-addr-${store.id}`,store.address);
   store.youtubeId=val(`st-yt-${store.id}`,store.youtubeId);
-  if(store.youtubeId)store.youtubeId=extractYouTubeId(store.youtubeId);
   store.offers.forEach((offer)=>{
     offer.cupomCode=val(`cp-code-${offer.id}`,offer.cupomCode);
     offer.title=val(`cp-title-${offer.id}`,offer.title);
@@ -1069,44 +1143,6 @@ function spawnReaction(emoji){
   stage.appendChild(reaction);
   setTimeout(()=>reaction.remove(),1500);
 }
-
-let ytPlayer=null,ytReady=false,pendingVideoId=null;
-function currentLiveId(){const store=getActiveStore();return store?extractYouTubeId(store.youtubeId):''}
-
-function setLiveVideo(videoId){
-  const offline=document.getElementById('yt-offline');
-  const cleanId=videoId&&String(videoId).trim()?extractYouTubeId(videoId):'';
-  if(!cleanId){currentVideoLoaded=null;if(offline)offline.classList.remove('hidden');return}
-  if(currentVideoLoaded===cleanId)return;
-  currentVideoLoaded=cleanId;
-  if(offline)offline.classList.add('hidden');
-  if(ytReady&&ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(cleanId);if(isMuted)ytPlayer.mute();else ytPlayer.unMute()}
-  else pendingVideoId=cleanId;
-}
-
-function toggleMute(){
-  isMuted=!isMuted;
-  const button=document.getElementById('mute-btn');
-  if(button){button.textContent=isMuted?'🔇':'🔊';button.setAttribute('aria-label',isMuted?'Ativar o som':'Desativar o som')}
-  if(!ytReady||!ytPlayer)return;
-  if(isMuted)ytPlayer.mute();else ytPlayer.unMute();
-}
-
-const youtubeScript=document.createElement('script');
-youtubeScript.src='https://www.youtube.com/iframe_api';
-document.head.appendChild(youtubeScript);
-
-window.onYouTubeIframeAPIReady=function(){
-  currentVideoLoaded=currentLiveId();
-  ytPlayer=new YT.Player('yt-player',{
-    width:'100%',height:'100%',videoId:currentVideoLoaded||undefined,
-    playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,modestbranding:1,rel:0,iv_load_policy:3,fs:0,disablekb:1,origin:window.location.origin},
-    events:{
-      onReady:function(){ytReady=true;if(pendingVideoId){const id=pendingVideoId;pendingVideoId=null;currentVideoLoaded=null;setLiveVideo(id)}if(isMuted)ytPlayer.mute()},
-      onError:function(){document.getElementById('yt-offline').classList.remove('hidden')}
-    }
-  });
-};
 
 let secondsLeft=7*60+10;
 function updateCountdown(){const timer=document.getElementById('countdown-timer');if(!timer)return;timer.textContent=`${String(Math.floor(secondsLeft/60)).padStart(2,'0')}:${String(secondsLeft%60).padStart(2,'0')}`}
