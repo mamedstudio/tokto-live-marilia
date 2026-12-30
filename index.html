@@ -20,9 +20,9 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .toast{position:fixed;bottom:20px;left:50%;z-index:200;padding:10px 20px;border-radius:12px;color:#fff;background:#059669;font-size:13px;font-weight:700;opacity:0;transform:translate(-50%,100px);transition:transform .3s ease,opacity .3s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 #chat-box{max-height:104px;overflow-y:auto;scroll-behavior:smooth}
-#cupom-backdrop{opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:5}
+#cupom-backdrop{opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:40;top:376px}
 #cupom-backdrop.open{opacity:1;pointer-events:auto}
-#cupom-drawer{transform:translateY(100%);transition:transform .3s ease;z-index:50}
+#cupom-drawer{transform:translateY(100%);transition:transform .3s ease;z-index:50;top:376px;height:calc(100dvh - 376px)}
 #cupom-drawer.open{transform:translateY(0)}
 #director-modal{opacity:0;pointer-events:none;transition:opacity .2s ease}
 #director-modal.open{opacity:1;pointer-events:auto}
@@ -125,9 +125,10 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     <span class="font-bold text-emerald-700">Duplo QR Code SEFAZ</span>
   </footer>
 
-  <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-[1px]"></div>
-  <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
-    <header class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl">
+  <!-- ✅ BACKDROP E DRAWER COM TOP:376PX (não cobrem o vídeo) -->
+  <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-x-0 bottom-0 bg-black/60 backdrop-blur-[1px]"></div>
+  <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-2xl flex flex-col">
+    <header class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl shrink-0">
       <div class="min-w-0">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Cupom Tokto Live</span>
         <h3 id="cupom-title" class="text-base font-extrabold text-slate-900 mt-1 truncate">Produto</h3>
@@ -135,9 +136,9 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
       </div>
       <button type="button" onclick="closeCupomDrawer()" aria-label="Fechar cupom" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold flex items-center justify-center shrink-0">✕</button>
     </header>
-    <div class="flex-1 overflow-y-auto p-4">
-      <iframe id="cupom-iframe" title="Página do cupom" src="" class="w-full h-[60vh] border border-slate-200 rounded-xl" allow="payment"></iframe>
-      <a id="cupom-external" href="#" target="_blank" rel="noopener noreferrer" class="block text-center mt-2 text-[11px] font-bold text-indigo-600 underline">Não carregou? Abrir cupom em nova aba ↗</a>
+    <div class="flex-1 overflow-y-auto p-3 flex flex-col">
+      <iframe id="cupom-iframe" title="Página do cupom" src="" class="w-full flex-1 border border-slate-200 rounded-xl" allow="payment"></iframe>
+      <a id="cupom-external" href="#" target="_blank" rel="noopener noreferrer" class="block text-center mt-2 text-[11px] font-bold text-indigo-600 underline shrink-0">Não carregou? Abrir cupom em nova aba ↗</a>
     </div>
   </section>
 
@@ -568,6 +569,7 @@ function renderOffers(){
 
 function renderLive(){renderUpperThird();renderOffers()}
 
+// ✅ OPEN: backdrop/drawer abrem abaixo do vídeo (top:376px)
 function openCupomDrawer(offerId){
   const found=findOffer(offerId);if(!found)return;
   document.getElementById('cupom-title').textContent=found.offer.title;
@@ -579,10 +581,14 @@ function openCupomDrawer(offerId){
   document.getElementById('cupom-drawer').classList.add('open');
 }
 
+// ✅ CLOSE: retoma o play caso o navegador tenha pausado
 function closeCupomDrawer(){
   document.getElementById('cupom-drawer').classList.remove('open');
   document.getElementById('cupom-backdrop').classList.remove('open');
   document.getElementById('cupom-iframe').src='';
+  if(currentPlayerType==='twitch'&&twitchPlayer&&twitchReady){
+    try{twitchPlayer.play()}catch(e){}
+  }
 }
 
 function toggleDirectorModal(){
