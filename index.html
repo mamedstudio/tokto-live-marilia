@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Liquida Centro Marília • ACIM + Tokto Live</title>
+<title>Liquida Centro Marília • Tokto Live</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://player.twitch.tv/js/embed/v1.js"></script>
 <style>
@@ -12,8 +12,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
 @keyframes pulse-live{0%,100%{opacity:1}50%{opacity:.65}}
 .dot-live{animation:pulse-live 1.6s ease-in-out infinite}
-@keyframes reaction-float{0%{opacity:0;transform:translateY(12px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-125px) scale(1.18)}}
-.reaction-bubble{position:absolute;right:18px;bottom:150px;z-index:25;pointer-events:none;opacity:0;animation:reaction-float 1.2s ease-out forwards;will-change:transform,opacity}
 @keyframes chat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .chat-msg{animation:chat-in .25s ease-out}
 #yt-player{position:relative;z-index:0;width:100%;height:100%;min-height:300px}
@@ -29,7 +27,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 #director-modal{opacity:0;pointer-events:none;transition:opacity .2s ease}
 #director-modal.open{opacity:1;pointer-events:auto}
 .prog-timeline{display:flex;align-items:stretch;gap:0;overflow-x:auto;scroll-behavior:smooth}
-.prog-cell{flex:0 0 auto;min-width:100px;max-width:130px;padding:8px 10px;border-radius:10px;text-align:center;cursor:pointer;transition:all .2s ease;border:2px solid transparent;position:relative}
+.prog-cell{flex:0 0 auto;min-width:100px;max-width:130px;padding:8px 10px;border-radius:10px;text-align:center;cursor:pointer;transition:all .2s ease;border:2px solid transparent}
 .prog-cell:active{transform:scale(.96)}
 .prog-cell.pgm{background:linear-gradient(135deg,#059669,#10b981);border-color:#34d399;box-shadow:0 0 12px rgba(16,185,129,.4)}
 .prog-cell.pvw{background:linear-gradient(135deg,#dc2626,#ef4444);border-color:#f87171;box-shadow:0 0 12px rgba(239,68,68,.4)}
@@ -81,23 +79,30 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 </head>
 <body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
 <div class="w-full max-w-[430px] bg-slate-50 min-h-screen sm:min-h-[860px] sm:rounded-[34px] flex flex-col shadow-2xl border border-slate-800 relative overflow-hidden">
-  <header class="px-3.5 py-2.5 bg-[#0b131e] text-white flex items-center justify-between border-b border-slate-800/80 z-20 shrink-0">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-black text-white text-base shrink-0 shadow">T</div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span class="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
-            <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>AO VIVO
-          </span>
-          <h1 class="text-[13px] font-extrabold text-white truncate">Liquida Centro Marília</h1>
-        </div>
-        <p class="text-[11px] text-slate-300 truncate mt-0.5">ACIM + Tokto •<span class="text-emerald-400 font-bold" id="viewer-count"> modo demonstração</span></p>
+
+  <!-- ✅ HEADER REFORMULADO -->
+  <header class="px-3 py-2 bg-[#0b131e] text-white flex items-center justify-between border-b border-slate-800/80 z-20 shrink-0">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <!-- Logo toktolive vazada -->
+      <img src="/toktolive.png" alt="Tokto Live" class="w-8 h-8 shrink-0 object-contain"/>
+      <!-- Badge AO VIVO + Título centralizado -->
+      <div class="flex items-center gap-1.5 min-w-0 flex-1">
+        <span class="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>AO VIVO
+        </span>
+        <h1 id="header-title" class="text-[13px] font-extrabold text-white truncate">Liquida Centro Marília</h1>
+      </div>
+      <!-- Nome + endereço da loja (subiu do vídeo) -->
+      <div class="hidden sm:flex items-center gap-1 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/10 max-w-[45%] shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="header-store-pill" class="truncate">ArmaZén 677 • R. Galdino de Almeida, 677</span>
       </div>
     </div>
-    <button id="btn-switcher" onclick="toggleDirectorModal()" class="hidden shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">🎛️ Switcher</button>
+    <!-- Volume no header -->
+    <button onclick="toggleMute()" id="mute-btn" aria-label="Ativar ou desativar o som" class="w-8 h-8 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow shrink-0 ml-2">🔇</button>
   </header>
 
-  <!-- ✅ VIDEO STAGE 100% LIMPO: só o vídeo, sem gradiente, sem botões sobre -->
+  <!-- ✅ VÍDEO FULL WIDTH (sem margens laterais) -->
   <section id="video-stage" class="relative w-full h-[320px] bg-slate-900 shrink-0">
     <div id="yt-player"></div>
     <div id="yt-offline" class="hidden absolute inset-0 z-[4] bg-slate-900 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
@@ -105,27 +110,19 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
       <p class="text-xs font-bold text-slate-300">Conectando câmera da loja...</p>
       <p class="text-[10px] text-slate-500 mt-0.5">Os cupons abaixo continuam disponíveis</p>
     </div>
+    <!-- Overlay-stage (para overlays do diretor) -->
+    <div id="overlay-stage"></div>
   </section>
 
-  <!-- ✅ CONTROLES AGORA ABAIXO DO VÍDEO -->
-  <section class="bg-[#0b131e] px-3 py-2 shrink-0 border-b border-slate-800/80 flex items-center justify-between">
-    <div class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-      <span id="live-store-pill" class="truncate">ArmaZén 677 • Rua Coronel Galdino de Almeida, 677</span>
-    </div>
-    <div class="flex items-center gap-2">
-      <button onclick="toggleMute()" id="mute-btn" aria-label="Ativar ou desativar o som" class="w-9 h-9 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow">🔇</button>
-      <button onclick="spawnReaction('🔥')" aria-label="Enviar reação de fogo" class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow text-base">🔥</button>
-      <button onclick="spawnReaction('❤️')" aria-label="Enviar reação de coração" class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow text-base">❤️</button>
-    </div>
-  </section>
-
-  <!-- ✅ BANNER + UPPER-THIRD ABAIXO -->
-  <section class="bg-[#0b131e] px-3 pt-2 pb-1.5 shrink-0 border-b border-slate-800/80 space-y-1.5">
+  <!-- ✅ BANNER + CARD DA OFERTA (sem margem com o vídeo, maiores) -->
+  <section class="bg-[#0b131e] px-3 pt-1.5 pb-2 shrink-0 border-b border-slate-800/80 space-y-1.5">
+    <!-- Banner (subiu) -->
     <div id="live-banner"></div>
+    <!-- Card da oferta (subiu e aumentado) -->
     <div id="upper-third" class="w-full"></div>
   </section>
 
+  <!-- ✅ CHAT -->
   <section class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
     <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">💬 Comentários da demonstração</p>
     <div id="chat-box" class="space-y-1.5 no-scrollbar mb-2">
@@ -140,6 +137,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     </form>
   </section>
 
+  <!-- ✅ CUPONS -->
   <section class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
     <div>
       <h2 class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1">🎟️ Cupons da live · Retirada hoje</h2>
@@ -171,6 +169,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     </div>
   </section>
 
+  <!-- SWITCHER (director-modal) — mantido igual -->
   <section id="director-modal" role="dialog" aria-modal="true" aria-labelledby="director-title" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
       <header class="flex items-center justify-between">
@@ -206,7 +205,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
         <div class="flex items-center justify-center">
           <button type="button" id="btn-next-cupom" onclick="advanceNextCupom()" class="prog-next-btn btn-cupom">▶ PRÓXIMO CUPOM</button>
         </div>
-        <p class="text-[9px] text-slate-500 text-center leading-tight">Clique em QUALQUER cupom da fila para mandá-lo ao ar (o locutor pode pular a sequência).</p>
+        <p class="text-[9px] text-slate-500 text-center leading-tight">Clique em QUALQUER cupom da fila para mandá-lo ao ar.</p>
       </div>
       <div class="bg-slate-950 border border-sky-500/30 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
@@ -259,7 +258,6 @@ const OWN_FN = '/api/cupom?code=';
 const DIRECT_API = 'https://api.cupomclic.tokto.com.br/c/';
 const LIVE_STATE_API = '/api/live-state';
 const isDirector = new URLSearchParams(location.search).get('diretor') === '1';
-if (isDirector) document.getElementById('btn-switcher').classList.remove('hidden');
 
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
 function svgPh(label='sem foto'){return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#1e293b"/><text x="100" y="95" font-family="Arial" font-size="15" fill="#64748b" text-anchor="middle">Tokto Live</text><text x="100" y="118" font-family="Arial" font-size="11" fill="#475569" text-anchor="middle">${escapeHtml(label)}</text></svg>`)}
@@ -355,13 +353,9 @@ function setLiveVideo(raw){
     if(!twitchReady){pendingVideo={type:'twitch',raw};return}
     const parentHost=location.hostname||'localhost';
     twitchPlayer=new Twitch.Player('yt-player',{
-      width:'100%',
-      height:'100%',
-      channel:ref.id,
+      width:'100%',height:'100%',channel:ref.id,
       parent:[parentHost],
-      muted:true,
-      autoplay:true,
-      controls:false
+      muted:true,autoplay:true,controls:false
     });
     twitchPlayer.addEventListener(Twitch.Player.OFFLINE,()=>{if(offline)offline.classList.remove('hidden')});
     twitchPlayer.addEventListener(Twitch.Player.ERROR,()=>{if(offline)offline.classList.remove('hidden')});
@@ -372,11 +366,8 @@ function toggleMute(){
   isMuted=!isMuted;
   const button=document.getElementById('mute-btn');
   if(button){button.textContent=isMuted?'🔇':'🔊';button.setAttribute('aria-label',isMuted?'Ativar o som':'Desativar o som')}
-  if(currentPlayerType==='yt'&&ytPlayer&&ytReady){
-    isMuted?ytPlayer.mute():ytPlayer.unMute();
-  } else if(currentPlayerType==='twitch'&&twitchPlayer&&twitchReady){
-    try{twitchPlayer.setMuted(isMuted)}catch(e){}
-  }
+  if(currentPlayerType==='yt'&&ytPlayer&&ytReady){isMuted?ytPlayer.mute():ytPlayer.unMute()}
+  else if(currentPlayerType==='twitch'&&twitchPlayer&&twitchReady){try{twitchPlayer.setMuted(isMuted)}catch(e){}}
 }
 
 const youtubeScript=document.createElement('script');
@@ -409,9 +400,7 @@ async function pushLiveState(){
   if(!isDirector)return;
   const payload={activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay,liveBanner};
   localStorage.setItem('tokto_live_state',JSON.stringify(payload));
-  try{
-    await fetch(LIVE_STATE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  }catch(e){}
+  try{await fetch(LIVE_STATE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}catch(e){}
 }
 
 async function pullLiveState(){
@@ -421,19 +410,12 @@ async function pullLiveState(){
     if(response.ok){
       const data=await response.json();
       const state=data?.state;
-      if(state&&state.updatedAt&&state.updatedAt>lastSyncedAt){
-        lastSyncedAt=state.updatedAt;
-        applyRemoteState(state);
-        return;
-      }
+      if(state&&state.updatedAt&&state.updatedAt>lastSyncedAt){lastSyncedAt=state.updatedAt;applyRemoteState(state);return}
     }
   }catch(e){}
   try{
     const saved=JSON.parse(localStorage.getItem('tokto_live_state')||'null');
-    if(saved&&saved.updatedAt&&saved.updatedAt>lastSyncedAt){
-      lastSyncedAt=saved.updatedAt;
-      applyRemoteState(saved);
-    }
+    if(saved&&saved.updatedAt&&saved.updatedAt>lastSyncedAt){lastSyncedAt=saved.updatedAt;applyRemoteState(saved)}
   }catch(e){}
 }
 
@@ -460,10 +442,7 @@ window.addEventListener('storage',(e)=>{
   if(e.key==='tokto_live_state'&&e.newValue){
     try{
       const data=JSON.parse(e.newValue);
-      if(data.updatedAt&&data.updatedAt>lastSyncedAt){
-        lastSyncedAt=data.updatedAt;
-        applyRemoteState(data);
-      }
+      if(data.updatedAt&&data.updatedAt>lastSyncedAt){lastSyncedAt=data.updatedAt;applyRemoteState(data)}
     }catch(err){}
   }
 });
@@ -472,7 +451,13 @@ function getActiveStore(){return stores.find(store=>store.id===activeStoreId)||s
 function findOffer(offerId){for(const store of stores){const offer=store.offers.find(item=>item.id===offerId);if(offer)return{offer,store}}return null}
 function formatBRL(value){return Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function buildCupomUrl(offer){return `${CUPOM_BASE}/${encodeURIComponent(offer.cupomCode)}`}
-function updateStorePill(store){const pill=document.getElementById('live-store-pill');if(!pill||!store)return;pill.textContent=`${store.store} • ${store.address.split('•')[0].trim()}`}
+
+// ✅ Atualiza a pílula no header (não mais sobre o vídeo)
+function updateStorePill(store){
+  const pill=document.getElementById('header-store-pill');
+  if(!pill||!store)return;
+  pill.textContent=`${store.store} • ${store.address.split('•')[0].trim()}`;
+}
 
 async function fetchCupom(code){
   if(!code)return null;
@@ -512,12 +497,13 @@ function imgFail(image){image.onerror=null;image.src=svgPh('sem foto')}
 function num(id,fallback){const el=document.getElementById(id);const v=el?parseFloat(el.value):NaN;return Number.isFinite(v)?v:fallback}
 function val(id,fallback){const el=document.getElementById(id);const v=el?.value?.trim();return v||fallback}
 
+// ✅ Card da oferta MAIOR (w-20 h-20, texto maior)
 function buildCardHTML(offer,animate){
   const soldOut=offer.stock<=0;
   const safeTitle=escapeHtml(offer.title);
   const safeSubsidy=escapeHtml(offer.subsidy);
   const image=escapeHtml(offer.image||svgPh('sem foto'));
-  return `<div class="ut-live ${animate?'ut-enter ':''}bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3"><div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[13px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[11px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-base font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[10px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-3 py-2 rounded-xl font-extrabold text-[11px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
+  return `<div class="ut-live ${animate?'ut-enter ':''}bg-white rounded-2xl p-3.5 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3.5"><div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[11px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[15px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[12px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-xl font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[11px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-4 py-2.5 rounded-xl font-extrabold text-[12px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
 }
 
 function renderUpperThird(){
@@ -561,18 +547,16 @@ function renderLiveBanner(){
   const isDefault=!liveBanner?.text;
   const animate=text!==bannerLastText;
   bannerLastText=text;
-  el.innerHTML=`<div class="${animate?'banner-in ':''}inline-flex items-center gap-1.5 max-w-full bg-black/80 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1 rounded-full border ${isDefault?'border-white/15':'border-orange-400/70 shadow-[0_0_14px_rgba(249,115,22,.5)]'}"><span class="truncate">${escapeHtml(text)}</span></div>`;
+  el.innerHTML=`<div class="${animate?'banner-in ':''}inline-flex items-center gap-1.5 max-w-full bg-black/80 backdrop-blur-md text-white text-[12px] font-extrabold px-3.5 py-1.5 rounded-full border ${isDefault?'border-white/15':'border-orange-400/70 shadow-[0_0_14px_rgba(249,115,22,.5)]'}"><span class="truncate">${escapeHtml(text)}</span></div>`;
   el.classList.add('show');
 }
 
-const BANNER_PRESETS=['🔥 Última unidade!','⚡ Oferta exclusiva TOKTO','⏰ Restam somente 2','⏰ Resta 1 apenas','💰 Preço caiu, aproveite!','🚚 Oferta com delivery'];
+const BANNER_PRESETS=['🔥 Última unidade!','⚡ Oferta exclusiva','⏰ Restam só 2','💰 Preço caiu','🚚 Frete grátis na retirada'];
 
 function renderBannerPresets(){
   const box=document.getElementById('banner-presets');
   if(!box)return;
-  box.innerHTML=BANNER_PRESETS.map(t=>`
-    <button type="button" onclick="setBannerPreset('${escapeHtml(t)}')" class="banner-chip text-[9px] font-bold px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700">${escapeHtml(t)}</button>
-  `).join('');
+  box.innerHTML=BANNER_PRESETS.map(t=>`<button type="button" onclick="setBannerPreset('${escapeHtml(t)}')" class="banner-chip text-[9px] font-bold px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700">${escapeHtml(t)}</button>`).join('');
 }
 
 function sendBanner(){
@@ -917,9 +901,7 @@ setInterval(()=>{
 function renderOverlayButtons(){
   const box=document.getElementById('overlay-btns');
   if(!box)return;
-  box.innerHTML=Object.entries(OVERLAY_DEFS).map(([k,d])=>`
-    <button type="button" onclick="triggerOverlay('${k}')" class="text-[9px] font-extrabold py-1.5 rounded-lg border transition ${activeOverlay?.type===k?'bg-orange-500/30 border-orange-500 text-orange-300':'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">${d.label}</button>
-  `).join('');
+  box.innerHTML=Object.entries(OVERLAY_DEFS).map(([k,d])=>`<button type="button" onclick="triggerOverlay('${k}')" class="text-[9px] font-extrabold py-1.5 rounded-lg border transition ${activeOverlay?.type===k?'bg-orange-500/30 border-orange-500 text-orange-300':'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">${d.label}</button>`).join('');
 }
 
 function triggerOverlay(type){
@@ -1142,17 +1124,6 @@ function showToast(message){
   toast.textContent=message;toast.classList.add('show');
   clearTimeout(toast._timer);
   toast._timer=setTimeout(()=>toast.classList.remove('show'),2200);
-}
-
-function spawnReaction(emoji){
-  const stage=document.getElementById('video-stage');if(!stage)return;
-  const reaction=document.createElement('div');
-  reaction.className='reaction-bubble text-2xl';reaction.textContent=emoji;
-  reaction.style.right=`${18+Math.random()*32}px`;
-  reaction.style.bottom=`${135+Math.random()*30}px`;
-  reaction.style.animationDuration=`${1+Math.random()*.35}s`;
-  stage.appendChild(reaction);
-  setTimeout(()=>reaction.remove(),1500);
 }
 
 let secondsLeft=7*60+10;
