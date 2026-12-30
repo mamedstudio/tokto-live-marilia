@@ -20,9 +20,9 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .toast{position:fixed;bottom:20px;left:50%;z-index:200;padding:10px 20px;border-radius:12px;color:#fff;background:#059669;font-size:13px;font-weight:700;opacity:0;transform:translate(-50%,100px);transition:transform .3s ease,opacity .3s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 #chat-box{max-height:104px;overflow-y:auto;scroll-behavior:smooth}
-#cupom-backdrop{opacity:0;pointer-events:none;transition:opacity .25s ease}
+#cupom-backdrop{opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:5}
 #cupom-backdrop.open{opacity:1;pointer-events:auto}
-#cupom-drawer{transform:translateY(100%);transition:transform .3s ease}
+#cupom-drawer{transform:translateY(100%);transition:transform .3s ease;z-index:50}
 #cupom-drawer.open{transform:translateY(0)}
 #director-modal{opacity:0;pointer-events:none;transition:opacity .2s ease}
 #director-modal.open{opacity:1;pointer-events:auto}
@@ -66,7 +66,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 <body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
 <div class="w-full max-w-[430px] bg-slate-50 min-h-screen sm:min-h-[860px] sm:rounded-[34px] flex flex-col shadow-2xl border border-slate-800 relative sm:overflow-hidden">
 
-  <!-- HEADER -->
   <header class="px-3 py-2 bg-[#0b131e] text-white flex items-center justify-between border-b border-slate-800/80 z-20 shrink-0">
     <div class="flex items-center gap-2 min-w-0 flex-1">
       <img src="/toktolive.png" alt="Tokto Live" class="w-8 h-8 shrink-0 object-contain"/>
@@ -83,7 +82,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     </div>
   </header>
 
-  <!-- VÍDEO (sticky + limpo) -->
   <section id="video-stage" class="relative w-full h-[320px] bg-slate-900 shrink-0 sticky top-0 z-10">
     <div id="yt-player"></div>
     <div id="yt-offline" class="hidden absolute inset-0 z-[4] bg-slate-900 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
@@ -93,13 +91,11 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     </div>
   </section>
 
-  <!-- BANNER + CARD DA OFERTA -->
   <section class="bg-[#0b131e] px-3 pt-1.5 pb-2 shrink-0 border-b border-slate-800/80 space-y-1.5">
     <div id="live-banner"></div>
     <div id="upper-third" class="w-full"></div>
   </section>
 
-  <!-- CHAT -->
   <section class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
     <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">💬 Comentários da demonstração</p>
     <div id="chat-box" class="space-y-1.5 no-scrollbar mb-2">
@@ -114,7 +110,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     </form>
   </section>
 
-  <!-- CUPONS -->
   <section class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
     <div>
       <h2 class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1">🎟️ Cupons da live · Retirada hoje</h2>
@@ -130,9 +125,8 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     <span class="font-bold text-emerald-700">Duplo QR Code SEFAZ</span>
   </footer>
 
-  <!-- BACKDROP + DRAWER DO CUPOM -->
-  <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] z-40"></div>
-  <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed inset-x-0 bottom-0 z-[10000] bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
+  <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-[1px]"></div>
+  <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
     <header class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl">
       <div class="min-w-0">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Cupom Tokto Live</span>
@@ -147,7 +141,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     </div>
   </section>
 
-  <!-- SWITCHER -->
   <section id="director-modal" role="dialog" aria-modal="true" aria-labelledby="director-title" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
       <header class="flex items-center justify-between">
@@ -244,8 +237,8 @@ const initialStores=[
     {id:102,title:'2 Espetos Alumínio 60cm',oldPrice:60,price:32,subsidy:'47% OFF',stock:6,maxStock:10,image:'',cupomCode:'w0bf'},
     {id:103,title:'Kit de Alicates · 3 peças',oldPrice:80,price:30,subsidy:'62% OFF',stock:8,maxStock:12,image:'',cupomCode:'nvc5'}
   ]},
-  {id:2,store:'Bem Bom',address:'Av. Sampaio Vidal, 290 • Marília/SP',youtubeId:'mamedstudio',offers:[
-    {id:201,title:'MOP UMIDO',oldPrice:110,price:55,subsidy:'50% OFF',stock:3,maxStock:10,image:'',cupomCode:'mop01'}
+  {id:2,store:'Bem Bom',address:'Av. Sampaio Vidal, 290 • Marília/SP',youtubeId:'twitch:mamedstudio',offers:[
+    {id:201,title:'MOP UMIDO',oldPrice:110,price:55,subsidy:'50% OFF',stock:3,maxStock:10,image:'',cupomCode:''}
   ]},
   {id:3,store:'Farmácia Magistral',address:'Av. Sampaio Vidal, 290 • Marília/SP',youtubeId:'toktolive',offers:[
     {id:301,title:'Kit Colágeno Verisol',oldPrice:110,price:55,subsidy:'50% OFF',stock:5,maxStock:10,image:'',cupomCode:'colageno01'}
@@ -475,7 +468,8 @@ function buildCardHTML(offer,animate){
   const safeTitle=escapeHtml(offer.title);
   const safeSubsidy=escapeHtml(offer.subsidy);
   const image=escapeHtml(offer.image||svgPh('sem foto'));
-  return `<div class="ut-live ${animate?'ut-enter ':''}bg-white rounded-2xl p-3.5 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3.5"><div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[11px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[15px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[12px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-xl font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[11px] text-slate-500">no Pix</span></div></div><button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-4 py-2.5 rounded-xl font-extrabold text-[12px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button></div></div>`;
+  const hasCupom=!!offer.cupomCode;
+  return `<div class="ut-live ${animate?'ut-enter ':''}bg-white rounded-2xl p-3.5 shadow-2xl border-2 border-orange-500"><div class="flex items-center gap-3.5"><div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0"><img src="${image}" alt="${safeTitle}" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="imgFail(this)"/><span class="absolute top-0 left-0 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-br-lg">🔥 NO AR</span></div><div class="flex-1 min-w-0"><p class="text-[11px] font-extrabold text-orange-600 truncate">${safeSubsidy}</p><h3 class="text-[15px] font-extrabold text-slate-900 leading-tight truncate">${safeTitle}</h3><div class="flex items-baseline gap-1.5"><span class="text-[12px] text-slate-400 line-through">${formatBRL(offer.oldPrice)}</span><span class="text-xl font-black text-emerald-600">${formatBRL(offer.price)}</span><span class="text-[11px] text-slate-500">no Pix</span></div></div>${hasCupom?`<button type="button" onclick="openCupomDrawer(${offer.id})" ${soldOut?'disabled':''} class="shrink-0 px-4 py-2.5 rounded-xl font-extrabold text-[12px] ${soldOut?'bg-slate-200 text-slate-400':'bg-emerald-600 active:scale-95 text-white shadow-md'}">${soldOut?'Esgotado':'💠 Comprar'}</button>`:`<span class="shrink-0 px-4 py-2.5 rounded-xl font-extrabold text-[12px] bg-slate-100 text-slate-400">Em breve</span>`}</div></div>`;
 }
 
 function renderUpperThird(){
@@ -583,34 +577,12 @@ function openCupomDrawer(offerId){
   document.getElementById('cupom-external').href=url;
   document.getElementById('cupom-backdrop').classList.add('open');
   document.getElementById('cupom-drawer').classList.add('open');
-  // ✅ Eleva o vídeo acima do backdrop pra Twitch não pausar
-  const stage=document.getElementById('video-stage');
-  if(stage){
-    stage.style.position='fixed';
-    stage.style.top='0';
-    stage.style.left='0';
-    stage.style.right='0';
-    stage.style.zIndex='9999';
-    stage.style.height='320px';
-    stage.style.background='#060b14';
-  }
 }
 
 function closeCupomDrawer(){
   document.getElementById('cupom-drawer').classList.remove('open');
   document.getElementById('cupom-backdrop').classList.remove('open');
   document.getElementById('cupom-iframe').src='';
-  // ✅ Restaura o vídeo ao normal
-  const stage=document.getElementById('video-stage');
-  if(stage){
-    stage.style.position='';
-    stage.style.top='';
-    stage.style.left='';
-    stage.style.right='';
-    stage.style.zIndex='';
-    stage.style.height='';
-    stage.style.background='';
-  }
 }
 
 function toggleDirectorModal(){
