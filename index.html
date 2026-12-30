@@ -351,20 +351,31 @@ function setLiveVideo(raw){
     }
   } else {
     if(!twitchReady){pendingVideo={type:'twitch',raw};return}
-    // ✅ Força muted=true no construtor (autoplay só funciona muted)
-    twitchPlayer=new Twitch.Player('yt-player',{
-      width:'100%',height:'100%',channel:ref.id,
-      parent:[location.hostname,'localhost','127.0.0.1'],
-      muted:true,
-      autoplay:true,
-      controls:false
-    });
-    twitchPlayer.addEventListener(Twitch.Player.READY,()=>{
-      // ✅ Só aplica o mute do switcher DEPOIS que o player tá pronto
-      if(isMuted){try{twitchPlayer.setMuted(true)}catch(e){}}
-    });
-    twitchPlayer.addEventListener(Twitch.Player.OFFLINE,()=>{if(offline)offline.classList.remove('hidden')});
-    twitchPlayer.addEventListener(Twitch.Player.ERROR,()=>{if(offline)offline.classList.remove('hidden')});
+    
+    // ✅ Garante que o container está visível antes de criar o player
+    const playerContainer=document.getElementById('yt-player');
+    playerContainer.style.visibility='visible';
+    playerContainer.style.opacity='1';
+    playerContainer.style.display='block';
+    
+    // ✅ Cria o player com delay pequeno (garante que o DOM está pronto)
+    setTimeout(()=>{
+      twitchPlayer=new Twitch.Player('yt-player',{
+        width:'100%',height:'100%',channel:ref.id,
+        parent:[location.hostname,'localhost','127.0.0.1'],
+        muted:true,
+        autoplay:true,
+        controls:false,
+        playsinline:true
+      });
+      twitchPlayer.addEventListener(Twitch.Player.READY,()=>{
+        if(isMuted){try{twitchPlayer.setMuted(true)}catch(e){}}
+        // ✅ Força o play após o player estar pronto
+        try{twitchPlayer.play()}catch(e){}
+      });
+      twitchPlayer.addEventListener(Twitch.Player.OFFLINE,()=>{if(offline)offline.classList.remove('hidden')});
+      twitchPlayer.addEventListener(Twitch.Player.ERROR,()=>{if(offline)offline.classList.remove('hidden')});
+    },100);
   }
 }
 
