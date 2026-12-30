@@ -16,8 +16,8 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .reaction-bubble{position:absolute;right:18px;bottom:150px;z-index:25;pointer-events:none;opacity:0;animation:reaction-float 1.2s ease-out forwards;will-change:transform,opacity}
 @keyframes chat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .chat-msg{animation:chat-in .25s ease-out}
-#yt-player{position:absolute;inset:0;z-index:0;display:block!important;visibility:visible!important;opacity:1!important;min-width:400px;min-height:300px}
-#yt-player iframe,#yt-player video,#yt-player .yt-embed{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;border:0}
+#yt-player{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block!important;visibility:visible!important;opacity:1!important}
+#yt-player iframe,#yt-player video{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;border:0}
 .yt-input:focus{outline:none;box-shadow:0 0 0 2px rgba(245,158,11,.5)}
 .toast{position:fixed;bottom:20px;left:50%;z-index:200;padding:10px 20px;border-radius:12px;color:#fff;background:#059669;font-size:13px;font-weight:700;opacity:0;transform:translate(-50%,100px);transition:transform .3s ease,opacity .3s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -97,7 +97,8 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     <button id="btn-switcher" onclick="toggleDirectorModal()" class="hidden shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">🎛️ Switcher</button>
   </header>
 
-  <section id="video-stage" class="relative w-full h-[360px] bg-slate-900 overflow-hidden shrink-0">
+  <!-- ✅ VIDEO STAGE LIMPO: só vídeo + pílula da loja + botões laterais -->
+  <section id="video-stage" class="relative w-full h-[260px] sm:h-[300px] bg-slate-900 shrink-0">
     <div id="yt-player"></div>
     <div id="yt-offline" class="hidden absolute inset-0 z-[4] bg-slate-900 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
       <span class="text-2xl mb-1">📡</span>
@@ -116,11 +117,13 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
       <button onclick="spawnReaction('🔥')" aria-label="Enviar reação de fogo" class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base pointer-events-auto">🔥</button>
       <button onclick="spawnReaction('❤️')" aria-label="Enviar reação de coração" class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base pointer-events-auto">❤️</button>
     </div>
-    <div id="live-stack" class="absolute bottom-3 left-3 right-3 z-10 flex flex-col items-start gap-1.5 pointer-events-none">
-      <div id="live-banner"></div>
-      <div id="upper-third" class="w-full"></div>
-    </div>
     <div id="overlay-stage"></div>
+  </section>
+
+  <!-- ✅ BANNER + UPPER-THIRD AGORA ABAIXO DO VÍDEO (não cobre o player) -->
+  <section class="bg-[#0b131e] px-3 pt-2.5 pb-1.5 shrink-0 border-b border-slate-800/80 space-y-1.5">
+    <div id="live-banner"></div>
+    <div id="upper-third" class="w-full"></div>
   </section>
 
   <section class="bg-[#0b131e] px-3.5 py-2.5 shrink-0 border-b border-slate-800/80">
@@ -289,7 +292,6 @@ let utCurrentId=null;
 let liveBanner=null;
 let bannerLastText=null;
 
-// ===== PLAYERS (YouTube + Twitch) =====
 let ytPlayer=null,ytReady=false,twitchPlayer=null,twitchReady=false;
 let pendingVideo=null;
 
@@ -351,7 +353,6 @@ function setLiveVideo(raw){
     }
   } else {
     if(!twitchReady){pendingVideo={type:'twitch',raw};return}
-    // ✅ Usa API oficial Twitch.Player
     const parentHost=location.hostname||'localhost';
     twitchPlayer=new Twitch.Player('yt-player',{
       width:'100%',
@@ -363,7 +364,6 @@ function setLiveVideo(raw){
       controls:false
     });
     twitchPlayer.addEventListener(Twitch.Player.READY,()=>{
-      // ✅ Força muted + play após player estar pronto
       twitchPlayer.setMuted(true);
       twitchPlayer.play();
     });
@@ -1130,7 +1130,7 @@ async function refreshAllImages(){
 
 async function searchCupom(offerId){
   const found=findOffer(offerId);if(!found)return;
-  const codeInput=document.getElementById(`cp-code-${offerId}`);
+  const codeInput=document.getElementById(`cp-code-${offer.id}`);
   if(codeInput?.value.trim())found.offer.cupomCode=codeInput.value.trim();
   const button=document.getElementById(`btn-search-${offer.id}`);
   if(button){button.disabled=true;button.textContent='⏳'}
