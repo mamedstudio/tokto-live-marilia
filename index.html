@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Liquida Centro Marília • Tokto Live</title>
+<title>Tokto Live</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://player.twitch.tv/js/embed/v1.js"></script>
 <style>
@@ -45,25 +45,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .offer-card.status-q1{border-color:rgba(249,115,22,.5)}
 .offer-card.status-q2{border-color:rgba(217,119,6,.4)}
 .offer-card.status-q3{border-color:rgba(120,113,108,.4)}
-#overlay-stage{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
-.ov{position:absolute;pointer-events:auto}
-@keyframes ov-slide-right{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes ov-slide-left{from{transform:translateX(-120%);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes ov-slide-up{from{transform:translateY(120%);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes ov-pop{0%{transform:scale(0) rotate(-12deg)}70%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
-@keyframes ov-glow{0%,100%{box-shadow:0 0 18px rgba(249,115,22,.55)}50%{box-shadow:0 0 34px rgba(249,115,22,.95)}}
-@keyframes ov-blink{0%,100%{opacity:1}50%{opacity:.55}}
-.ov-product{top:16px;left:12px;animation:ov-slide-left .5s ease-out}
-.ov-price{top:16px;right:12px;animation:ov-slide-right .5s ease-out}
-.ov-flash{top:16px;left:50%;transform:translateX(-50%);animation:ov-glow 1.8s infinite;white-space:nowrap}
-.ov-bestseller{top:16px;right:12px;animation:ov-pop .55s ease-out}
-.ov-last{bottom:80px;left:12px;animation:ov-slide-up .5s ease-out}
-.ov-flash-count{font-variant-numeric:tabular-nums;animation:ov-blink 1s infinite}
-.sim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.sim-card{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:8px 6px;text-align:center}
-.sim-label{font-size:9px;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
-.sim-val{font-size:15px;font-weight:900;margin-top:2px}
-.sim-row{display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:5px 8px;font-size:10px}
 @keyframes ut-exit-left{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-80px)}}
 @keyframes ut-enter-right{0%{opacity:0;transform:translateX(80px)}100%{opacity:1;transform:translateX(0)}}
 #upper-third{position:relative}
@@ -75,35 +56,34 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 #live-banner.show{display:block}
 .banner-chip{cursor:pointer;transition:all .15s ease}
 .banner-chip:active{transform:scale(.94)}
+.sim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sim-card{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:8px 6px;text-align:center}
+.sim-label{font-size:9px;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.sim-val{font-size:15px;font-weight:900;margin-top:2px}
+.sim-row{display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:5px 8px;font-size:10px}
 </style>
 </head>
 <body class="flex justify-center min-h-screen bg-[#060b14] sm:py-4">
 <div class="w-full max-w-[430px] bg-slate-50 min-h-screen sm:min-h-[860px] sm:rounded-[34px] flex flex-col shadow-2xl border border-slate-800 relative overflow-hidden">
 
-  <!-- ✅ HEADER REFORMULADO -->
+  <!-- ✅ HEADER: só logo + AO VIVO + nome da loja + mute -->
   <header class="px-3 py-2 bg-[#0b131e] text-white flex items-center justify-between border-b border-slate-800/80 z-20 shrink-0">
     <div class="flex items-center gap-2 min-w-0 flex-1">
-      <!-- Logo toktolive vazada -->
       <img src="/toktolive.png" alt="Tokto Live" class="w-8 h-8 shrink-0 object-contain"/>
-      <!-- Badge AO VIVO + Título centralizado -->
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
         <span class="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-white dot-live"></span>AO VIVO
         </span>
-        <h1 id="header-title" class="text-[13px] font-extrabold text-white truncate">Liquida Centro Marília</h1>
-      </div>
-      <!-- Nome + endereço da loja (subiu do vídeo) -->
-      <div class="hidden sm:flex items-center gap-1 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/10 max-w-[45%] shrink-0">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="header-store-pill" class="truncate">ArmaZén 677 • R. Galdino de Almeida, 677</span>
+        <h1 id="header-store-name" class="text-[13px] font-extrabold text-white truncate">ArmaZén 677</h1>
       </div>
     </div>
-    <!-- Volume no header -->
-    <button id="btn-switcher" onclick="toggleDirectorModal()" class="hidden shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/40">🎛️</button>
-    <button onclick="toggleMute()" id="mute-btn" aria-label="Ativar ou desativar o som" class="w-8 h-8 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow shrink-0 ml-2">🔇</button>
+    <div class="flex items-center gap-2">
+      <button id="btn-switcher" onclick="toggleDirectorModal()" class="hidden shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/40">🎛️</button>
+      <button onclick="toggleMute()" id="mute-btn" aria-label="Ativar ou desativar o som" class="w-8 h-8 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow shrink-0">🔇</button>
+    </div>
   </header>
 
-  <!-- ✅ VÍDEO FULL WIDTH (sem margens laterais) -->
+  <!-- ✅ VÍDEO 100% LIMPO — sem overlays, sem gradientes, sem nada -->
   <section id="video-stage" class="relative w-full h-[320px] bg-slate-900 shrink-0">
     <div id="yt-player"></div>
     <div id="yt-offline" class="hidden absolute inset-0 z-[4] bg-slate-900 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
@@ -111,15 +91,11 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
       <p class="text-xs font-bold text-slate-300">Conectando câmera da loja...</p>
       <p class="text-[10px] text-slate-500 mt-0.5">Os cupons abaixo continuam disponíveis</p>
     </div>
-    <!-- Overlay-stage (para overlays do diretor) -->
-    <div id="overlay-stage"></div>
   </section>
 
-  <!-- ✅ BANNER + CARD DA OFERTA (sem margem com o vídeo, maiores) -->
+  <!-- ✅ BANNER + CARD DA OFERTA -->
   <section class="bg-[#0b131e] px-3 pt-1.5 pb-2 shrink-0 border-b border-slate-800/80 space-y-1.5">
-    <!-- Banner (subiu) -->
     <div id="live-banner"></div>
-    <!-- Card da oferta (subiu e aumentado) -->
     <div id="upper-third" class="w-full"></div>
   </section>
 
@@ -170,7 +146,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     </div>
   </section>
 
-  <!-- SWITCHER (director-modal) — mantido igual -->
+  <!-- ✅ SWITCHER (director-modal) — sem overlays -->
   <section id="director-modal" role="dialog" aria-modal="true" aria-labelledby="director-title" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
       <header class="flex items-center justify-between">
@@ -219,13 +195,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
         </div>
         <div class="flex flex-wrap gap-1" id="banner-presets"></div>
       </div>
-      <div class="bg-slate-950 border border-orange-500/30 rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <p class="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">🎨 Overlays ao vivo</p>
-          <button type="button" onclick="clearOverlay()" class="text-[9px] font-bold px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">🧹 Limpar</button>
-        </div>
-        <div class="grid grid-cols-5 gap-1.5" id="overlay-btns"></div>
-      </div>
       <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">📊 Analytics <span class="text-slate-500 normal-case">(simulado)</span></p>
@@ -259,10 +228,10 @@ const OWN_FN = '/api/cupom?code=';
 const DIRECT_API = 'https://api.cupomclic.tokto.com.br/c/';
 const LIVE_STATE_API = '/api/live-state';
 const isDirector = new URLSearchParams(location.search).get('diretor') === '1';
-  if (isDirector) {
+if (isDirector) {
   const btn=document.getElementById('btn-switcher');
   if(btn) btn.classList.remove('hidden');
-  setTimeout(()=>toggleDirectorModal(), 400); // abre o modal automaticamente
+  setTimeout(()=>toggleDirectorModal(), 400);
 }
 
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
@@ -291,8 +260,6 @@ let lastSyncedAt=0;
 let currentVideoLoaded=null;
 let currentPlayerType=null;
 let idCounter=0;
-let activeOverlay=null;
-let utCurrentId=null;
 let liveBanner=null;
 let bannerLastText=null;
 
@@ -404,7 +371,7 @@ if(isDirector)loadDataFromStorage();
 
 async function pushLiveState(){
   if(!isDirector)return;
-  const payload={activeStoreId,presentingOfferId,shownOfferIds,stores,activeOverlay,liveBanner};
+  const payload={activeStoreId,presentingOfferId,shownOfferIds,stores,liveBanner};
   localStorage.setItem('tokto_live_state',JSON.stringify(payload));
   try{await fetch(LIVE_STATE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}catch(e){}
 }
@@ -431,7 +398,6 @@ function applyRemoteState(state){
   activeStoreId=state.activeStoreId??activeStoreId;
   presentingOfferId=state.presentingOfferId??presentingOfferId;
   shownOfferIds=Array.isArray(state.shownOfferIds)?state.shownOfferIds:[];
-  activeOverlay=state.activeOverlay||null;
   liveBanner=state.liveBanner||null;
   const store=getActiveStore();
   if(!store)return;
@@ -440,7 +406,6 @@ function applyRemoteState(state){
   updateStorePill(store);
   if(oldActiveStoreId!==activeStoreId)setLiveVideo(store.youtubeId);
   renderLive();
-  renderActiveOverlay();
   renderLiveBanner();
 }
 
@@ -458,11 +423,11 @@ function findOffer(offerId){for(const store of stores){const offer=store.offers.
 function formatBRL(value){return Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function buildCupomUrl(offer){return `${CUPOM_BASE}/${encodeURIComponent(offer.cupomCode)}`}
 
-// ✅ Atualiza a pílula no header (não mais sobre o vídeo)
+// ✅ Atualiza só o nome da loja no header (sem endereço)
 function updateStorePill(store){
-  const pill=document.getElementById('header-store-pill');
+  const pill=document.getElementById('header-store-name');
   if(!pill||!store)return;
-  pill.textContent=`${store.store} • ${store.address.split('•')[0].trim()}`;
+  pill.textContent=store.store;
 }
 
 async function fetchCupom(code){
@@ -503,7 +468,6 @@ function imgFail(image){image.onerror=null;image.src=svgPh('sem foto')}
 function num(id,fallback){const el=document.getElementById(id);const v=el?parseFloat(el.value):NaN;return Number.isFinite(v)?v:fallback}
 function val(id,fallback){const el=document.getElementById(id);const v=el?.value?.trim();return v||fallback}
 
-// ✅ Card da oferta MAIOR (w-20 h-20, texto maior)
 function buildCardHTML(offer,animate){
   const soldOut=offer.stock<=0;
   const safeTitle=escapeHtml(offer.title);
@@ -517,18 +481,16 @@ function renderUpperThird(){
   const box=document.getElementById('upper-third');
   if(!store||!box)return;
   const offer=store.offers.find(item=>item.id===presentingOfferId)||store.offers[0];
-  if(!offer){box.innerHTML='';utCurrentId=null;return}
+  if(!offer){box.innerHTML='';return}
 
+  const oldEl=box.querySelector('.ut-live:not(.ut-exit)');
   if(offer.id===utCurrentId){
     const img=box.querySelector('.ut-live:not(.ut-exit) img');
     const newSrc=offer.image||svgPh('sem foto');
     if(img&&img.getAttribute('src')!==newSrc)img.src=newSrc;
     return;
   }
-
   utCurrentId=offer.id;
-  const oldEl=box.querySelector('.ut-live:not(.ut-exit)');
-
   if(oldEl){
     oldEl.classList.remove('ut-enter');
     oldEl.classList.add('ut-exit');
@@ -540,6 +502,7 @@ function renderUpperThird(){
     box.innerHTML=buildCardHTML(offer,true);
   }
 }
+let utCurrentId=null;
 
 function defaultBannerText(){
   const d=new Date();
@@ -843,89 +806,6 @@ function renderDirectorList(){
   }).join('');
 }
 
-const OVERLAY_DEFS={
-  product:{label:'🎁 Produto',dur:6000,cls:'ov-product'},
-  price:{label:'💰 Preço caiu',dur:5000,cls:'ov-price'},
-  flash:{label:'⚡ Flash Sale',dur:0,cls:'ov-flash'},
-  bestseller:{label:'🏆 Top vendas',dur:6000,cls:'ov-bestseller'},
-  last:{label:'⏰ Última chance',dur:10000,cls:'ov-last'}
-};
-
-function renderActiveOverlay(){
-  const stage=document.getElementById('overlay-stage');
-  if(!stage)return;
-  if(!activeOverlay){stage.innerHTML='';return}
-  const def=OVERLAY_DEFS[activeOverlay.type];
-  if(!def){stage.innerHTML='';return}
-  if(def.dur>0&&Date.now()-activeOverlay.ts>def.dur){stage.innerHTML='';return}
-  const found=findOffer(activeOverlay.offerId)||findOffer(presentingOfferId);
-  const o=found?.offer;
-  const title=escapeHtml(o?.title||'Produto');
-  const price=o?formatBRL(o.price):'';
-  const old=o?formatBRL(o.oldPrice):'';
-  const sub=escapeHtml(o?.subsidy||'');
-  let html='';
-  if(activeOverlay.type==='product'){
-    html=`<div class="ov ${def.cls}" style="background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);max-width:170px;">
-      <p style="font-size:8px;font-weight:900;opacity:.85;margin:0;">🎁 NOVO NO AR</p>
-      <h4 style="font-size:11px;font-weight:900;line-height:1.2;margin:3px 0 0;">${title}</h4>
-      <p style="font-size:16px;font-weight:900;margin:2px 0 0;">${price}</p>
-      <p style="font-size:9px;opacity:.85;margin:0;text-decoration:line-through;">${old} · ${sub}</p>
-    </div>`;
-  }else if(activeOverlay.type==='price'){
-    html=`<div class="ov ${def.cls}" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);">
-      <p style="font-size:8px;font-weight:900;opacity:.85;margin:0;">💰 PREÇO CAIU</p>
-      <p style="font-size:18px;font-weight:900;margin:2px 0 0;">${price}</p>
-      <p style="font-size:9px;opacity:.7;margin:0;text-decoration:line-through;">${old}</p>
-    </div>`;
-  }else if(activeOverlay.type==='flash'){
-    html=`<div class="ov ${def.cls}" style="background:linear-gradient(90deg,#dc2626,#f43f5e);color:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 4px 16px rgba(220,38,38,.5);display:flex;align-items:center;gap:6px;">
-      <span style="font-size:10px;font-weight:900;">⚡ FLASH SALE</span>
-      <span class="ov-flash-count" id="flash-count" style="font-size:11px;font-weight:900;">05:00</span>
-    </div>`;
-  }else if(activeOverlay.type==='bestseller'){
-    html=`<div class="ov ${def.cls}" style="background:linear-gradient(135deg,#f59e0b,#eab308);color:#fff;padding:5px 10px;border-radius:999px;box-shadow:0 4px 16px rgba(245,158,11,.5);">
-      <span style="font-size:9px;font-weight:900;">🏆 MAIS VENDIDO</span>
-    </div>`;
-  }else if(activeOverlay.type==='last'){
-    html=`<div class="ov ${def.cls}" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);max-width:180px;">
-      <p style="font-size:8px;font-weight:900;opacity:.85;margin:0;">⏰ ÚLTIMA CHANCE</p>
-      <h4 style="font-size:11px;font-weight:900;line-height:1.2;margin:3px 0 0;">${title}</h4>
-      <p style="font-size:9px;opacity:.9;margin:2px 0 0;">Restam poucas · ${price}</p>
-    </div>`;
-  }
-  stage.innerHTML=html;
-}
-
-setInterval(()=>{
-  const el=document.getElementById('flash-count');
-  if(!el||!activeOverlay||activeOverlay.type!=='flash')return;
-  const left=Math.max(0,300-Math.floor((Date.now()-activeOverlay.ts)/1000));
-  el.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
-},1000);
-
-function renderOverlayButtons(){
-  const box=document.getElementById('overlay-btns');
-  if(!box)return;
-  box.innerHTML=Object.entries(OVERLAY_DEFS).map(([k,d])=>`<button type="button" onclick="triggerOverlay('${k}')" class="text-[9px] font-extrabold py-1.5 rounded-lg border transition ${activeOverlay?.type===k?'bg-orange-500/30 border-orange-500 text-orange-300':'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">${d.label}</button>`).join('');
-}
-
-function triggerOverlay(type){
-  activeOverlay={type,offerId:presentingOfferId,ts:Date.now()};
-  renderActiveOverlay();
-  renderOverlayButtons();
-  pushLiveState();
-  showToast(`🎨 Overlay no ar: ${OVERLAY_DEFS[type].label}`);
-}
-
-function clearOverlay(){
-  activeOverlay=null;
-  renderActiveOverlay();
-  renderOverlayButtons();
-  pushLiveState();
-  showToast('🧹 Overlay limpo');
-}
-
 let simBase={views:1200,clicks:84,checkouts:31};
 function renderSimAnalytics(){
   if(!isDirector)return;
@@ -957,7 +837,6 @@ function renderDirectorModal(){
   renderCamTimeline();
   renderCupomTimeline();
   renderBannerPresets();
-  renderOverlayButtons();
   renderSimAnalytics();
   renderDirectorList();
 }
