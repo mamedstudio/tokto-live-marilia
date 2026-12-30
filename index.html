@@ -20,10 +20,10 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .toast{position:fixed;bottom:20px;left:50%;z-index:200;padding:10px 20px;border-radius:12px;color:#fff;background:#059669;font-size:13px;font-weight:700;opacity:0;transform:translate(-50%,100px);transition:transform .3s ease,opacity .3s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 #chat-box{max-height:104px;overflow-y:auto;scroll-behavior:smooth}
-#cupom-backdrop{opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:40;top:390px}
-#cupom-backdrop.open{opacity:1;pointer-events:auto}
-#cupom-drawer{transform:translateY(100%);transition:transform .3s ease;z-index:50;top:390px;height:calc(100dvh - 390px)}
-#cupom-drawer.open{transform:translateY(0)}
+#cupom-backdrop{display:none;z-index:40}
+#cupom-backdrop.open{display:block}
+#cupom-drawer{display:none;z-index:50;left:50%;transform:translateX(-50%);width:100%;max-width:430px}
+#cupom-drawer.open{display:flex}
 #director-modal{opacity:0;pointer-events:none;transition:opacity .2s ease}
 #director-modal.open{opacity:1;pointer-events:auto}
 .prog-timeline{display:flex;align-items:stretch;gap:0;overflow-x:auto;scroll-behavior:smooth}
@@ -127,7 +127,7 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 
   <!-- ✅ BACKDROP E DRAWER COM TOP:376PX (não cobrem o vídeo) -->
   <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-x-0 bottom-0 bg-black/60"></div>
-  <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-2xl flex flex-col">
+  <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed bg-white shadow-2xl flex flex-col">
     <header class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl shrink-0">
       <div class="min-w-0">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Cupom Tokto Live</span>
@@ -579,7 +579,7 @@ function openCupomDrawer(offerId){
 
   // ✅ Calcula exatamente onde o vídeo termina na tela
   const videoRect=document.getElementById('video-stage').getBoundingClientRect();
-  const topPx=Math.max(0,Math.round(videoRect.bottom));
+  const topPx=Math.max(0,Math.round(videoRect.bottom)+10);
   const backdrop=document.getElementById('cupom-backdrop');
   const drawer=document.getElementById('cupom-drawer');
 
@@ -592,7 +592,7 @@ function openCupomDrawer(offerId){
 
   // ✅ Garante que a Twitch não pause ao abrir o iframe do cupom
   if(currentPlayerType==='twitch'&&twitchPlayer&&twitchReady){
-    setTimeout(()=>{try{twitchPlayer.play()}catch(e){}},150);
+    setTimeout(()=>{try{twitchPlayer.play()}catch(e){}},200);
   }
 }
 
