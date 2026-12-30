@@ -16,8 +16,8 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .reaction-bubble{position:absolute;right:18px;bottom:150px;z-index:25;pointer-events:none;opacity:0;animation:reaction-float 1.2s ease-out forwards;will-change:transform,opacity}
 @keyframes chat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .chat-msg{animation:chat-in .25s ease-out}
-#yt-player{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block!important;visibility:visible!important;opacity:1!important}
-#yt-player iframe,#yt-player video{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;border:0}
+#yt-player{position:relative;z-index:0;width:100%;height:100%;min-height:300px}
+#yt-player iframe,#yt-player video{width:100%!important;height:100%!important;border:0;display:block}
 .yt-input:focus{outline:none;box-shadow:0 0 0 2px rgba(245,158,11,.5)}
 .toast{position:fixed;bottom:20px;left:50%;z-index:200;padding:10px 20px;border-radius:12px;color:#fff;background:#059669;font-size:13px;font-weight:700;opacity:0;transform:translate(-50%,100px);transition:transform .3s ease,opacity .3s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -97,31 +97,31 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     <button id="btn-switcher" onclick="toggleDirectorModal()" class="hidden shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">🎛️ Switcher</button>
   </header>
 
-  <!-- ✅ VIDEO STAGE LIMPO: só vídeo + pílula da loja + botões laterais -->
-  <section id="video-stage" class="relative w-full h-[260px] sm:h-[300px] bg-slate-900 shrink-0">
+  <!-- ✅ VIDEO STAGE 100% LIMPO: só o vídeo, sem gradiente, sem botões sobre -->
+  <section id="video-stage" class="relative w-full h-[320px] bg-slate-900 shrink-0">
     <div id="yt-player"></div>
     <div id="yt-offline" class="hidden absolute inset-0 z-[4] bg-slate-900 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
       <span class="text-2xl mb-1">📡</span>
       <p class="text-xs font-bold text-slate-300">Conectando câmera da loja...</p>
       <p class="text-[10px] text-slate-500 mt-0.5">Os cupons abaixo continuam disponíveis</p>
     </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/90 z-[5] pointer-events-none"></div>
-    <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10 pointer-events-none">
-      <div class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10 max-w-[82%]">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="live-store-pill" class="truncate">ArmaZén 677 • Rua Coronel Galdino de Almeida, 677</span>
-      </div>
-      <button onclick="toggleMute()" id="mute-btn" aria-label="Ativar ou desativar o som" class="w-9 h-9 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow shrink-0 pointer-events-auto">🔇</button>
-    </div>
-    <div class="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-10 pointer-events-none">
-      <button onclick="spawnReaction('🔥')" aria-label="Enviar reação de fogo" class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base pointer-events-auto">🔥</button>
-      <button onclick="spawnReaction('❤️')" aria-label="Enviar reação de coração" class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105 active:scale-90 text-white flex items-center justify-center shadow-lg transition text-base pointer-events-auto">❤️</button>
-    </div>
-    <div id="overlay-stage"></div>
   </section>
 
-  <!-- ✅ BANNER + UPPER-THIRD AGORA ABAIXO DO VÍDEO (não cobre o player) -->
-  <section class="bg-[#0b131e] px-3 pt-2.5 pb-1.5 shrink-0 border-b border-slate-800/80 space-y-1.5">
+  <!-- ✅ CONTROLES AGORA ABAIXO DO VÍDEO -->
+  <section class="bg-[#0b131e] px-3 py-2 shrink-0 border-b border-slate-800/80 flex items-center justify-between">
+    <div class="inline-flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/10">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="live-store-pill" class="truncate">ArmaZén 677 • Rua Coronel Galdino de Almeida, 677</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleMute()" id="mute-btn" aria-label="Ativar ou desativar o som" class="w-9 h-9 rounded-full bg-black/70 backdrop-blur text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm shadow">🔇</button>
+      <button onclick="spawnReaction('🔥')" aria-label="Enviar reação de fogo" class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow text-base">🔥</button>
+      <button onclick="spawnReaction('❤️')" aria-label="Enviar reação de coração" class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow text-base">❤️</button>
+    </div>
+  </section>
+
+  <!-- ✅ BANNER + UPPER-THIRD ABAIXO -->
+  <section class="bg-[#0b131e] px-3 pt-2 pb-1.5 shrink-0 border-b border-slate-800/80 space-y-1.5">
     <div id="live-banner"></div>
     <div id="upper-third" class="w-full"></div>
   </section>
@@ -362,10 +362,6 @@ function setLiveVideo(raw){
       muted:true,
       autoplay:true,
       controls:false
-    });
-    twitchPlayer.addEventListener(Twitch.Player.READY,()=>{
-      twitchPlayer.setMuted(true);
-      twitchPlayer.play();
     });
     twitchPlayer.addEventListener(Twitch.Player.OFFLINE,()=>{if(offline)offline.classList.remove('hidden')});
     twitchPlayer.addEventListener(Twitch.Player.ERROR,()=>{if(offline)offline.classList.remove('hidden')});
