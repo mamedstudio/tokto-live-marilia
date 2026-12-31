@@ -20,10 +20,8 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
 .toast{position:fixed;bottom:20px;left:50%;z-index:200;padding:10px 20px;border-radius:12px;color:#fff;background:#059669;font-size:13px;font-weight:700;opacity:0;transform:translate(-50%,100px);transition:transform .3s ease,opacity .3s ease}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 #chat-box{max-height:104px;overflow-y:auto;scroll-behavior:smooth}
-#cupom-backdrop{display:none;z-index:40}
-#cupom-backdrop.open{display:block}
-#cupom-drawer{display:none;z-index:50;left:50%;transform:translateX(-50%);width:100%;max-width:430px}
-#cupom-drawer.open{display:flex}
+#cupom-accordion{display:none}
+#cupom-accordion.open{display:block}
 #director-modal{opacity:0;pointer-events:none;transition:opacity .2s ease}
 #director-modal.open{opacity:1;pointer-events:auto}
 .prog-timeline{display:flex;align-items:stretch;gap:0;overflow-x:auto;scroll-behavior:smooth}
@@ -91,6 +89,58 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     </div>
   </section>
 
+  <!-- ✅ CUPOM ACCORDION (abre no fluxo, empurra o resto para baixo) -->
+  <section id="cupom-accordion" class="bg-white border-b-2 border-emerald-500 px-4 py-3.5 shrink-0">
+    <div class="flex items-start justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="acc-img" src="" alt="" class="w-12 h-12 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0" referrerpolicy="no-referrer" onerror="imgFail(this)"/>
+        <div class="min-w-0">
+          <span class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Checkout na live · Simulação</span>
+          <h3 id="acc-title" class="text-[14px] font-extrabold text-slate-900 truncate mt-0.5">Produto</h3>
+          <p id="acc-store" class="text-[11px] text-slate-500 truncate">Loja</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeCupomDrawer()" aria-label="Fechar cupom" class="w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">✕</button>
+    </div>
+
+    <div id="acc-step-confirm" class="space-y-2.5">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] text-slate-500 font-semibold">Valor com subsídio</p>
+          <div class="flex items-baseline gap-1.5">
+            <span id="acc-old-price" class="text-xs text-slate-400 line-through">R$ 0,00</span>
+            <span id="acc-price" class="text-xl font-black text-emerald-600">R$ 0,00</span>
+          </div>
+        </div>
+        <span class="text-[10px] font-extrabold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-1 rounded-lg">1 un. / CPF</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2">
+        <input id="acc-cpf" type="text" maxlength="14" placeholder="Seu CPF (simulação)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-500"/>
+        <button type="button" onclick="gerarPixSimulado()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-extrabold text-xs shadow-md transition">
+          💠 Gerar Pix agora
+        </button>
+      </div>
+      <p class="text-[10px] text-center text-slate-400">🔒 Pagamento simulado para teste de layout na live</p>
+    </div>
+
+    <div id="acc-step-pix" class="hidden space-y-2.5">
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center space-y-2">
+        <p class="text-[11px] font-extrabold text-emerald-800">✅ Pix gerado! Escaneie ou copie o código</p>
+        <div class="w-28 h-28 mx-auto bg-white p-1.5 rounded-lg border border-emerald-200 flex items-center justify-center">
+          <img id="acc-qr" src="" alt="QR Code Pix simulado" class="w-full h-full object-contain"/>
+        </div>
+        <p class="text-[11px] font-bold text-slate-700">Valor: <span id="acc-pix-val" class="text-emerald-700 font-black">R$ 0,00</span></p>
+      </div>
+      <button type="button" onclick="copiarPixSimulado()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-[11px] transition">
+        📋 Copiar código Pix (Copia e Cola)
+      </button>
+      <button type="button" onclick="closeCupomDrawer()" class="w-full py-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-700">
+        Fechar e continuar assistindo
+      </button>
+    </div>
+  </section>
+
   <section class="bg-[#0b131e] px-3 pt-1.5 pb-2 shrink-0 border-b border-slate-800/80 space-y-1.5">
     <div id="live-banner"></div>
     <div id="upper-third" class="w-full"></div>
@@ -124,23 +174,6 @@ body{font-family:'Inter',sans-serif;background:#060b14;color:#0f172a;-webkit-tap
     <span>🔒 Pix Escrow · Repasse em 48 horas</span>
     <span class="font-bold text-emerald-700">Duplo QR Code SEFAZ</span>
   </footer>
-
-  <!-- ✅ BACKDROP E DRAWER COM TOP:376PX (não cobrem o vídeo) -->
-  <div id="cupom-backdrop" onclick="closeCupomDrawer()" class="fixed inset-x-0 bottom-0 bg-black/60"></div>
-  <section id="cupom-drawer" role="dialog" aria-modal="true" aria-labelledby="cupom-title" class="fixed bg-white shadow-2xl flex flex-col">
-    <header class="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t-3xl shrink-0">
-      <div class="min-w-0">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Cupom Tokto Live</span>
-        <h3 id="cupom-title" class="text-base font-extrabold text-slate-900 mt-1 truncate">Produto</h3>
-        <p id="cupom-store" class="text-xs text-slate-500 truncate">Loja</p>
-      </div>
-      <button type="button" onclick="closeCupomDrawer()" aria-label="Fechar cupom" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold flex items-center justify-center shrink-0">✕</button>
-    </header>
-    <div class="flex-1 overflow-y-auto p-3 flex flex-col">
-      <iframe id="cupom-iframe" title="Página do cupom" src="" class="w-full flex-1 border border-slate-200 rounded-xl" allow="payment"></iframe>
-      <a id="cupom-external" href="#" target="_blank" rel="noopener noreferrer" class="block text-center mt-2 text-[11px] font-bold text-indigo-600 underline shrink-0">Não carregou? Abrir cupom em nova aba ↗</a>
-    </div>
-  </section>
 
   <section id="director-modal" role="dialog" aria-modal="true" aria-labelledby="director-title" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 text-white border border-slate-700 rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
@@ -463,6 +496,7 @@ function num(id,fallback){const el=document.getElementById(id);const v=el?parseF
 function val(id,fallback){const el=document.getElementById(id);const v=el?.value?.trim();return v||fallback}
 
 let utCurrentId=null;
+let currentPixCode='';
 
 function buildCardHTML(offer,animate){
   const soldOut=offer.stock<=0;
@@ -569,41 +603,45 @@ function renderOffers(){
 
 function renderLive(){renderUpperThird();renderOffers()}
 
+// ✅ ACCORDION: abre no fluxo, empurra o resto para baixo, sem tocar no vídeo
 function openCupomDrawer(offerId){
-  const found=findOffer(offerId);if(!found)return;
-  document.getElementById('cupom-title').textContent=found.offer.title;
-  document.getElementById('cupom-store').textContent=`${found.store.store} • ${found.store.address}`;
-  const url=buildCupomUrl(found.offer);
-  document.getElementById('cupom-iframe').src=url;
-  document.getElementById('cupom-external').href=url;
+  const found=findOffer(offerId);
+  if(!found)return;
+  const {offer,store}=found;
 
-  // ✅ Calcula exatamente onde o vídeo termina na tela
-  const videoRect=document.getElementById('video-stage').getBoundingClientRect();
-  const topPx=Math.max(0,Math.round(videoRect.bottom)+10);
-  const backdrop=document.getElementById('cupom-backdrop');
-  const drawer=document.getElementById('cupom-drawer');
+  document.getElementById('acc-img').src=offer.image||svgPh('sem foto');
+  document.getElementById('acc-title').textContent=offer.title;
+  document.getElementById('acc-store').textContent=`${store.store} • Retirada hoje`;
+  document.getElementById('acc-old-price').textContent=formatBRL(offer.oldPrice);
+  document.getElementById('acc-price').textContent=formatBRL(offer.price);
+  document.getElementById('acc-pix-val').textContent=formatBRL(offer.price);
 
-  backdrop.style.top=topPx+'px';
-  drawer.style.top=topPx+'px';
-  drawer.style.height=`calc(100dvh - ${topPx}px)`;
+  document.getElementById('acc-step-confirm').classList.remove('hidden');
+  document.getElementById('acc-step-pix').classList.add('hidden');
 
-  backdrop.classList.add('open');
-  drawer.classList.add('open');
+  const acc=document.getElementById('cupom-accordion');
+  acc.classList.add('open');
+  acc.scrollIntoView({behavior:'smooth',block:'nearest'});
 
-  // ✅ Garante que a Twitch não pause ao abrir o iframe do cupom
-  if(currentPlayerType==='twitch'&&twitchPlayer&&twitchReady){
-    setTimeout(()=>{try{twitchPlayer.play()}catch(e){}},200);
-  }
+  currentPixCode=`00020126580014BR.GOV.BCB.PIX0136tokto-live-simulacao-${offer.id}5204000053039865802BR5910TOKTO LIVE6007MARILIA6304`;
 }
 
-// ✅ CLOSE: retoma o play caso o navegador tenha pausado
-function closeCupomDrawer(){
-  document.getElementById('cupom-drawer').classList.remove('open');
-  document.getElementById('cupom-backdrop').classList.remove('open');
-  document.getElementById('cupom-iframe').src='';
-  if(currentPlayerType==='twitch'&&twitchPlayer&&twitchReady){
-    try{twitchPlayer.play()}catch(e){}
+function gerarPixSimulado(){
+  document.getElementById('acc-step-confirm').classList.add('hidden');
+  document.getElementById('acc-step-pix').classList.remove('hidden');
+  document.getElementById('acc-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(currentPixCode);
+  showToast('💠 Pix simulado gerado!');
+}
+
+function copiarPixSimulado(){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(currentPixCode).catch(()=>{});
   }
+  showToast('📋 Código Pix copiado!');
+}
+
+function closeCupomDrawer(){
+  document.getElementById('cupom-accordion').classList.remove('open');
 }
 
 function toggleDirectorModal(){
